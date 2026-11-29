@@ -1,56 +1,68 @@
 import Link from "next/link";
-import { Calculator, Clock, Gauge, Search } from "lucide-react";
 
+/**
+ * Reference copy for search engines and curious buyers, collapsed so it never
+ * competes with the calculator. Numbers match KRA's July-2025 CRSP template
+ * (the same math the calculator runs).
+ */
 const SECTIONS = [
   {
-    title: "How Kenya vehicle import duty is calculated",
-    body: "Used imports are assessed on a depreciated CRSP, then multiplied by the KRA schedule ratio to get customs value. Import duty (25%, or 35% for large-engined vehicles), excise on (customs value + import duty), VAT on that full stack, plus IDF (3.5% of customs value) and RDL (2% of customs value). CRSP is a KRA benchmark for tax. You do not pay it to the seller. Add your real overseas purchase price in the calculator for an all-in landed estimate.",
-    icon: Calculator,
+    title: "How the customs value is derived from CRSP",
+    body:
+      "KRA does not tax the CRSP directly. It works backwards from the CRSP of a comparable new car: " +
+      "customs value = CRSP × (1 − depreciation by age) ÷ 1.25 (a 25% mark-up) ÷ (1 + import duty rate) ÷ " +
+      "(1 + excise rate) ÷ 1.16 (16% VAT). Depreciation runs from 0% for under-1-year-old cars up to 65% at " +
+      "7–8 years. This is why an 8-year-old car pays roughly a third of what a new one would.",
+  },
+  {
+    title: "The tax stack, in order",
+    body:
+      "Import duty 35% of customs value (25% for fully electric), excise duty on (customs value + import duty) " +
+      "at 20% for engines up to 1500cc, 25% above that, 35% for petrol above 3000cc and diesel above 2500cc " +
+      "(10% for electric), VAT 16% on the compounded stack, IDF 2.5% and railway levy (RDL) 2% of customs value. " +
+      "CRSP is a tax benchmark only — you never pay it to a seller.",
   },
   {
     title: "The 8-year import rule",
-    body: "Kenya restricts registration of vehicles older than eight years from the year of first registration. That affects which model years buyers target from Japan, UK, and UAE, and which excise band applies. Always confirm the registration year on the logbook before you commit to a landed cost.",
-    icon: Clock,
+    body:
+      "Kenya will not register used imports older than eight years from first registration, so in 2026 you need a " +
+      "model year 2018 or newer. Confirm the first-registration month on the logbook with NTSA or your clearing " +
+      "agent before shipping — the rule is applied from registration date, not calendar year alone.",
   },
   {
-    title: "Excise duty on petrol, diesel, and hybrids",
-    body: "Excise scales with engine capacity and fuel type: up to 15% for small petrol engines, 25% for mid-size, and 35% for large petrol (>3000cc) or diesel (>2500cc). Hybrids and electric vehicles can qualify for reduced excise. Our estimator picks the band from the vehicle you select.",
-    icon: Gauge,
-  },
-  {
-    title: "After your estimate, find the car",
-    body: "Every calculation links to matching BIDGARI inventory. Filter by make, model, and location, then contact our team. No middleman markup on the listing price.",
-    icon: Search,
+    title: "From estimate to ownership",
+    body:
+      "Add what you actually paid overseas (and optionally real freight) to see an all-in landed figure. Every " +
+      "estimate links to matching verified stock on BIDGARI, and you can send the breakdown to our team for an " +
+      "official clearing quote. Note KRA's used-vehicle CRSP valuation is under court challenge; final assessment " +
+      "is always KRA's.",
   },
 ];
 
 export default function DutySeoContent() {
   return (
-    <section className="mt-16 sm:mt-20 pt-12 border-t border-border" aria-labelledby="duty-seo-heading">
-      <h2 id="duty-seo-heading" className="text-xl sm:text-2xl font-black text-text mb-2 tracking-tight">
-        Import duty guides
+    <section className="mt-4 pt-6 border-t border-border" aria-labelledby="duty-seo-heading">
+      <h2 id="duty-seo-heading" className="text-base sm:text-lg font-bold text-text mb-1 tracking-tight">
+        How Kenya vehicle import duty works
       </h2>
-      <p className="text-sm text-muted mb-8 max-w-2xl">
-        Reference material for buyers researching landed costs in Kenya. For official figures, confirm with KRA or your clearing agent.
+      <p className="text-xs text-muted mb-4 max-w-2xl">
+        Short reference on the July-2025 KRA CRSP template. For official figures, confirm with KRA or your clearing agent.
       </p>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {SECTIONS.map((section) => {
-          const Icon = section.icon;
-          return (
-            <article
-              key={section.title}
-              className="p-5 bg-surface-hover border border-border rounded-xl"
-            >
-              <div className="flex items-start gap-3 mb-2">
-                <Icon className="w-5 h-5 shrink-0 mt-0.5 text-accent" aria-hidden />
-                <h3 className="text-sm font-bold text-text">{section.title}</h3>
-              </div>
-              <p className="text-sm text-muted leading-relaxed ml-8">{section.body}</p>
-            </article>
-          );
-        })}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {SECTIONS.map((section) => (
+          <details
+            key={section.title}
+            className="group px-4 py-3 bg-surface-hover border border-border rounded-xl"
+          >
+            <summary className="cursor-pointer list-none text-sm font-bold text-text flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+              {section.title}
+              <span aria-hidden className="text-muted group-open:rotate-90 transition-transform">›</span>
+            </summary>
+            <p className="text-[13px] text-muted leading-relaxed mt-2">{section.body}</p>
+          </details>
+        ))}
       </div>
-      <p className="mt-8 text-sm">
+      <p className="mt-5 text-sm">
         <Link
           href="/cars"
           className="font-bold uppercase tracking-widest text-[10px] text-[var(--accent)] hover:opacity-80"

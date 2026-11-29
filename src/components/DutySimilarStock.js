@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Car } from "lucide-react";
 import { formatCarPrice, formatMileage } from "@/lib/utils";
@@ -126,21 +125,6 @@ export default function DutySimilarStock({ make, model }) {
             View all {make} {model || "cars"} <ArrowUpRight className="w-3.5 h-3.5" />
           </TrackedLink>
         )}
-      </div>
-
-      <div
-        className="border border-border p-5 text-sm text-muted"
-        style={{ borderRadius: "var(--radius)" }}
-      >
-        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-muted mb-3">Why use this tool?</h3>
-        <ul className="space-y-2 list-disc pl-4">
-          <li>KRA-style IDF, excise, VAT, and levy breakdown</li>
-          <li>Jump straight to matching cars for sale</li>
-          <li>Share estimates with your importer or buyer</li>
-        </ul>
-        <Link href="/contact" className="mt-4 inline-block text-xs font-bold uppercase tracking-widest hover:underline">
-          Need help importing? Contact us
-        </Link>
       </div>
     </aside>
   );

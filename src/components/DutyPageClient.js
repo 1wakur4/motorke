@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import DutyCalculator from "@/components/DutyCalculator";
 import DutySimilarStock from "@/components/DutySimilarStock";
-import DutyMatchingStockStrip from "@/components/DutyMatchingStockStrip";
 import DutyTrustBar from "@/components/DutyTrustBar";
 import DutySeoContent from "@/components/DutySeoContent";
 import DutyPageHero from "@/components/DutyPageHero";
@@ -42,7 +41,7 @@ export default function DutyPageClient({
       )}
 
       <div className="home-shell pb-28 sm:pb-32">
-        <div className="max-w-6xl mx-auto space-y-8">
+        <div className="max-w-6xl mx-auto space-y-6">
           <div className="lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-12 items-start">
             <div
               id="duty-calculator"
@@ -58,7 +57,6 @@ export default function DutyPageClient({
                   popularVehicles={popularVehicles}
                   onVehicleChange={handleVehicleChange}
                 />
-                <DutyMatchingStockStrip make={stockFilter.make} model={stockFilter.model} />
               </div>
             </div>
             <div className="lg:col-span-4 mt-8 lg:mt-0 lg:sticky lg:top-24 duty-print-hide">

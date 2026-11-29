@@ -97,7 +97,7 @@ export function buildDutyCalculatorJsonLd({ vehicle = null, pathname = DUTY_HUB 
       name: "How is import duty calculated in Kenya?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "KRA uses a depreciated CRSP multiplied by a schedule ratio to derive customs value, then import duty (25%, or 35% for large-engined vehicles above 3000cc petrol or 2500cc diesel), excise on customs value plus duty, VAT at 16%, IDF at 3.5%, and railway levy at 2%.",
+        text: "KRA works backwards from the CRSP of a comparable new car: customs value = CRSP × (1 − depreciation by age) ÷ 1.25 ÷ (1 + import duty) ÷ (1 + excise) ÷ 1.16. Import duty is 35% of customs value (25% for fully electric), excise applies on customs value plus duty at 20–35% depending on engine size and fuel, VAT is 16% on the compounded stack, IDF is 2.5% and railway levy 2% of customs value (July-2025 CRSP template).",
       },
     },
     {

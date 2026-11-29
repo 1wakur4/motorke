@@ -11,7 +11,6 @@ import DutyPopularChips from "@/components/DutyPopularChips";
 import DutyTaxBreakdownChart from "@/components/DutyTaxBreakdownChart";
 import DutyImportEligibilityBanner from "@/components/DutyImportEligibilityBanner";
 import DutyCustomEstimate from "@/components/DutyCustomEstimate";
-import { getImportYearWindow } from "@/lib/duty-import-eligibility";
 import MobileBottomBarSignal from "@/components/MobileBottomBarSignal";
 
 const WHATSAPP_ICON_PATH =
@@ -44,14 +43,15 @@ export default function DutyCalculator({
   onVehicleChange = null,
   popularVehicles = [],
 }) {
-  const importWindow = getImportYearWindow();
   const searchId = useId();
   const resultsRef = useRef(null);
   const manualEstimateRef = useRef(null);
   const onVehicleChangeRef = useRef(onVehicleChange);
   const lastEstimateRef = useRef(null);
   const calculateAbortRef = useRef(null);
-  onVehicleChangeRef.current = onVehicleChange;
+  useEffect(() => {
+    onVehicleChangeRef.current = onVehicleChange;
+  }, [onVehicleChange]);
   const [query, setQuery] = useState(initialVehicle?.label || "");
   const [customPanelOpen, setCustomPanelOpen] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -299,48 +299,26 @@ export default function DutyCalculator({
   const marketplaceHref =
     stockMake ? carsHubPathForDutyVehicle({ make: stockMake, model: stockModel }) : "/cars";
 
-  const breakdownCards = estimate
+  const pct = (x, d = 0) => `${((Number(x) || 0) * 100).toFixed(d)}%`;
+  const b = estimate?.breakdown;
+  const tableRows = b
     ? [
+        { label: "CRSP (benchmark — not paid to seller)", value: formatPrice(b.crspReferenceKes) },
         {
-          label: `KRA customs value (CRSP template 2025)`,
-          value: formatPrice(estimate.breakdown.customsValue),
+          label: `KRA customs value${b.depFactor != null ? ` (×${(1 - b.depFactor).toFixed(2)} after age)` : ""}`,
+          value: formatPrice(b.customsValue),
         },
+        { label: `Import duty — ${pct(b.importDutyRate)} of CV`, value: formatPrice(b.importDuty) },
         {
-          label: `Import duty (${Math.round((estimate.breakdown.importDutyRate || 0.35) * 100)}% of CV)`,
-          value: formatPrice(estimate.breakdown.importDuty),
+          label: `Excise — ${pct(b.exciseRate)} (${b.exciseLabel || ""}) on CV + duty`,
+          value: formatPrice(b.excise),
         },
-        {
-          label: `Excise (${estimate.breakdown.exciseLabel}) on CV + duty`,
-          value: formatPrice(estimate.breakdown.excise),
-        },
-        {
-          label: `VAT (${Math.round((estimate.breakdown.vatRate || 0.16) * 100)}%) on CV + duty + excise`,
-          value: formatPrice(estimate.breakdown.vat),
-        },
-        {
-          label: `IDF (${((estimate.breakdown.idfRate || 0.025) * 100).toFixed(1)}% of CV)`,
-          value: formatPrice(estimate.breakdown.idf),
-        },
-        {
-          label: `RDL (${Math.round((estimate.breakdown.rdlRate || 0.02) * 100)}% of CV)`,
-          value: formatPrice(estimate.breakdown.rdl),
-        },
-      ]
-    : [];
-
-  const costLines = estimate
-    ? [
-        {
-          label: "CRSP (KRA tax benchmark only)",
-          value: formatPrice(estimate.breakdown.crspReferenceKes),
-          note: "Not paid to seller",
-        },
-        { label: "Shipping & export estimate", value: formatPrice(estimate.breakdown.freightProxyKes) },
-        {
-          label: "Statutory taxes & levies",
-          value: formatPrice(estimate.breakdown.totalTaxes),
-          highlight: true,
-        },
+        { label: `VAT — ${pct(b.vatRate || 0.16)} on CV + duty + excise`, value: formatPrice(b.vat) },
+        { label: `IDF — ${pct(b.idfRate || 0.025, 1)} of CV`, value: formatPrice(b.idf) },
+        { label: `RDL — ${pct(b.rdlRate || 0.02)} of CV`, value: formatPrice(b.rdl) },
+        { label: "Total taxes & levies", value: formatPrice(b.totalTaxes), strong: true },
+        { label: "Shipping & export proxy", value: formatPrice(b.freightProxyKes) },
+        { label: "Taxes + shipping (excl. car price)", value: formatPrice(b.clearingEstimate), strong: true },
       ]
     : [];
 
@@ -404,23 +382,25 @@ export default function DutyCalculator({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {searchBlock}
 
-      <p className="text-[11px] text-muted leading-relaxed duty-print-hide">
-        Kenya&apos;s <strong className="font-semibold text-secondary">8-year import rule</strong>
-        : for {importWindow.referenceYear}, model year{" "}
-        <strong className="font-semibold text-secondary">
-          {importWindow.oldestImportableYear} or newer
-        </strong>{" "}
-        is typically registrable.
-      </p>
+      {popularVehicles.length > 0 && (
+        <div className="duty-print-hide">
+          <DutyPopularChips
+            vehicles={popularVehicles}
+            activeId={selected?.id}
+            disabled={loading}
+            onSelect={applyVehicle}
+          />
+        </div>
+      )}
 
       {!searching && query.trim().length >= 2 && !selected && suggestions.length === 0 && (
         <p
           className="text-xs text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl duty-print-hide"
         >
-          No catalog match for &ldquo;{query.trim()}&rdquo;. Enter your vehicle manually below.
+          No catalog match for &ldquo;{query.trim()}&rdquo; — use &ldquo;Enter details manually&rdquo; below.
         </p>
       )}
 
@@ -441,57 +421,6 @@ export default function DutyCalculator({
           }}
         />
       </div>
-
-      {(selected || estimate) && (
-        <div className="space-y-3 duty-print-hide">
-          <div className="space-y-2">
-            <label htmlFor="purchase-price" className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-              Your overseas purchase price (optional)
-            </label>
-            <input
-              id="purchase-price"
-              type="text"
-              inputMode="numeric"
-              value={purchasePrice}
-              onChange={(e) => setPurchasePrice(e.target.value)}
-              placeholder="e.g. 1,500,000, what you pay abroad (CIF/FOB)"
-              className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
-            />
-            <p className="text-[11px] text-muted">
-              CRSP is only used by KRA to calculate tax. Enter what you will actually pay for the car to see a realistic
-              all-in total.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor="freight-price" className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-              Shipping &amp; export to Mombasa (KES, optional)
-            </label>
-            <input
-              id="freight-price"
-              type="text"
-              inputMode="numeric"
-              value={freightPrice}
-              onChange={(e) => setFreightPrice(e.target.value)}
-              placeholder="e.g. 371,250, leave blank for our estimate"
-              className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
-            />
-            <p className="text-[11px] text-muted">
-              Freight, insurance and port charges vary. Leave blank to use our average proxy.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {popularVehicles.length > 0 && (
-        <div className="duty-print-hide">
-          <DutyPopularChips
-            vehicles={popularVehicles}
-            activeId={selected?.id}
-            disabled={loading}
-            onSelect={applyVehicle}
-          />
-        </div>
-      )}
 
       {error && (
         <p className="text-sm text-red-400 font-medium mt-4 duty-print-hide" role="alert">
@@ -534,13 +463,6 @@ export default function DutyCalculator({
                     {estimate.ageYears} yrs
                   </span>
                 </p>
-              </div>
-              <div className="shrink-0 text-left sm:text-right max-w-[200px]">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted mb-1">CRSP (tax benchmark)</p>
-                <p className="text-lg font-bold text-text tabular-nums">
-                  {formatPrice(estimate.breakdown.crspReferenceKes)}
-                </p>
-                <p className="text-[10px] text-muted mt-1">Not paid to the seller</p>
               </div>
             </div>
 
@@ -589,46 +511,36 @@ export default function DutyCalculator({
               </div>
             )}
 
-            <div
-              className="grid gap-2 sm:grid-cols-3 border border-border p-4 bg-surface-hover rounded-xl"
-            >
-              {costLines.map((line) => (
-                <div key={line.label} className="flex flex-col gap-1">
-                  <p className="text-[10px] text-muted uppercase tracking-wide">{line.label}</p>
-                  <p
-                    className={`text-sm font-bold tabular-nums ${
-                      line.highlight ? "text-accent" : "text-text"
-                    }`}
-                  >
-                    {line.value}
-                  </p>
-                  {line.note && (
-                    <p className="text-[10px] text-muted">{line.note}</p>
-                  )}
-                </div>
-              ))}
-              <div className="flex flex-col gap-1 sm:col-span-3 pt-2 border-t border-border">
-                <p className="text-[10px] text-muted uppercase tracking-wide">
-                  Taxes + shipping (excl. vehicle purchase)
-                </p>
-                <p className="text-sm font-bold tabular-nums text-text">
-                  {formatPrice(estimate.breakdown.clearingEstimate)}
-                </p>
-              </div>
-            </div>
-
             <DutyTaxBreakdownChart breakdown={estimate.breakdown} />
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-              {breakdownCards.map((card) => (
-                <div
-                  key={card.label}
-                  className="p-3 border border-border bg-surface-hover rounded-xl"
-                >
-                  <p className="text-[10px] text-muted leading-snug mb-2 min-h-[2.5rem]">{card.label}</p>
-                  <p className="text-sm font-bold text-text tabular-nums">{card.value}</p>
-                </div>
-              ))}
+            <div className="border border-border rounded-xl overflow-hidden">
+              <table className="w-full text-sm">
+                <caption className="sr-only">Tax breakdown for {estimate.label}</caption>
+                <tbody>
+                  {tableRows.map((row) => (
+                    <tr
+                      key={row.label}
+                      className={row.strong ? "bg-accent-wash" : "border-b border-border last:border-0"}
+                    >
+                      <th
+                        scope="row"
+                        className={`text-left font-medium px-4 py-2 text-[13px] ${
+                          row.strong ? "text-text" : "text-muted font-normal"
+                        }`}
+                      >
+                        {row.label}
+                      </th>
+                      <td
+                        className={`text-right px-4 py-2 tabular-nums font-semibold ${
+                          row.strong ? "text-[var(--accent)]" : "text-text"
+                        }`}
+                      >
+                        {row.value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 no-print">
@@ -653,22 +565,24 @@ export default function DutyCalculator({
               >
                 View matching stock <ArrowUpRight className="w-4 h-4" aria-hidden />
               </TrackedLink>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex-1 btn btn-neutral btn-lg"
-              >
-                <Printer className="w-4 h-4" aria-hidden />
-                Print / Save
-              </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="flex-1 btn btn-neutral btn-lg"
-              >
-                <Share2 className="w-4 h-4" aria-hidden />
-                {copied ? "Copied" : "Share"}
-              </button>
+              <div className="flex gap-2 sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn btn-neutral text-xs px-3"
+                >
+                  <Printer className="w-3.5 h-3.5" aria-hidden />
+                  Print
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="btn btn-neutral text-xs px-3"
+                >
+                  <Share2 className="w-3.5 h-3.5" aria-hidden />
+                  {copied ? "Copied" : "Share"}
+                </button>
+              </div>
             </div>
 
             <p className="text-[11px] leading-relaxed text-muted">
@@ -681,6 +595,47 @@ export default function DutyCalculator({
           </div>
         )}
       </div>
+
+      {estimate && !loading && (
+        <details className="group duty-print-hide border border-border rounded-xl bg-surface-hover">
+          <summary className="cursor-pointer list-none px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+            Adjust: your purchase price &amp; shipping
+            <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="px-4 pb-4 grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="purchase-price" className="text-xs font-semibold text-secondary">
+                Overseas purchase price (KES)
+              </label>
+              <input
+                id="purchase-price"
+                type="text"
+                inputMode="numeric"
+                value={purchasePrice}
+                onChange={(e) => setPurchasePrice(e.target.value)}
+                placeholder="e.g. 1,500,000 — what you pay abroad"
+                className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
+              />
+              <p className="text-[11px] text-muted">CRSP is a tax benchmark, not the car price. This gives a realistic all-in total.</p>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="freight-price" className="text-xs font-semibold text-secondary">
+                Shipping &amp; export to Mombasa (KES)
+              </label>
+              <input
+                id="freight-price"
+                type="text"
+                inputMode="numeric"
+                value={freightPrice}
+                onChange={(e) => setFreightPrice(e.target.value)}
+                placeholder="blank = our estimate"
+                className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
+              />
+              <p className="text-[11px] text-muted">Freight, insurance and port charges vary; leave blank to use the average proxy.</p>
+            </div>
+          </div>
+        </details>
+      )}
 
       {estimate && !loading && (
         <>
