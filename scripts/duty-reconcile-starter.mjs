@@ -2,8 +2,8 @@
 /**
  * Reconcile starter-catalog duty pages with the official KRA CRSP import.
  *
- * Starter rows (source='seed', live SEO pages) carry ILLUSTRATIVE CRSP values.
- * After importing the official schedule (scripts/import-kra-crsp.mjs), match
+ * Starter pages (live /duty SEO pages that are not official KRA rows) carry
+ * ILLUSTRATIVE CRSP values. After importing the official schedule (scripts/import-kra-crsp.mjs), match
  * each starter row to its closest official row — same make, same year, same
  * fuel, engineCC within ±10%, and starter model+trim tokens forming a SUBSET
  * of the official model tokens ("Prado TX" ⊆ "Land Cruiser Prado TX") — then
@@ -59,17 +59,25 @@ function extraTokens(a, b) {
 }
 
 async function main() {
+  // Starter pages = everything currently published that is NOT one of the
+  // freshly imported official rows. (Starter `source` strings vary by how the
+  // original import was invoked — `csv:starter-catalog`,
+  // `csv:data/duty-crsp/starter-catalog.csv`, `seed` — so exclude by the
+  // known-official prefix instead of guessing starter spellings.)
   const starters = await prisma.dutyVehicle.findMany({
     where: {
       seoPage: true,
-      source: { in: ["seed", "csv:starter-catalog"] },
+      NOT: { source: { startsWith: "kra-crsp" } },
     },
     orderBy: [{ make: "asc" }, { year: "asc" }],
   });
 
   const officials = await prisma.dutyVehicle.findMany({
     where: {
-      source: { notIn: ["seed", "csv:starter-catalog"] },
+      OR: [
+        { source: { startsWith: "kra-crsp" } },
+        { notes: { contains: "KRA CRSP July 2025" } },
+      ],
     },
     select: {
       make: true, model: true, trim: true, year: true,
