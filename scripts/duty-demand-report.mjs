@@ -128,15 +128,47 @@ const uniquePairs = [...new Set(deduped.map((c) => `${norm(c.make)}|${norm(c.mod
 });
 
 const calcCount = new Map();
+const calcByPair = new Map(); // make|model tokens → count (any year)
 for (const c of calcs) {
   const k = `${norm(c.make)}|${norm(c.model)}|${c.year ?? ""}`;
   calcCount.set(k, (calcCount.get(k) || 0) + 1);
+  const pk = `${norm(c.make)}|${norm(c.model)}`;
+  calcByPair.set(pk, (calcByPair.get(pk) || 0) + 1);
 }
 
 const stockCount = new Map();
 for (const g of inventory) {
   const k = `${norm(g.make)}|${norm(g.model)}`;
   stockCount.set(k, (stockCount.get(k) || 0) + g._count._all);
+}
+
+// KRA model strings are verbose ("Land Cruiser Prado TX", "Cx 5 Touring"), so
+// exact make|model matching misses inventory/calculator hits for their short
+// forms ("Prado TX", "CX-5"). Pre-tokenize both sides and resolve a per-pair
+// signal map by SUBSET match: pair tokens ⊆ candidate model tokens.
+const pairTokens = (s) => new Set(norm(s).replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean));
+const signalByPair = new Map(); // candidate "make|model" → {calc, stock}
+{
+  const invKeys = [...stockCount.keys()];
+  const calcKeys = [...calcByPair.keys()];
+  for (const pair of uniquePairs) {
+    const ct = pairTokens(pair.model);
+    let calc = 0;
+    let stock = 0;
+    for (const k of invKeys) {
+      const [mk, mod] = k.split("|");
+      if (mk !== pair.make) continue;
+      const it = pairTokens(mod);
+      if (it.size && [...it].every((t) => ct.has(t))) stock += stockCount.get(k);
+    }
+    for (const k of calcKeys) {
+      const [mk, mod] = k.split("|");
+      if (mk !== pair.make) continue;
+      const mt = pairTokens(mod);
+      if (mt.size && [...mt].every((t) => ct.has(t))) calc += calcByPair.get(k);
+    }
+    if (calc || stock) signalByPair.set(pair.key, { calc, stock });
+  }
 }
 
 const dutyQueries = gscQueries.filter((r) => /duty|tax|import|clearing|crsp|kra/i.test(r.key));
@@ -167,8 +199,12 @@ for (const s of searchQueries) {
 const scored = deduped.map((c) => {
   const ck = `${norm(c.make)}|${norm(c.model)}|${c.year}`;
   const mk = `${norm(c.make)}|${norm(c.model)}`;
-  const calc = calcCount.get(ck) || calcCount.get(`${norm(c.make)}|${norm(c.model)}|`) || 0;
-  const stock = stockCount.get(mk) || 0;
+  const exact = calcCount.get(ck) || 0;
+  const fuzzy = signalByPair.get(mk);
+  // fuzzy subset-match already includes the exact pair, so it also covers
+  // verbose-vs-short model spellings ("Prado" → "Land Cruiser Prado TX").
+  const calc = exact + (fuzzy ? Math.ceil(fuzzy.calc / 2) : 0);
+  const stock = fuzzy ? fuzzy.stock : 0;
   const gsc = gscByModel.get(mk) || 0;
   const search = searchByModel.get(mk) || 0;
   return {
