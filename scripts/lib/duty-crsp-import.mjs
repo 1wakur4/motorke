@@ -282,19 +282,47 @@ export async function upsertDutyCrspRows(prisma, rows, { source = "csv-import", 
 
   const slugs = [...bySlug.keys()];
 
-  // Which slugs already exist? Chunked lookups on the unique index.
-  const existing = new Set();
+  // Which slugs already exist — and are they identical? Fetch the comparable
+  // fields per chunk; rows that match the incoming data exactly are skipped
+  // (re-runs of the same import then cost zero UPDATEs over WAN).
+  const toUpdate = [];
+  const existingSeen = new Set();
+  let unchanged = 0;
   for (let i = 0; i < slugs.length; i += 5000) {
     const chunk = slugs.slice(i, i + 5000);
     const found = await prisma.dutyVehicle.findMany({
       where: { slug: { in: chunk } },
-      select: { slug: true },
+      select: {
+        slug: true, make: true, model: true, trim: true, year: true,
+        engineCC: true, fuelType: true, bodyType: true, crspKes: true,
+        active: true, source: true, notes: true,
+      },
     });
-    for (const f of found) existing.add(f.slug);
+    for (const f of found) existingSeen.add(f.slug);
+    const foundBySlug = new Map(found.map((f) => [f.slug, f]));
+    for (const slug of chunk) {
+      const row = bySlug.get(slug);
+      const cur = foundBySlug.get(slug);
+      if (!cur) continue;
+      const wantNotes = row.notes || "Imported CRSP reference. Verify against official KRA schedule.";
+      const same =
+        cur.make === row.make &&
+        cur.model === row.model &&
+        (cur.trim || "") === (row.trim || "") &&
+        cur.year === row.year &&
+        cur.engineCC === row.engineCC &&
+        cur.fuelType === row.fuelType &&
+        (cur.bodyType || "") === (row.bodyType || "") &&
+        cur.crspKes === row.crspKes &&
+        cur.active === true &&
+        cur.source === source &&
+        (row.notes ? cur.notes === row.notes : true);
+      if (same) unchanged += 1;
+      else toUpdate.push(row);
+    }
   }
 
-  const toCreate = slugs.filter((s) => !existing.has(s)).map((s) => bySlug.get(s));
-  const toUpdate = slugs.filter((s) => existing.has(s)).map((s) => bySlug.get(s));
+  const toCreate = slugs.filter((s) => !existingSeen.has(s)).map((s) => bySlug.get(s));
 
   // Bulk-insert new rows (one round trip per chunk — fast over WAN).
   for (let i = 0; i < toCreate.length; i += 2000) {
@@ -366,5 +394,5 @@ export async function upsertDutyCrspRows(prisma, rows, { source = "csv-import", 
     }
   }
 
-  return { upserted, skipped, rowErrors };
+  return { upserted, skipped, unchanged, rowErrors };
 }

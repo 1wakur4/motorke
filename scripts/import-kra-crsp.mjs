@@ -387,7 +387,7 @@ if (errors.length) {
 console.log(`\nImporter accepted: ${parsedRows.length} rows`);
 
 const result = await upsertDutyCrspRows(prisma, parsedRows, { source: SOURCE_TAG, dryRun });
-console.log(`Upserted: ${result.upserted}, skipped: ${result.skipped}${dryRun ? " (dry run)" : ""}`);
+console.log(`Upserted: ${result.upserted}, unchanged: ${result.unchanged ?? 0}, skipped: ${result.skipped}${dryRun ? " (dry run)" : ""}`);
 if (result.rowErrors?.length) {
   console.warn(`Row errors: ${result.rowErrors.length} (first 5)`);
   for (const e of result.rowErrors.slice(0, 5)) console.warn(`  ${e.message}`);
