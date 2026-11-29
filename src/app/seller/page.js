@@ -58,6 +58,7 @@ export default async function MyListingsPage({ searchParams }) {
             {listings.map((car) => {
               const st = STATUS[car.listingStatus] || STATUS.APPROVED;
               const live = car.available && car.listingStatus === "APPROVED";
+              const sold = !car.available && car.soldAt != null;
               return (
                 <div key={car.id} className="flex gap-4 bg-surface border border-border rounded-2xl p-4 items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -71,8 +72,8 @@ export default async function MyListingsPage({ searchParams }) {
                       <p className="text-sm font-black text-text truncate">
                         {car.year} {car.make} {car.model}
                       </p>
-                      <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${st.cls}`}>
-                        {live ? "Live" : st.label}
+                      <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${live ? st.cls : sold ? "text-zinc-400 bg-zinc-500/10 border-zinc-500/20" : st.cls}`}>
+                        {live ? "Live" : sold ? "Sold" : st.label}
                       </span>
                     </div>
                     <p className="text-xs font-bold text-muted mt-1">
@@ -89,7 +90,7 @@ export default async function MyListingsPage({ searchParams }) {
                         View →
                       </Link>
                     )}
-                    <MyListingRowActions carId={car.id} />
+                    <MyListingRowActions carId={car.id} available={car.available} />
                   </div>
                 </div>
               );

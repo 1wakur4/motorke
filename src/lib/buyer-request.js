@@ -249,6 +249,7 @@ export function buildSellerOfferWhatsAppMessage(row) {
     "My offer:",
     "- Price: KES ",
     "- Unit details: ",
+    "- Listing link (bidgari.com/cars/...): ",
     "- Availability: ",
   ];
   return lines.join("\n");

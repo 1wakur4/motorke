@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { deleteImage, storagePublicOrigin } from "@/lib/storage";
 import { ensureCarPublicSlugInTx } from "@/lib/car-public-slug";
+import { availabilityUpdateData } from "@/lib/car-sold-status";
 import { ensurePrivateDealerFor, PRIVATE_LISTING_LIMIT } from "@/lib/private-seller";
 import { revalidateTag } from "next/cache";
 
@@ -144,6 +145,31 @@ export async function POST(request) {
 }
 
 /** DELETE ?id= — pull a listing (seller can always remove their own). */
+/** PATCH — sold / relist toggle on the seller's own listing. */
+export async function PATCH(request) {
+  const s = await sellerSession();
+  if (s.error) return NextResponse.json({ error: s.error }, { status: s.status });
+
+  const body = await request.json().catch(() => null);
+  const id = body?.id;
+  const available = body?.available;
+  if (!id || typeof available !== "boolean" || !s.user.dealerId) {
+    return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  }
+
+  const car = await db.car.findFirst({
+    where: { id, dealerId: s.user.dealerId },
+    select: { id: true },
+  });
+  if (!car) return NextResponse.json({ error: "Not your listing" }, { status: 404 });
+
+  await db.car.update({ where: { id }, data: availabilityUpdateData(available) });
+
+  revalidateTag("cars");
+  revalidateTag("homepage");
+  return NextResponse.json({ success: true });
+}
+
 export async function DELETE(request) {
   const s = await sellerSession();
   if (s.error) return NextResponse.json({ error: s.error }, { status: s.status });

@@ -164,10 +164,10 @@ export default function AdminCarRowActions({ car }) {
       ) : (
         <button
           type="button"
-          onClick={() => { if (confirm("Mark this car as sold?")) run("setSold"); }}
+          onClick={() => run("setSold")}
           disabled={busy}
           className={iconBtn}
-          title="Mark as sold"
+          title="Mark as sold (one click — Reopen undoes it)"
         >
           <XCircle size={14} />
         </button>

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { formatListedAge } from "@/lib/format-age";
 import StaleHideButton from "@/components/admin/StaleHideButton";
+import StalePurgeButton from "@/components/admin/StalePurgeButton";
 import DataTableShell from "@/components/ui/DataTableShell";
 
 export const metadata = { title: "Stale Review | BIDGARI Admin" };
@@ -30,7 +31,7 @@ export default async function AdminStalePage() {
   `;
   const recentViewedIds = recentViewRows.map((r) => r.carId).filter(Boolean);
 
-  const [warnStale, hideCandidates, localRows] = await Promise.all([
+  const [warnStale, hideCandidates, purgeCandidates, localRows] = await Promise.all([
     // Tier 1 — live >90 days with zero leads: needs your decision (hide / price-cut / keep).
     db.car.findMany({
       where: { available: true, createdAt: { lt: ninetyDaysAgo }, leads: { none: {} } },
@@ -50,6 +51,23 @@ export default async function AdminStalePage() {
       select: {
         id: true, year: true, make: true, model: true, variant: true,
         price: true, createdAt: true, publicSlug: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
+    // Tier 3 — purge candidates: off-market (hidden or sold) for 90+ days with
+    // zero leads. "Delete for good" — rows + photos. Server re-checks rails.
+    db.car.findMany({
+      where: {
+        available: false,
+        leads: { none: {} },
+        OR: [
+          { soldAt: { lt: ninetyDaysAgo } },
+          { soldAt: null, updatedAt: { lt: ninetyDaysAgo } },
+        ],
+      },
+      select: {
+        id: true, year: true, make: true, model: true, variant: true,
+        price: true, createdAt: true, publicSlug: true, soldAt: true,
       },
       orderBy: { createdAt: "asc" },
     }),
@@ -176,6 +194,20 @@ export default async function AdminStalePage() {
         {renderList(hideCandidates)}
         <div className="flex justify-end">
           <StaleHideButton ids={hideCandidates.map((c) => c.id)} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-bold text-rose-500">
+          Purge · off-market &gt;90 days, 0 leads ({purgeCandidates.length})
+        </h2>
+        <p className="text-[12px] text-dim">
+          Hidden or sold listings that have been off-market for 90+ days with zero leads. Deleting here is
+          permanent — rows and photos are removed. Listings with leads are never purged.
+        </p>
+        {renderList(purgeCandidates)}
+        <div className="flex justify-end">
+          <StalePurgeButton ids={purgeCandidates.map((c) => c.id)} />
         </div>
       </section>
     </div>

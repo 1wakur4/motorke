@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import ExportButton from "@/components/admin/ExportButton";
 import AdminCarsDangerZone from "@/components/admin/AdminCarsDangerZone";
-import { isInSoldGracePeriod } from "@/lib/car-sold-status";
+import { isInSoldGracePeriod, soldGraceCutoffDate } from "@/lib/car-sold-status";
 import AdminCarsBulkActions from "@/components/admin/AdminCarsBulkActions";
 
 export const metadata = { title: "Cars Inventory | BIDGARI Admin" };
@@ -26,6 +26,7 @@ function carsHref(opts = {}) {
 const STATUS_OPTS = [
   { v: "", l: "All" },
   { v: "live", l: "Live" },
+  { v: "sold", l: "Sold" },
   { v: "hidden", l: "Hidden" },
 ];
 
@@ -40,17 +41,25 @@ export default async function AdminCarsPage({ searchParams }) {
   const page = parseInt(sp.page || "1", 10);
   const limit = 20;
 
-  const where = {};
+  const clauses = [];
   if (search) {
-    where.OR = [
-      { make: { contains: search, mode: "insensitive" } },
-      { model: { contains: search, mode: "insensitive" } },
-      { variant: { contains: search, mode: "insensitive" } },
-      { description: { contains: search, mode: "insensitive" } },
-    ];
+    clauses.push({
+      OR: [
+        { make: { contains: search, mode: "insensitive" } },
+        { model: { contains: search, mode: "insensitive" } },
+        { variant: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+      ],
+    });
   }
-  if (statusFilter === "live") where.available = true;
-  if (statusFilter === "hidden") where.available = false;
+  // Same convention as the status labels below: "Sold" = off-market inside the
+  // 7-day grace window; "Hidden" = everything else that is not live.
+  const soldCutoff = soldGraceCutoffDate();
+  if (statusFilter === "live") clauses.push({ available: true });
+  if (statusFilter === "hidden")
+    clauses.push({ available: false, OR: [{ soldAt: null }, { soldAt: { lt: soldCutoff } }] });
+  if (statusFilter === "sold") clauses.push({ available: false, soldAt: { gte: soldCutoff } });
+  const where = clauses.length ? { AND: clauses } : {};
 
   const [cars, total, totalLive, totalHidden] = await Promise.all([
     db.car.findMany({

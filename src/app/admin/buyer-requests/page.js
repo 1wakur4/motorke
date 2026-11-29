@@ -7,6 +7,7 @@ import DataTableShell from "@/components/ui/DataTableShell";
 import EmptyState from "@/components/ui/EmptyState";
 import { ClipboardList, MessageCircle } from "lucide-react";
 import { FUEL_LABELS } from "@/lib/constants";
+import { makeModelSearchUrl } from "@/lib/listing-url";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata = { title: "Buyer Requests | BIDGARI Admin" };
@@ -79,7 +80,7 @@ export default async function AdminBuyerRequestsPage() {
                     const expired = new Date(row.expiresAt) < new Date();
                     const displayStatus = row.status === "OPEN" && expired ? "EXPIRED" : row.status;
                     const wa = `https://wa.me/${row.phone}?text=${encodeURIComponent(
-                      `Hi ${row.name}, BIDGARI here about your car request ${row.publicCode} (${row.yearMin || ""} ${row.make} ${row.model}). We have options for you.`
+                      `Hi ${row.name}, BIDGARI here about your car request ${row.publicCode} (${row.yearMin || ""} ${row.make} ${row.model}). We have options for you — browse them here: ${makeModelSearchUrl({ make: row.make, model: row.model })}`
                     )}`;
                     return (
                       <tr key={row.id} className={`transition-colors hover:bg-surface-overlay ${i % 2 === 0 ? "bg-glass/20" : "bg-transparent"}`}>
@@ -153,7 +154,7 @@ export default async function AdminBuyerRequestsPage() {
           const expired = new Date(row.expiresAt) < new Date();
           const displayStatus = row.status === "OPEN" && expired ? "EXPIRED" : row.status;
           const wa = `https://wa.me/${row.phone}?text=${encodeURIComponent(
-            `Hi ${row.name}, BIDGARI here about your car request ${row.publicCode} (${row.yearMin || ""} ${row.make} ${row.model}). We have options for you.`
+            `Hi ${row.name}, BIDGARI here about your car request ${row.publicCode} (${row.yearMin || ""} ${row.make} ${row.model}). We have options for you — browse them here: ${makeModelSearchUrl({ make: row.make, model: row.model })}`
           )}`;
           return (
             <div key={row.id} className="rounded-lg border border-border bg-glass/60 p-3 space-y-2">

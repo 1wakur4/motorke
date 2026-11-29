@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { LeadStatusBadge } from "@/components/admin/LeadStatusBadge";
 import { carListingPath } from "@/lib/car-listing-url";
+import { carListingUrl } from "@/lib/listing-url";
 import DeleteLeadButton from "@/components/admin/DeleteLeadButton";
 import LeadNotesClient from "./LeadNotesClient";
 import LeadReassign from "./LeadReassign";
@@ -226,7 +227,7 @@ export default async function LeadDetailPage({ params }) {
               {lead.phone && lead.phone !== "not-provided" ? (
                 <a
                   href={`https://wa.me/${lead.phone.replace(/\D/g, "").replace(/^0/, "254")}?text=${encodeURIComponent(
-                    `Hello ${lead.name.split(" ")[0]}, I'm reaching out from BIDGARI regarding your inquiry on the ${lead.car.year} ${lead.car.make} ${lead.car.model}.`
+                    `Hello ${lead.name.split(" ")[0]}, I'm reaching out from BIDGARI regarding your inquiry on the ${lead.car.year} ${lead.car.make} ${lead.car.model}.\n\nHere's the listing: ${carListingUrl(lead.car)}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
