@@ -12,18 +12,11 @@ const dutyRatesSchema = z.object({
   source: z.string().optional(),
   effectiveFrom: z.string().optional(),
   fetchedAt: z.string().optional(),
+  /** Must be "kra-template-2025" for overrides to apply; older payloads are ignored. */
+  method: z.string().optional(),
+  retailMarkupDivisor: z.coerce.number().gt(0).max(2).optional(),
   importDutyRate: z.coerce.number().min(0).max(1).optional(),
-  importDutyRateBands: z
-    .array(
-      z.object({
-        minCC: z.coerce.number().int().min(0),
-        maxCC: z.coerce.number().int().positive().nullable().optional(),
-        fuelTypes: z.array(z.string()).optional(),
-        rate: z.coerce.number().gt(0).lte(1),
-        label: z.string().optional(),
-      })
-    )
-    .optional(),
+  importDutyRateElectric: z.coerce.number().min(0).max(1).optional(),
   idfRate: z.coerce.number().min(0).max(1),
   vatRate: z.coerce.number().min(0).max(1),
   rdlRate: z.coerce.number().min(0).max(1).optional(),
@@ -36,17 +29,6 @@ const dutyRatesSchema = z.object({
       })
     )
     .min(1),
-  crspRatioBands: z
-    .array(
-      z.object({
-        minCC: z.coerce.number().int().min(0),
-        maxCC: z.coerce.number().int().positive().nullable().optional(),
-        fuelTypes: z.array(z.string()).optional(),
-        ratio: z.coerce.number().gt(0).lte(1),
-        label: z.string().optional(),
-      })
-    )
-    .optional(),
   excise: z.object({
     electricRate: z.coerce.number().min(0).max(1),
     defaultRate: z.coerce.number().min(0).max(1).optional(),
@@ -74,19 +56,18 @@ function normalizeRates(rawRates) {
   });
 
   const exciseBands = [...parsed.excise.bands].sort((a, b) => a.minCC - b.minCC);
-  const crspRatioBands = parsed.crspRatioBands
-    ? [...parsed.crspRatioBands].sort((a, b) => a.minCC - b.minCC)
-    : DEFAULT_DUTY_RATES.crspRatioBands;
 
   return {
+    method: "kra-template-2025",
+    retailMarkupDivisor: parsed.retailMarkupDivisor ?? DEFAULT_DUTY_RATES.retailMarkupDivisor,
     importDutyRate: parsed.importDutyRate ?? DEFAULT_DUTY_RATES.importDutyRate,
-    importDutyRateBands: parsed.importDutyRateBands || DEFAULT_DUTY_RATES.importDutyRateBands,
+    importDutyRateElectric:
+      parsed.importDutyRateElectric ?? DEFAULT_DUTY_RATES.importDutyRateElectric,
     idfRate: parsed.idfRate,
     vatRate: parsed.vatRate,
     rdlRate: parsed.rdlRate ?? DEFAULT_DUTY_RATES.rdlRate,
     rdlAmount: parsed.rdlAmount ?? DEFAULT_DUTY_RATES.rdlAmount,
     depreciationBands,
-    crspRatioBands,
     excise: {
       electricRate: parsed.excise.electricRate,
       defaultRate: parsed.excise.defaultRate ?? DEFAULT_DUTY_RATES.excise.defaultRate,
@@ -95,7 +76,7 @@ function normalizeRates(rawRates) {
     metadata: {
       version: parsed.version || null,
       source: parsed.source || null,
-      effectiveFrom: parsed.effectiveFrom || null,
+      effectiveFrom: parsed.effectiveFrom || DEFAULT_DUTY_RATES.effectiveFrom,
       fetchedAt: parsed.fetchedAt || null,
     },
   };
@@ -110,6 +91,24 @@ export const getDutyRates = unstable_cache(
 
       if (customRatesStr && customRatesStr.value && customRatesStr.value.trim() !== "") {
         const payload = JSON.parse(customRatesStr.value);
+        // Overrides only apply to the current engine. Pre-July-2025 payloads
+        // (25% duty, IDF 3.5%, CRSP-ratio bands) would silently reintroduce
+        // the old wrong math, so they are ignored until re-saved.
+        if (payload?.method !== "kra-template-2025") {
+          console.warn(
+            "Ignoring legacy advanced_duty_json override (method !== kra-template-2025)"
+          );
+          return {
+            rates: getDefaultDutyRates(),
+            meta: {
+              source: "legacy-config-ignored",
+              effectiveFrom: DEFAULT_DUTY_RATES.effectiveFrom,
+              lastUpdated: new Date().toISOString(),
+              fallback: false,
+              stale: true,
+            },
+          };
+        }
         const normalized = normalizeRates(payload);
         
         return {
@@ -131,7 +130,7 @@ export const getDutyRates = unstable_cache(
       rates: getDefaultDutyRates(),
       meta: {
         source: "local-default",
-        effectiveFrom: null,
+        effectiveFrom: DEFAULT_DUTY_RATES.effectiveFrom,
         lastUpdated: null,
         fallback: true,
         stale: false,

@@ -68,3 +68,6 @@ data/db-migration/
 # Azure provisioning secrets
 infra/azure-secrets.env
 .env*
+
+# Generated from New-CRSP---July-2025.xlsx by `npm run duty:import-kra` (4MB, reproducible)
+data/duty-crsp/kra-crsp-july-2025.csv

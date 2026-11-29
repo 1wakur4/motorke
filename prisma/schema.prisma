@@ -699,6 +699,9 @@ model DutyVehicle {
   crspKes   Int
   slug      String   @unique
   active    Boolean  @default(true)
+  /// Whether this vehicle has a public /duty/<slug> SEO page (sitemap-eligible).
+  /// Full CRSP imports set false (calculator data only); demand-ranked rows flip true.
+  seoPage   Boolean  @default(false)
   source    String?  @default("seed")
   notes     String?
   createdAt DateTime @default(now())
@@ -709,6 +712,7 @@ model DutyVehicle {
   @@index([make, model])
   @@index([year])
   @@index([active])
+  @@index([seoPage])
   @@map("duty_vehicles")
 }
 

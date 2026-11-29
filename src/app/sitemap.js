@@ -104,7 +104,7 @@ export default async function sitemap() {
       _max: { updatedAt: true },
     }),
     db.dutyVehicle
-      .findMany({ where: { active: true }, select: { slug: true, updatedAt: true } })
+      .findMany({ where: { active: true, seoPage: true }, select: { slug: true, updatedAt: true } })
       .catch(() => []),
   ]);
 

@@ -61,12 +61,21 @@ export async function getDutyVehicleBySlug(slug) {
     });
     if (direct) return direct;
 
-    // Fallback when stored slug drifted from make/model/trim/year (re-seed without slug update).
-    const vehicles = await db.dutyVehicle.findMany({
-      where: { active: true },
+    // Fallback when stored slug drifted from make/model/trim/year. Parse the
+    // slug and match on components in the DB instead of loading every row into
+    // memory (safe once the full CRSP schedule is imported).
+    const lastDash = normalized.lastIndexOf("-");
+    const tail = lastDash === -1 ? "" : normalized.slice(lastDash + 1);
+    const year = /^(19|20)\d{2}$/.test(tail) ? parseInt(tail, 10) : null;
+    if (!year) return null;
+
+    const head = normalized.slice(0, normalized.length - String(year).length - 1);
+    const candidates = await db.dutyVehicle.findMany({
+      where: { active: true, year, slug: { startsWith: head } },
+      take: 20,
     });
     return (
-      vehicles.find(
+      candidates.find(
         (row) => normalizeDutySlug(row.slug) === normalized || buildDutyVehicleSlug(row) === normalized,
       ) ?? null
     );
@@ -185,7 +194,10 @@ export const getPopularDutyVehicles = unstable_cache(
 export async function computeDutyEstimate(input) {
   const { rates } = await getDutyRates();
   const year = Number(input.year);
-  const engineCC = Number(input.engineCC) || 1500;
+  // Keep 0 for EVs (battery vehicles have no cc); default 1500 only when unknown.
+  const engineCC = Number.isFinite(Number(input.engineCC)) && input.engineCC !== null && input.engineCC !== ""
+    ? Math.max(0, Number(input.engineCC))
+    : 1500;
   const fuelType = input.fuelType || "PETROL";
   const crspKes = Math.max(0, Number(input.crspKes) || 0);
   const purchasePriceKes =
@@ -228,19 +240,23 @@ export async function computeDutyEstimate(input) {
     freightProxyKes,
     purchasePriceKes,
     breakdown: {
+      method: breakdown.method,
       customsValue: breakdown.customsValue,
       depreciatedCrsp: breakdown.depreciatedCrsp,
-      crspRatio: breakdown.crspRatio,
+      depFactor: breakdown.depFactor,
       importDuty: breakdown.importDuty,
       importDutyRate: breakdown.importDutyRate,
       exciseBase: breakdown.exciseBase,
       idf: breakdown.idf,
+      idfRate: breakdown.idfRate,
       excise: breakdown.excise,
       exciseRate: breakdown.exciseRate,
       exciseLabel: breakdown.exciseLabel,
       vatBase: breakdown.vatBase,
+      vatRate: breakdown.vatRate,
       vat: breakdown.vat,
       rdl: breakdown.rdl,
+      rdlRate: breakdown.rdlRate,
       totalTaxes,
       freightProxyKes,
       cifForTaxKes: Math.round(crspKes + freightProxyKes),

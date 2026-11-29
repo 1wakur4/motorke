@@ -3,7 +3,7 @@ import { ShieldCheck, RefreshCw, FileCheck2 } from "lucide-react";
 export default function DutyTrustBar({ lastUpdated = null }) {
   const updatedLabel = lastUpdated
     ? new Date(lastUpdated).toLocaleDateString("en-KE", { month: "long", year: "numeric" })
-    : "2025/26 KRA schedule";
+    : "July 2025 KRA CRSP template";
 
   return (
     <section

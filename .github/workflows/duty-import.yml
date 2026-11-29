@@ -1,0 +1,88 @@
+name: Duty CRSP import (manual)
+
+# One-off data ops for the KRA CRSP duty catalog, run against the SAME
+# production DB the app uses (BUILD_* secrets — identical to the schema step
+# in image.yml). Safe to re-run: the converter regenerates the CSV from the
+# committed official xlsx, and the importer upserts by slug.
+#
+# Modes:
+#   report          demand ranking only, no writes (top 50 printed)
+#   import          KRA CSV import (33k rows, seoPage=false) + starter reconcile
+#   enable          publish top-N duty pages by demand score (re-runnable as
+#                   calculator/inventory/GSC signals grow; never re-imports)
+#
+# The seoPage migration is applied first (idempotent), so this workflow is
+# also safe to run standalone if image.yml hasn't deployed yet.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to run"
+        type: choice
+        required: true
+        default: report
+        options: [report, import, enable]
+      enable:
+        description: "With import-enable: publish top N pages by demand (rows with score 0 are never published)"
+        type: string
+        required: false
+        default: "300"
+
+permissions:
+  contents: read
+
+jobs:
+  duty-import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # One-off admin job: use the SESSION pooler for both URLs. The
+      # transaction-mode pgbouncer (BUILD_DATABASE_URL, connection_limit=1) is
+      # the app's shared pool and is the wrong tool for bulk DDL/createMany.
+      DATABASE_URL: ${{ secrets.BUILD_DIRECT_URL }}
+      DIRECT_URL: ${{ secrets.BUILD_DIRECT_URL }}
+      MODE: ${{ inputs.mode }}
+      ENABLE: ${{ inputs.enable }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply schema changes (idempotent, same rule as image.yml)
+        run: |
+          for f in $(ls prisma/migrations | sort); do
+            [[ "$f" < "20261123120000_user_profiles" ]] && continue
+            echo "applying $f"
+            npx prisma db execute \
+              --url "$DIRECT_URL" \
+              --file "prisma/migrations/$f/migration.sql"
+          done
+          npx prisma generate
+
+      - name: Guard enable input
+        run: |
+          if [ "$MODE" = "enable" ]; then
+            echo "$ENABLE" | grep -qE '^[0-9]{1,5}$' || { echo "enable must be a plain integer"; exit 1; }
+          fi
+
+      - name: Import KRA CRSP (official July-2025 xlsx)
+        if: inputs.mode == 'import'
+        run: node scripts/import-kra-crsp.mjs --import
+
+      - name: Reconcile starter pages with official CRSP
+        if: inputs.mode == 'import'
+        run: node scripts/duty-reconcile-starter.mjs --apply
+
+      - name: Demand report
+        run: |
+          if [ "$MODE" = "enable" ]; then
+            node scripts/duty-demand-report.mjs --enable "$ENABLE"
+          else
+            node scripts/duty-demand-report.mjs
+          fi

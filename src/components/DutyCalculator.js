@@ -302,13 +302,11 @@ export default function DutyCalculator({
   const breakdownCards = estimate
     ? [
         {
-          label: estimate.breakdown.crspRatio
-            ? `KRA customs value (depreciated CRSP × ${estimate.breakdown.crspRatio})`
-            : "KRA customs value",
+          label: `KRA customs value (CRSP template 2025)`,
           value: formatPrice(estimate.breakdown.customsValue),
         },
         {
-          label: `Import duty (${Math.round((estimate.breakdown.importDutyRate || 0.25) * 100)}% of CV)`,
+          label: `Import duty (${Math.round((estimate.breakdown.importDutyRate || 0.35) * 100)}% of CV)`,
           value: formatPrice(estimate.breakdown.importDuty),
         },
         {
@@ -316,11 +314,17 @@ export default function DutyCalculator({
           value: formatPrice(estimate.breakdown.excise),
         },
         {
-          label: "VAT (16%) on CV + duty + excise",
+          label: `VAT (${Math.round((estimate.breakdown.vatRate || 0.16) * 100)}%) on CV + duty + excise`,
           value: formatPrice(estimate.breakdown.vat),
         },
-        { label: "IDF (3.5% of CV)", value: formatPrice(estimate.breakdown.idf) },
-        { label: "RDL (2% of CV)", value: formatPrice(estimate.breakdown.rdl) },
+        {
+          label: `IDF (${((estimate.breakdown.idfRate || 0.025) * 100).toFixed(1)}% of CV)`,
+          value: formatPrice(estimate.breakdown.idf),
+        },
+        {
+          label: `RDL (${Math.round((estimate.breakdown.rdlRate || 0.02) * 100)}% of CV)`,
+          value: formatPrice(estimate.breakdown.rdl),
+        },
       ]
     : [];
 
@@ -668,9 +672,11 @@ export default function DutyCalculator({
             </div>
 
             <p className="text-[11px] leading-relaxed text-muted">
-              Indicative only: customs value = depreciated CRSP × schedule ratio, then import duty (25%, 35% for
-              large-engined vehicles), excise on (CV + duty), VAT 16%, IDF 3.5%, RDL 2%. CRSP is from our reference
-              table. Confirm with KRA or your clearing agent before payment.
+              Indicative only, per KRA's July 2025 CRSP template: customs value = CRSP × (1 − depreciation by age) ÷
+              1.25 ÷ (1 + duty) ÷ (1 + excise) ÷ 1.16, then import duty (35%; 25% fully electric), excise on
+              (CV + duty) at 20–35% by engine size, VAT 16%, IDF 2.5%, RDL 2%. CRSP is from our reference table.
+              KRA's used-vehicle valuation is under court challenge — confirm with KRA or your clearing agent
+              before payment.
             </p>
           </div>
         )}

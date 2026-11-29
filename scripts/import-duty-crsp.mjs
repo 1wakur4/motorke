@@ -11,6 +11,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseDutyCrspCsv, upsertDutyCrspRows } from "./lib/duty-crsp-import.mjs";
 
+// Variables explicitly provided by the operator (e.g. `DATABASE_URL=... node …`,
+// or CI secrets) must never be overwritten by .env/.env.local files.
+const OPERATOR_KEYS = new Set(Object.keys(process.env));
 function applyEnvFile(filename, overridesExisting) {
   const p = resolve(process.cwd(), filename);
   if (!existsSync(p)) return;
@@ -28,6 +31,7 @@ function applyEnvFile(filename, overridesExisting) {
       val = val.slice(1, -1);
     }
     if (!key) continue;
+    if (OPERATOR_KEYS.has(key)) continue;
     if (!overridesExisting && process.env[key] !== undefined) continue;
     process.env[key] = val;
   }

@@ -13,7 +13,7 @@ const bodySchema = z.object({
   vehicleId: z.string().optional(),
   crspKes: z.coerce.number().int().positive().optional(),
   year: z.coerce.number().int().min(1980).max(new Date().getFullYear() + 1).optional(),
-  engineCC: z.coerce.number().int().min(600).max(8000).optional(),
+  engineCC: z.coerce.number().int().min(0).max(8000).optional(),
   fuelType: z.enum(["PETROL", "DIESEL", "HYBRID", "ELECTRIC", "LPG"]).optional(),
   make: z.string().max(80).optional(),
   model: z.string().max(80).optional(),
@@ -54,7 +54,7 @@ export async function POST(request) {
   const engineCC = vehicle?.engineCC ?? data.engineCC;
   const fuelType = vehicle?.fuelType ?? data.fuelType;
 
-  if (!crspKes || !year || !engineCC || !fuelType) {
+  if (!crspKes || !year || engineCC == null || !Number.isFinite(Number(engineCC)) || !fuelType) {
     return NextResponse.json(
       { error: "Provide vehicleId or crspKes, year, engineCC, and fuelType" },
       { status: 400 },

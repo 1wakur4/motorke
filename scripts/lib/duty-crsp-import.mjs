@@ -208,7 +208,12 @@ export function parseDutyCrspCsv(csvText) {
     if (!Number.isFinite(year) || year < 1980 || year > new Date().getFullYear() + 1) {
       errors.push({ line, message: `invalid year: ${get("year")}` });
     }
-    if (!Number.isFinite(engineCC) || engineCC < 600 || engineCC > 8000) {
+    if (fuelType === "ELECTRIC") {
+      // Battery vehicles carry kWh, not cc — 0 is valid.
+      if (!Number.isFinite(engineCC) || engineCC < 0 || engineCC > 8000) {
+        errors.push({ line, message: `invalid engineCC: ${get("engineCC")}` });
+      }
+    } else if (!Number.isFinite(engineCC) || engineCC < 600 || engineCC > 8000) {
       errors.push({ line, message: `invalid engineCC: ${get("engineCC")}` });
     }
     if (!fuelType) errors.push({ line, message: `invalid fuelType: ${get("fuelType")}` });
@@ -260,6 +265,7 @@ export async function upsertDutyCrspRows(prisma, rows, { source = "csv-import", 
   let skipped = 0;
   const rowErrors = [];
 
+  const bySlug = new Map();
   for (const row of rows) {
     const slug = buildDutyVehicleSlug(row);
     if (!slug) {
@@ -267,37 +273,86 @@ export async function upsertDutyCrspRows(prisma, rows, { source = "csv-import", 
       skipped += 1;
       continue;
     }
+    bySlug.set(slug, { ...row, slug });
+  }
 
-    if (dryRun) {
-      upserted += 1;
-      continue;
-    }
+  if (dryRun) {
+    return { upserted: bySlug.size, skipped, rowErrors };
+  }
 
+  const slugs = [...bySlug.keys()];
+
+  // Which slugs already exist? Chunked lookups on the unique index.
+  const existing = new Set();
+  for (let i = 0; i < slugs.length; i += 5000) {
+    const chunk = slugs.slice(i, i + 5000);
+    const found = await prisma.dutyVehicle.findMany({
+      where: { slug: { in: chunk } },
+      select: { slug: true },
+    });
+    for (const f of found) existing.add(f.slug);
+  }
+
+  const toCreate = slugs.filter((s) => !existing.has(s)).map((s) => bySlug.get(s));
+  const toUpdate = slugs.filter((s) => existing.has(s)).map((s) => bySlug.get(s));
+
+  // Bulk-insert new rows (one round trip per chunk — fast over WAN).
+  for (let i = 0; i < toCreate.length; i += 2000) {
+    const chunk = toCreate.slice(i, i + 2000);
     try {
-      await prisma.dutyVehicle.upsert({
-        where: { slug },
-        create: {
+      await prisma.dutyVehicle.createMany({
+        data: chunk.map((row) => ({
           make: row.make,
           model: row.model,
-          trim: row.trim,
+          trim: row.trim || null,
           year: row.year,
           engineCC: row.engineCC,
           fuelType: row.fuelType,
-          bodyType: row.bodyType,
+          bodyType: row.bodyType || null,
           crspKes: row.crspKes,
-          slug,
+          slug: row.slug,
           active: true,
+          seoPage: false,
           source,
           notes: row.notes || "Imported CRSP reference. Verify against official KRA schedule.",
-        },
-        update: {
+        })),
+        skipDuplicates: true,
+      });
+      upserted += chunk.length;
+    } catch (err) {
+      // Fall back to per-row for this chunk so one bad row can't kill 2000.
+      for (const row of chunk) {
+        try {
+          await prisma.dutyVehicle.create({
+            data: {
+              make: row.make, model: row.model, trim: row.trim || null, year: row.year,
+              engineCC: row.engineCC, fuelType: row.fuelType, bodyType: row.bodyType || null,
+              crspKes: row.crspKes, slug: row.slug, active: true, seoPage: false, source,
+              notes: row.notes || "Imported CRSP reference. Verify against official KRA schedule.",
+            },
+          });
+          upserted += 1;
+        } catch (rowErr) {
+          rowErrors.push({ line: row.line, message: rowErr?.message || "Create failed" });
+          skipped += 1;
+        }
+      }
+    }
+  }
+
+  // Existing rows: targeted updates (keeps seoPage and any admin edits intact).
+  for (const row of toUpdate) {
+    try {
+      await prisma.dutyVehicle.update({
+        where: { slug: row.slug },
+        data: {
           make: row.make,
           model: row.model,
-          trim: row.trim,
+          trim: row.trim || null,
           year: row.year,
           engineCC: row.engineCC,
           fuelType: row.fuelType,
-          bodyType: row.bodyType,
+          bodyType: row.bodyType || null,
           crspKes: row.crspKes,
           active: true,
           source,
@@ -306,7 +361,7 @@ export async function upsertDutyCrspRows(prisma, rows, { source = "csv-import", 
       });
       upserted += 1;
     } catch (err) {
-      rowErrors.push({ line: row.line, message: err?.message || "Upsert failed" });
+      rowErrors.push({ line: row.line, message: err?.message || "Update failed" });
       skipped += 1;
     }
   }
