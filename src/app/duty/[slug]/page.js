@@ -23,6 +23,13 @@ export async function generateMetadata({ params }) {
     return {
       title: `${label} import duty estimate Kenya`,
       description: `Indicative KRA import duty, excise, VAT, and levies for a ${label}. Search verified ${vehicle.make} ${vehicle.model} cars on BIDGARI.`,
+      // Rows imported from the CRSP schedule but not yet demand-published
+      // still render (calculator share links keep working) but stay out of
+      // the index until duty-demand-report enables them.
+      robots:
+        vehicle.seoPage === false
+          ? "noindex, follow"
+          : { index: true, follow: true },
       alternates: { canonical: `/duty/${dutyVehiclePathSlug(vehicle)}` },
       openGraph: {
         title: `${label} import duty estimate`,
