@@ -28,7 +28,7 @@ import { toCardCars } from "@/lib/car-card-dto";
 import { getBrowseInventoryCounts } from "@/lib/browse-inventory-counts";
 import { absoluteUrl, BRAND_MARK_SQUARE, getSiteOrigin, absoluteMediaUrl } from "@/lib/site-url";
 import { carListingPath } from "@/lib/car-listing-url";
-import { SEO_PRICE_BANDS } from "@/lib/seo-car-facets";
+import { SEO_PRICE_BANDS, facetPathSegment } from "@/lib/seo-car-facets";
 
 function seededShuffle(arr, seed) {
   const out = [...arr];
@@ -288,7 +288,12 @@ function PriceBandRow({ priceBands }) {
           return (
             <Link
               key={band.slug}
-              href={`/cars/${band.slug}`}
+              // The hub routes live under the `price-` facet prefix, exactly as
+              // facetPathSegment/seo-global-hubs/homepage-discovery-links build
+              // them (and as revalidatePath targets them). `/cars/under-1m` is
+              // not a route: it fell through to cars/[id] and rendered the 404
+              // page, so every pill in this row was a dead end.
+              href={`/cars/${facetPathSegment("price", band)}`}
               className="flex min-w-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-2.5 text-center text-[12px] font-semibold leading-tight text-secondary transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <span className="min-w-0 truncate">{short}</span>
