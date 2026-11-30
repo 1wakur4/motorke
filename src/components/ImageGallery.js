@@ -12,7 +12,7 @@ import { markLightboxOpen, markLightboxClose } from "@/lib/back-nav";
 const SWIPE_THRESHOLD = 48;
 const DRAG_LOCK = 10;
 
-export default function ImageGallery({ images, title, carId, isLoggedIn = null, sold = false }) {
+export default function ImageGallery({ images, title, carId, isLoggedIn = null, sold = false, rail = false }) {
   const router = useRouter();
   const { user: clientUser } = useClientSession();
   const effectiveLoggedIn = isLoggedIn !== null ? isLoggedIn : Boolean(clientUser);
@@ -51,12 +51,14 @@ export default function ImageGallery({ images, title, carId, isLoggedIn = null, 
   }, [active]);
 
   useEffect(() => {
-    if (!effectiveLoggedIn || !carId) return;
+    // In rail mode the header owns Watch, so this component does not need to
+    // know the saved state and should not fetch it a second time.
+    if (!effectiveLoggedIn || !carId || rail) return;
     fetch(`/api/saved/${carId}`)
       .then(r => r.json())
       .then(data => setSaved(data.saved))
       .catch(() => {});
-  }, [carId, effectiveLoggedIn]);
+  }, [carId, effectiveLoggedIn, rail]);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -348,7 +350,10 @@ export default function ImageGallery({ images, title, carId, isLoggedIn = null, 
             <ArrowLeft className="w-5 h-5" strokeWidth={2} />
           </button>
 
-          <div className="flex items-center gap-1">
+          {/* In rail mode the page header owns Watch + Share, so the overlay
+              pair goes: two hearts on one listing is how a page starts to look
+              like it cannot decide what it wants you to do. */}
+          <div className={`flex items-center gap-1 ${rail ? "hidden" : ""}`}>
             <button
               type="button"
               onClick={toggleSave}
@@ -483,6 +488,61 @@ export default function ImageGallery({ images, title, carId, isLoggedIn = null, 
         )}
       </div>
 
+      {/* C&B's photo rail: three stills plus an "All photos" tile that opens
+          the lightbox. Exterior/Interior grouping would need a per-photo
+          category we do not collect at upload, so this indexes photos. */}
+      {rail && images.length > 1 && (
+        <div className="hidden min-w-0 gap-2.5 lg:grid lg:h-full lg:grid-rows-4">
+          {images.slice(1, 4).map((img, i) => {
+            const idx = i + 1;
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setActive(idx)}
+                aria-label={`View photo ${idx + 1} of ${images.length}`}
+                className={`relative min-h-0 w-full overflow-hidden rounded-lg border transition-all ${
+                  idx === active
+                    ? "border-[var(--accent)] ring-1 ring-[var(--accent)]"
+                    : "border-border opacity-85 hover:opacity-100"
+                }`}
+              >
+                <Image
+                  src={getThumbnailUrl(img.url, 240, 180)}
+                  alt=""
+                  fill
+                  loading="lazy"
+                  decoding="async"
+                  className="object-cover"
+                  sizes="200px"
+                />
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={openLightbox}
+            className="relative min-h-0 w-full overflow-hidden rounded-lg border border-border"
+          >
+            {images[4]?.url ? (
+              <Image
+                src={getThumbnailUrl(images[4].url, 240, 180)}
+                alt=""
+                fill
+                loading="lazy"
+                decoding="async"
+                className="object-cover"
+                sizes="200px"
+              />
+            ) : null}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-[13px] font-semibold text-white tabular-nums">
+              All photos ({images.length})
+            </span>
+          </button>
+        </div>
+      )}
+
       {/* Mobile thumbnails — quick switching without opening the lightbox */}
       {images.length > 1 && (
         <div ref={mobileThumbRef} className="flex gap-1.5 mt-2 overflow-x-auto pb-1 lg:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -513,8 +573,9 @@ export default function ImageGallery({ images, title, carId, isLoggedIn = null, 
         </div>
       )}
 
-      {/* All thumbnails grid — every photo visible at once (desktop) */}
-      {images.length > 1 && (
+      {/* All thumbnails grid — every photo visible at once (desktop). Replaced
+          by the rail above when the listing uses the rail layout. */}
+      {images.length > 1 && !rail && (
         <div className="hidden lg:grid gap-1.5 mt-2 grid-cols-[repeat(auto-fill,minmax(72px,1fr))] pb-1">
           {images.slice(0, galleryLimits.maxThumbs).map((img, i) => (
             <button

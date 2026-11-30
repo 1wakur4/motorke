@@ -13,7 +13,6 @@ import { telHrefFromMsisdn } from "@/lib/phone-hints";
 import { getPreloadImageUrl } from "@/lib/image-transform";
 import { Check } from "lucide-react";
 import ImageGallery from "@/components/ImageGallery";
-import ShareButtons from "@/components/ShareButtons";
 import { TrackRecentView } from "@/components/CarActions";
 import TrackEventOnMount from "@/components/TrackEventOnMount";
 import Link from "next/link";
@@ -38,7 +37,6 @@ import AlsoViewed from "@/components/AlsoViewed";
 import CarDetailMobileBar from "@/components/CarDetailMobileBar";
 import MobileSection from "@/components/MobileSection";
 import AdminCardControls from "@/components/AdminCardControls";
-import CarActionButtons from "@/components/CarActionButtons";
 import SpecSheet from "@/components/SpecSheet";
 import ListingTitleBar from "@/components/detail/ListingTitleBar";
 import DetailsGrid from "@/components/detail/DetailsGrid";
@@ -46,9 +44,7 @@ import FeatureChecklist from "@/components/detail/FeatureChecklist";
 import DescriptionCard from "@/components/detail/DescriptionCard";
 import SellerCard from "@/components/detail/SellerCard";
 import CallbackRequestForm from "@/components/detail/CallbackRequestForm";
-import PriceActionsCard from "@/components/detail/PriceActionsCard";
-import SafetyTipsCard from "@/components/detail/SafetyTipsCard";
-import RailCard from "@/components/detail/RailCard";
+import ListingSummaryBar from "@/components/detail/ListingSummaryBar";
 import CarSimilarSection from "@/components/detail/CarSimilarSection";
 import CarPeopleAlsoSearch from "@/components/detail/CarPeopleAlsoSearch";
 import CarReviewsBlock from "@/components/detail/CarReviewsBlock";
@@ -227,21 +223,30 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
   const locationLabel = car.location || dealer.location || dealer.county || "Kenya";
   const priceLabel = formatCarPrice(car);
 
-  const quickFacts = [
-    car.year ? { icon: "calendar", value: String(car.year) } : null,
-    car.transmission
-      ? {
-          icon: "settings",
-          value:
-            car.transmission === "AUTOMATIC"
-              ? "Automatic"
-              : car.transmission === "MANUAL"
-                ? "Manual"
-                : car.transmission,
-        }
-      : null,
-    car.fuelType ? { icon: "fuel", value: FUEL_LABELS[car.fuelType] || car.fuelType } : null,
-    positiveNum(car.mileage) ? { icon: "mileage", value: formatMileage(car.mileage) } : null,
+  // C&B's headline is the car, not a marketing sentence: year, make, model,
+  // trim — and a one-line spec summary under it.
+  const heading = `${car.year} ${car.make} ${car.model}${car.variant ? ` ${car.variant}` : ""}`.trim();
+  const engineSize = positiveNum(car.engineCC)
+    ? `${(Number(car.engineCC) / 1000).toFixed(1)}L${positiveNum(car.cylinders) ? ` ${Math.round(Number(car.cylinders))}-cyl` : ""}`
+    : null;
+  const TRANSMISSION_LABEL = { AUTOMATIC: "Automatic", MANUAL: "Manual", CVT: "CVT" };
+  const specLine = [
+    [engineSize, FUEL_LABELS[car.fuelType]].filter(Boolean).join(" ") || null,
+    TRANSMISSION_LABEL[car.transmission] || car.transmission || null,
+    car.drivetrain || null,
+    car.color || null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  // The strip under the gallery: the deal stated in four numbers.
+  const summaryFacts = [
+    positiveNum(car.mileage)
+      ? { label: "Odometer", value: formatMileage(car.mileage) }
+      : { label: "Condition", value: car.condition === "NEW" ? "New" : "Pre-owned" },
+    car.condition === "CERTIFIED" ? { label: "Verified", value: "Inspected" } : null,
+    { label: "Location", value: locationLabel },
+    { label: "Listed", value: freshLabel },
   ].filter(Boolean);
 
   const seoDescription = `${car.year} ${car.make} ${car.model}${car.variant ? ` ${car.variant}` : ""} in ${car.location || car.dealer?.location || "Kenya"} at ${formatCarPrice(car)}.${car.mileage ? ` ${formatMileage(car.mileage)}.` : ""} Sold by BIDGARI with full buyer support.`;
@@ -407,34 +412,32 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
 
         <TrackRecentView car={{ id: car.id, year: car.year, make: car.make, model: car.model, price: car.price, image: primaryImg?.url }} />
 
-        {/* Gallery first — a buyer decides whether to keep reading from the photo,
-            not the headline. Sits outside the padded container so it is truly
-            edge-to-edge on a phone, then re-enters the container at lg where
-            the two-column layout starts. */}
-        <div className="lg:mx-auto lg:max-w-[1475px] lg:px-6">
-          <ImageGallery
-            images={car.images}
-            title={title}
-            carId={car.id}
-            sold={soldGrace}
-          />
-        </div>
-
-        <div className="container mx-auto max-w-[1475px] px-4 pb-24 pt-4 sm:px-6 sm:pt-5 lg:pb-16">
-          {/* Name + price + meta. The breadcrumb trail and its back button are
-              gone — the gallery's own overlay arrow handles "back", and the
-              structured data below still ships the BreadcrumbList for search
-              engines. The stock code lives in the Details grid. */}
+        {/* One column, C&B order: the car, its photos, the deal, then the
+            story and the numbers. The contact rail is gone — it existed to
+            hold five competing CTAs, and a buyer scrolling a listing does not
+            need one of them parked beside them. */}
+        <div className="mx-auto max-w-[1000px] px-4 pb-24 pt-5 sm:px-6 lg:pb-14">
           <ListingTitleBar
-            car={car}
-            dealer={dealer}
-            carName={carName}
-            priceLabel={priceLabel}
-            locationLabel={locationLabel}
-            freshLabel={freshLabel}
+            carId={car.id}
+            heading={heading}
+            specLine={specLine}
             soldGrace={soldGrace}
-            quickFacts={quickFacts}
           />
+
+          {/* Photos: one large frame with a rail of stills beside it on
+              desktop. On a phone the gallery is edge-to-edge — a rail there
+              would only push the first photo up out of view. The gallery keeps
+              its own back arrow; the breadcrumb itself ships as structured data
+              for crawlers rather than on screen. */}
+          <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_196px] lg:gap-2.5">
+            <ImageGallery
+              images={car.images}
+              title={title}
+              carId={car.id}
+              sold={soldGrace}
+              rail
+            />
+          </div>
 
           {soldGrace ? (
             <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[12.5px] font-medium text-red-700">
@@ -443,173 +446,123 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
             </div>
           ) : null}
 
-          {/* Two-column body: content + sticky rail */}
-          <div className="mt-5 grid grid-cols-1 gap-6 lg:mt-6 lg:grid-cols-12 lg:gap-8">
+          {/* The deal, said once: price, the four numbers that place it, and a
+              single way to get in touch. */}
+          <ListingSummaryBar
+            carId={car.id}
+            dealerId={car.dealerId}
+            carTitle={carName}
+            priceLabel={priceLabel}
+            negotiable={Boolean(car.negotiable)}
+            facts={summaryFacts}
+            whatsappHref={whatsappHref}
+            prettyPhone={prettyPhone}
+            soldGrace={soldGrace}
+          />
 
-            {/* ── Content column ── */}
-            <div className="order-1 min-w-0 space-y-5 lg:order-1 lg:col-span-8 xl:col-span-8">
-
-              {/* Mobile CTAs — the rail is below the fold on phones, and the
-                  sticky bottom bar only carries WhatsApp + call. */}
-              <div className="lg:hidden">
-                <PriceActionsCard
-                  carId={car.id}
-                  dealerId={car.dealerId}
-                  carTitle={carName}
-                  prettyPhone={prettyPhone}
-                  whatsappHref={whatsappHref}
-                  callHref={callHref}
-                />
-              </div>
-
-              {/* Seller notes */}
-              {sellerNotes.length > 0 && (
-                <section className="rounded-xl border border-border bg-surface px-5 py-4">
-                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {sellerNotes.map((note, i) => (
-                      <li key={i} className="flex items-start gap-2 text-[13px] font-medium text-muted">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" strokeWidth={3} aria-hidden />
-                        <span className="leading-snug">{note}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {/* Details */}
-              <DetailsGrid car={car} title="Details" />
-
-              {/* Features */}
-              {hasFeatures && <FeatureChecklist car={car} title="Features" />}
-
-              {/* Description */}
-              <DescriptionCard car={car} specString={specString} />
-
-              {/* Reviews */}
-              <Suspense fallback={<ReviewsSkeleton />}>
-                <CarReviewsBlock carId={car.id} />
-              </Suspense>
-
-              {/* SEO depth — folded on mobile */}
-              <div className="min-w-0">
-                <MobileSection summary="More about this car">
-                  <Suspense fallback={null}>
-                    <CarWikiBlock car={car} />
-                  </Suspense>
-                  <CarListingRelatedSearches car={car} />
-                </MobileSection>
-              </div>
-
-              {/* Share */}
-              <section className="rounded-xl border border-border bg-surface px-5 py-4">
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted">
-                  Share this listing
-                </p>
-                <div className="flex items-center justify-between gap-4">
-                  <ShareButtons
-                    listingUrl={listingUrl}
-                    browseUrl={absoluteUrl("/cars")}
-                    title={title}
-                    price={priceLabel}
-                    dealerName="BIDGARI"
-                    location={locationLabel}
-                    mileageLabel={positiveNum(car.mileage) ? formatMileage(car.mileage) : null}
-                    previewImageUrl={`/api/cars/${car.id}/og-image`}
-                    photoUrl={primaryImg?.url ? absoluteMediaUrl(primaryImg.url) : null}
-                    sold={soldGrace}
-                  />
-                  <Link
-                    href={`/cars/${slugifyCarSegment(car.make)}`}
-                    className="hidden shrink-0 text-[10px] font-bold uppercase tracking-widest text-dim transition-colors hover:text-secondary sm:block"
-                  >
-                    More {car.make}
-                  </Link>
-                </div>
+          <div className="mt-9 space-y-9">
+            {sellerNotes.length > 0 && (
+              <section aria-labelledby="listing-notes-heading">
+                <h2
+                  id="listing-notes-heading"
+                  className="border-b border-[var(--border-strong)] pb-2.5 text-[17px] font-bold tracking-tight text-text"
+                >
+                  Seller notes
+                </h2>
+                <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                  {sellerNotes.map((note, i) => (
+                    <li key={i} className="flex items-start gap-2 text-[13.5px] leading-snug text-[var(--text-muted)]">
+                      <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" strokeWidth={2.5} aria-hidden />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
               </section>
+            )}
 
-              {/* Explore links */}
-              <nav
-                aria-label="Explore related listings"
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-surface px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-muted"
+            <DescriptionCard car={car} specString={specString} />
+
+            <DetailsGrid car={car} title="Vehicle details" />
+
+            {hasFeatures && <FeatureChecklist car={car} title="Features & options" />}
+
+            <Suspense fallback={<ReviewsSkeleton />}>
+              <CarReviewsBlock carId={car.id} />
+            </Suspense>
+
+            <Suspense fallback={null}>
+              <CarMarketRange car={car} />
+            </Suspense>
+
+            {/* Who sells it and how to reach them. The phone number is text to
+                read, not a button, because WhatsApp above already is the call
+                to action — two buttons for one job is how listings start to
+                look like a control panel. */}
+            <section aria-labelledby="listing-seller-heading">
+              <h2
+                id="listing-seller-heading"
+                className="border-b border-[var(--border-strong)] pb-2.5 text-[17px] font-bold tracking-tight text-text"
               >
-                <span className="font-black tracking-widest text-muted">Explore:</span>
-                <Link href={`/cars/${slugifyCarSegment(car.make)}`} className="text-[var(--accent)] hover:underline">
-                  All {car.make}
-                </Link>
-                <span className="text-ghost">·</span>
-                <Link href={`/cars/${slugifyCarSegment(car.make)}/${slugifyCarSegment(car.model)}`} className="text-[var(--accent)] hover:underline">
-                  {car.make} {car.model}
-                </Link>
-                {car.fuelType ? (
-                  <>
-                    <span className="text-ghost">·</span>
-                    <Link href={`/cars/${slugifyCarSegment(car.make)}/${facetPathSegment("fuel", car.fuelType)}`} className="text-[var(--accent)] hover:underline">
-                      {FUEL_LABELS[car.fuelType] || car.fuelType}
-                    </Link>
-                  </>
-                ) : null}
-              </nav>
-            </div>
-
-            {/* ── Contact rail ── */}
-            <aside className="order-2 min-w-0 space-y-4 lg:order-2 lg:col-span-4 xl:col-span-4">
-              <div className="space-y-4 lg:sticky lg:top-4">
-                {/* Desktop CTAs */}
-                <div className="hidden lg:block">
-                  <PriceActionsCard
-                    carId={car.id}
-                    dealerId={car.dealerId}
-                    carTitle={carName}
-                    prettyPhone={prettyPhone}
-                    whatsappHref={whatsappHref}
-                    callHref={callHref}
-                  />
-                </div>
-
+                Seller
+              </h2>
+              <div className="mt-4 grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] sm:items-start">
                 <SellerCard
                   dealer={dealer}
                   carId={car.id}
                   carTitle={carName}
                   locationLabel={locationLabel}
-                  whatsappHref={whatsappHref}
                   callHref={callHref}
                   prettyPhone={prettyPhone}
                   count={dealer._count?.cars}
                 />
-
-                {/* Structured requests — finance, inspection, offer */}
-                <RailCard title="Make a request">
-                  <CarActionButtons
-                    carId={car.id}
-                    dealerId={car.dealerId}
-                    carTitle={carName}
-                    price={priceLabel}
-                    whatsappHref={whatsappHref}
-                    whatsappNumber={waDigits}
-                    showWhatsapp={false}
-                  />
-                </RailCard>
-
-                <RailCard title="Request a callback">
+                <div>
+                  <h3 className="text-[13px] font-semibold text-text">Rather we called you?</h3>
+                  <p className="mt-1 mb-3 text-[12.5px] leading-snug text-[var(--text-muted)]">
+                    Leave a number and a BIDGARI agent calls back about this car.
+                  </p>
                   <CallbackRequestForm
                     carId={car.id}
                     dealerId={car.dealerId}
                     carTitle={carName}
                   />
-                </RailCard>
-
-                <Suspense fallback={null}>
-                  <CarMarketRange car={car} />
-                </Suspense>
-
-                <SafetyTipsCard />
-
-                {/* Admin quick actions */}
-                <div className="flex justify-end">
-                  <AdminCardControls car={car} inline />
                 </div>
               </div>
-            </aside>
+            </section>
+
+            {/* SEO depth — folded on mobile so it does not lengthen a phone
+                scroll past the point anyone is still reading. */}
+            <MobileSection summary="More about this car">
+              <Suspense fallback={null}>
+                <CarWikiBlock car={car} />
+              </Suspense>
+              <CarListingRelatedSearches car={car} />
+            </MobileSection>
+
+            <nav
+              aria-label="Browse related listings"
+              className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-5 text-[13px] text-[var(--text-muted)]"
+            >
+              <span className="mr-1 font-semibold text-[var(--text-secondary)]">Browse:</span>
+              <Link href={`/cars/${slugifyCarSegment(car.make)}`} className="text-[var(--accent)] hover:underline">
+                All {car.make}
+              </Link>
+              <span className="text-[var(--text-ghost)]">·</span>
+              <Link href={`/cars/${slugifyCarSegment(car.make)}/${slugifyCarSegment(car.model)}`} className="text-[var(--accent)] hover:underline">
+                {car.make} {car.model}
+              </Link>
+              {car.fuelType ? (
+                <>
+                  <span className="text-[var(--text-ghost)]">·</span>
+                  <Link href={`/cars/${slugifyCarSegment(car.make)}/${facetPathSegment("fuel", car.fuelType)}`} className="text-[var(--accent)] hover:underline">
+                    {FUEL_LABELS[car.fuelType] || car.fuelType}
+                  </Link>
+                </>
+              ) : null}
+            </nav>
+
+            <div className="flex justify-end">
+              <AdminCardControls car={car} inline />
+            </div>
           </div>
 
           {/* People also search for — cross-inventory shortlist with a reason
@@ -627,16 +580,14 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
           </div>
 
           {/* People who viewed this also looked at */}
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <AlsoViewed carId={car.id} />
-          </div>
+          <AlsoViewed carId={car.id} />
         </div>
 
         {/* Mobile bottom bar */}
         <CarDetailMobileBar
           whatsappHref={whatsappHref}
-          callHref={callHref}
           priceLabel={priceLabel}
+          subLabel={[car.negotiable ? "Price negotiable" : null, "Verified stock"].filter(Boolean).join(" · ")}
           carId={car.id}
           dealerId={car.dealerId}
           carTitle={carName}

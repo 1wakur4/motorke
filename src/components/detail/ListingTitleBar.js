@@ -1,108 +1,118 @@
+"use client";
+
 // src/components/detail/ListingTitleBar.js
-// Title, price and the compact spec strip that sits directly under the
-// gallery — the first thing a buyer reads. One price, one spec strip: the
-// page must not restate the same facts in three different components.
-import Link from "next/link";
-import { MapPin, Clock, Settings, Fuel, Gauge, Calendar } from "lucide-react";
-import { FUEL_LABELS, CAR_STATUS_LABELS, CAR_STATUS_COLORS } from "@/lib/constants";
-import { positiveNum } from "@/lib/car-display";
-import { ORIGIN_FLAGS } from "@/lib/car-detail-fields";
+// C&B's opening: the car's name as one line, its one-line spec summary under
+// it, and the only two page-level actions on the right — Watch and Share.
+// Price deliberately does not live here: it belongs to the summary strip under
+// the gallery, next to the one action we actually want a buyer to take.
+import { useEffect, useState } from "react";
+import { Heart, Share2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function ListingTitleBar({
-  car,
-  dealer,
-  carName,
-  priceLabel,
-  locationLabel,
-  freshLabel,
-  soldGrace,
-  quickFacts,
+  carId,
+  heading,
+  specLine,
+  soldGrace = false,
+  initiallySaved = false,
 }) {
-  const originFlag = ORIGIN_FLAGS[car.importCountry] || "";
-  const originLabel =
-    car.imported === false
-      ? "Local"
-      : car.importCountry
-        ? `Imported${originFlag ? ` ${originFlag}` : ""}`
-        : "Imported";
+  const router = useRouter();
+  const [saved, setSaved] = useState(initiallySaved);
+  const [saving, setSaving] = useState(false);
+  const [shared, setShared] = useState(false);
 
-  const ICONS = {
-    calendar: Calendar,
-    settings: Settings,
-    fuel: Fuel,
-    location: MapPin,
-    mileage: Gauge,
-  };
+  // The button must open in the buyer's real state, otherwise a car already on
+  // their watchlist reads "Watch" and the first click looks like it did nothing.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/saved/${carId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && typeof data?.saved === "boolean") setSaved(data.saved);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [carId]);
+
+  async function toggleWatch() {
+    if (saving) return;
+    const next = !saved;
+    // Optimistic flip, and no gate on the client session: it is null until
+    // /api/auth/me resolves, so an early click would bounce a signed-in buyer.
+    // A 401 from the API is the authoritative signal instead.
+    setSaving(true);
+    setSaved(next);
+    try {
+      const res = await fetch(`/api/saved/${carId}`, { method: next ? "POST" : "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("save failed");
+      setSaved(typeof data.saved === "boolean" ? data.saved : next);
+    } catch (err) {
+      setSaved(saved);
+      if (err?.status === 401 || String(err?.message).includes("401")) {
+        router.push(`/login?next=${encodeURIComponent(`/cars/${carId}`)}`);
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function share() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: heading, url });
+        return;
+      } catch {
+        /* user cancelled or the sheet is unavailable — fall through to copy */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    } catch {
+      /* clipboard blocked: nothing useful to do, leave the button inert */
+    }
+  }
 
   return (
-    <div>
-      {/* Name, then price directly beneath it. Stacked rather than opposed on
-          one row so the price never gets squeezed to a truncated column on a
-          narrow phone, and so "which car / how much" still reads top-down in
-          two short lines. */}
-      <h1 className="text-[20px] font-bold leading-tight tracking-tight text-text sm:text-[26px] lg:text-[32px]">
-        {carName}
-      </h1>
-
-      <div className="mt-1.5">
-        <p className="text-[28px] font-bold leading-none tracking-tight text-[var(--accent)] tabular-nums sm:text-[34px] lg:text-[38px]">
-          {priceLabel}
-        </p>
-        {car.negotiable ? (
-          <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-dim">
-            Negotiable
-          </p>
+    <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 flex-1">
+        <h1 className="text-[22px] font-bold leading-[1.15] tracking-[-0.02em] text-text sm:text-[26px] lg:text-[30px]">
+          {soldGrace ? <span className="text-[var(--text-muted)]">SOLD — </span> : null}
+          {heading}
+        </h1>
+        {specLine ? (
+          <p className="mt-1.5 text-[13px] leading-snug text-[var(--text-muted)] sm:text-[14px]">{specLine}</p>
         ) : null}
       </div>
 
-      {/* Meta strip — single source of truth for year / transmission / fuel /
-          mileage / location / freshness. */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-muted">
-        {quickFacts.map((fact, i) => {
-          const Icon = ICONS[fact.icon];
-          if (!fact.value) return null;
-          return (
-            <span key={i} className="inline-flex items-center gap-1.5">
-              {Icon ? <Icon className="h-3.5 w-3.5 shrink-0 text-dim" aria-hidden /> : null}
-              <span className="font-medium capitalize">{fact.value}</span>
-            </span>
-          );
-        })}
-
-        <span className="inline-flex items-center gap-1.5">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-dim" aria-hidden />
-          <span className="font-medium">{locationLabel}</span>
-        </span>
-
-        <span className="inline-flex items-center gap-1.5">
-          <Clock className="h-3.5 w-3.5 shrink-0 text-dim" aria-hidden />
-          <span>{freshLabel}</span>
-        </span>
-      </div>
-
-      {/* Status chips */}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded px-2 py-1 text-[9px] font-black uppercase tracking-widest ${
-            soldGrace ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={toggleWatch}
+          aria-pressed={saved}
+          aria-busy={saving}
+          className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-[13px] font-semibold transition-colors ${
+            saved
+              ? "border-[var(--accent)] bg-accent-wash text-[var(--accent)]"
+              : "border-border bg-surface text-[var(--text-secondary)] hover:bg-surface-hover hover:text-text"
           }`}
         >
-          {soldGrace ? "Sold" : "Available"}
-        </span>
-        <span className="rounded bg-surface-overlay px-2 py-1 text-[9px] font-black uppercase tracking-widest text-muted">
-          {originLabel}
-        </span>
-        {car.carStatus && (
-          <span className={`rounded px-2 py-1 text-[9px] font-black uppercase tracking-widest ${CAR_STATUS_COLORS[car.carStatus]}`}>
-            {CAR_STATUS_LABELS[car.carStatus]}
-          </span>
-        )}
-        {positiveNum(car.mileage) ? (
-          <span className="text-[10px] font-bold uppercase tracking-wider text-dim">
-            {car.mileage.toLocaleString("en-KE")} km
-          </span>
-        ) : null}
+          <Heart className="h-4 w-4" strokeWidth={2} fill={saved ? "currentColor" : "none"} aria-hidden />
+          <span className="hidden sm:inline">{saved ? "Watching" : "Watch"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={share}
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-[13px] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-surface-hover hover:text-text"
+        >
+          <Share2 className="h-4 w-4" aria-hidden />
+          <span className="hidden sm:inline">{shared ? "Link copied" : "Share"}</span>
+        </button>
       </div>
-    </div>
+    </header>
   );
 }
