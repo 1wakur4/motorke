@@ -40,7 +40,10 @@ export default function DutyPageClient({
         </div>
       )}
 
-      <div className="home-shell pb-28 sm:pb-32">
+      {/* Bottom padding clears both fixed bars on phones: the duty action bar
+          (~105px) stacked on the tab bar (~55px). Above sm: the action bar is
+          hidden, above md: so is the tab bar. */}
+      <div className="home-shell pb-[11rem] sm:pb-32">
         {/* One column, prose-width: the calculator, then stock, method,
             reference and related links as sections divided by hairlines.
             No cards and no sticky sidebar competing with the results. */}

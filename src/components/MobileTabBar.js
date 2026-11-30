@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Search, Calculator, Heart, PlusCircle } from "lucide-react";
@@ -41,9 +42,29 @@ const TABS = [
 
 export default function MobileTabBar() {
   const pathname = usePathname();
+  const navRef = useRef(null);
+
+  // Publish our own height (safe-area inset included, since it is our padding)
+  // so page-level fixed action bars can sit above us rather than collide: this
+  // nav renders after {children} in the root layout, so at an equal z-index it
+  // paints over theirs and silently swallows their taps. See .duty-action-bar.
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const write = () =>
+      document.documentElement.style.setProperty(
+        "--mobile-tabbar-block",
+        `${Math.round(el.getBoundingClientRect().height)}px`,
+      );
+    write();
+    const ro = new ResizeObserver(write);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary mobile navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-glass/95 backdrop-blur md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}

@@ -1258,6 +1258,30 @@ button, summary, li, th, td, strong, em, time, details) {
 }
 .duty-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 
+/* The mobile CTA bar has to clear the global tab bar. Both are fixed, both
+   z-40, and MobileTabBar renders after {children}, so bottom:0 put the tab bar
+   across the View stock / Quote buttons — they were clipped and taps landed on
+   Home/Cars/Duty/Saved/Sell. MobileTabBar publishes its measured height (notch
+   included); the fallback is its height on a phone with no safe area. */
+.duty-action-bar {
+  bottom: var(--mobile-tabbar-block, 55px);
+  padding-bottom: 0.75rem;
+}
+
+/* The cookie banner clears only the tab bar (it hardcodes 3.5rem), so with the
+   duty action bar up there it painted across the same buttons. The bar
+   publishes its own height, and MobileBottomBarSignal already flags the page
+   as having one — both feed this offset. Fallback 0px keeps every other page
+   exactly as it was. */
+@media (max-width: 767px) {
+  body.has-bottom-action-bar .cookie-consent {
+    bottom: calc(
+      env(safe-area-inset-bottom) + var(--mobile-tabbar-block, 55px) +
+        var(--page-action-bar-block, 0px)
+    );
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .duty-apple *, .duty-apple *::before, .duty-apple *::after { transition: none !important; }
 }

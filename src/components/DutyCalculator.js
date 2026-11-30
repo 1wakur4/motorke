@@ -45,6 +45,7 @@ export default function DutyCalculator({
 }) {
   const searchId = useId();
   const resultsRef = useRef(null);
+  const actionBarRef = useRef(null);
   const manualEstimateRef = useRef(null);
   const onVehicleChangeRef = useRef(onVehicleChange);
   const lastEstimateRef = useRef(null);
@@ -63,6 +64,9 @@ export default function DutyCalculator({
   const [copied, setCopied] = useState(false);
   const [purchasePrice, setPurchasePrice] = useState("");
   const [freightPrice, setFreightPrice] = useState("");
+  // Declared here (not next to stockMake) because the action-bar sizing effect
+  // below lists it in its deps — a later `const` would still be in its TDZ.
+  const showActionBar = Boolean(estimate && !loading);
 
   const debouncedQuery = useDebounced(query);
   const debouncedPurchase = useDebounced(purchasePrice, 400);
@@ -213,6 +217,26 @@ export default function DutyCalculator({
   }, [selected, estimate?.make, estimate?.model]);
 
   useEffect(() => () => calculateAbortRef.current?.abort(), []);
+
+  // Publish this bar's height so the cookie banner can stack above it instead
+  // of painting across the View stock / Quote buttons (it hardcodes only the
+  // tab bar's clearance). See .duty-action-bar / body.has-bottom-action-bar.
+  useEffect(() => {
+    const el = actionBarRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const write = () =>
+      document.documentElement.style.setProperty(
+        "--page-action-bar-block",
+        `${Math.round(el.getBoundingClientRect().height)}px`,
+      );
+    write();
+    const ro = new ResizeObserver(write);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty("--page-action-bar-block");
+    };
+  }, [showActionBar]);
 
   useEffect(() => {
     if (!debouncedQuery || debouncedQuery.length < 1 || selected) {
@@ -600,10 +624,10 @@ export default function DutyCalculator({
         </div>
       )}
 
-      {estimate && !loading && (
+      {showActionBar && (
         <>
         <MobileBottomBarSignal />
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-glass/95 backdrop-blur-md p-4 space-y-2 sm:hidden duty-print-hide" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+        <div ref={actionBarRef} className="duty-action-bar fixed left-0 right-0 z-40 border-t border-border bg-glass/95 backdrop-blur-md p-4 space-y-2 sm:hidden duty-print-hide">
           <p className="duty-note text-center">
             Est. KRA taxes{" "}
             <span className="text-accent tabular-nums font-semibold">
