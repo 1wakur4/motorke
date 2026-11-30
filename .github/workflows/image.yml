@@ -11,14 +11,18 @@ on:
 
 permissions:
   contents: read
-  packages: write   # push to ghcr.io/0xwelsh/*
+  packages: write   # push to ghcr.io/1wakur4/*
   id-token: write   # Azure OIDC login
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     env:
-      IMAGE: ghcr.io/0xwelsh/bidgari
+      # The GitHub account was renamed (0xWelsh -> 1wakur4). GHCR namespaces
+      # follow the login, so the old path now answers "owner not found" and
+      # every push failed at the publish step.
+      IMAGE: ghcr.io/1wakur4/bidgari
+      GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       # Schema before build: apply this release's migration SQL to the
@@ -86,6 +90,25 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # A renamed account also invalidates the *username* stored in the
+      # Container App's registry credential, because GHCR requires the login
+      # the PAT belongs to. Show what is configured, and repoint it when a
+      # token is available, so a rename does not silently freeze the rollout.
+      - name: Check Container App registry credential
+        run: |
+          az containerapp show \
+            --resource-group bidgari-prod --name bidgari \
+            --query "{registries: configuration.registries[].{server: serverName, username: userName}, image: containers[0].image}" -o json
+
+      - name: Repoint Container App registry credential
+        if: env.GHCR_PULL_TOKEN != ''
+        run: |
+          az containerapp registry set \
+            --resource-group bidgari-prod --name bidgari \
+            --server ghcr.io \
+            --username "${GITHUB_REPOSITORY_OWNER}" \
+            --password "$GHCR_PULL_TOKEN"
 
       - name: Roll Container App to new image
         run: |
