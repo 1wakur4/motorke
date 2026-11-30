@@ -23,6 +23,7 @@ jobs:
       # every push failed at the publish step.
       IMAGE: ghcr.io/1wakur4/bidgari
       GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       # Schema before build: apply this release's migration SQL to the
@@ -85,11 +86,27 @@ jobs:
 
 
 
-      - uses: azure/login@v2
+      # OIDC is the preferred path, but its trust lives in Entra as a
+      # federated credential pinned to the repo. Renaming the account changed
+      # the subject GitHub asserts, so that trust no longer matches. A client
+      # secret on the same service principal is an escape hatch that needs no
+      # Entra edit: set AZURE_CLIENT_SECRET and the rollout uses it instead.
+      - name: Log in to Azure (OIDC)
+        if: env.AZURE_CLIENT_SECRET == ''
+        uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to Azure (client secret)
+        if: env.AZURE_CLIENT_SECRET != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
 
       # A renamed account also invalidates the *username* stored in the
       # Container App's registry credential, because GHCR requires the login
