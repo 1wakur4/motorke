@@ -342,8 +342,8 @@ export default async function HomePage() {
               {/* SEO H1 (kept hidden — the page leads with search, not a carousel) */}
               <h1 className="sr-only">Cars for sale in Kenya — buy a verified car through BIDGARI</h1>
 
-              {/* Cars first: the Featured rail owns the top of the page —
-                  five random listings, mosaic cards, sliding sideways. The
+              {/* Cars first: the Latest rail owns the top of the page — the
+                  five newest listings, mosaic cards, sliding sideways. The
                   car finder + budget pills sit beneath it. */}
               <Suspense
                 fallback={

@@ -7,16 +7,18 @@ import CarCard from "@/components/CarCard";
 
 /**
  * Homepage car rail — one sideways-sliding row with snap boundaries.
- * Featured variant: mosaic cards + FEATURED pills. Inventory variant:
- * plain frameless cards, single title "Our Inventory".
+ * The top rail is "Latest": newest listings first, mosaic cards, and no
+ * forced FEATURED pill — CarCard already stamps "New" on anything listed in
+ * the last week, which is the honest badge for a newest-first row.
+ * Inventory variant: plain frameless cards, single title "Our Inventory".
  */
 export default function FeaturedCarsRail({
   cars = [],
-  title = "Featured",
-  sublabel = "today\u2019s picks from the yard",
+  title = "Latest",
+  sublabel = "just listed",
   viewAllHref = "/cars",
   viewAllLabel = "All cars",
-  featured = true,
+  featured = false,
   mosaic = true,
 }) {
   const railRef = useRef(null);
@@ -54,7 +56,7 @@ export default function FeaturedCarsRail({
               key={dir}
               type="button"
               onClick={() => nudge(dir)}
-              aria-label={dir < 0 ? "Previous featured cars" : "Next featured cars"}
+              aria-label={dir < 0 ? `Previous ${title.toLowerCase()} cars` : `Next ${title.toLowerCase()} cars`}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               {dir < 0 ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}

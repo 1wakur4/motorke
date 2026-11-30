@@ -3,14 +3,11 @@ import { unstable_cache } from "next/cache";
 import { publicDetailVisibilityClause } from "@/lib/car-sold-status";
 
 /**
- * Five random public listings for the homepage Featured rail.
+ * Five newest public listings for the homepage "Latest" rail.
  *
- * Cached for 10 minutes so the rail is stable for a visitor across reloads
- * within the window (random() re-rolls on every regeneration, which is the
- * point — the rail should never look frozen — but not mid-page-scroll).
- *
- * Ships up to 5 images per car so the mosaic card has its thumb grid without
- * a second round-trip.
+ * Cached for 10 minutes so the rail stays fresh without hammering the DB on
+ * every request. Ships up to 5 images per car so the mosaic card has its
+ * thumb grid without a second round-trip.
  */
 const RAIL_SELECT = {
   id: true,
@@ -54,29 +51,12 @@ async function fetchFeaturedRailCars() {
       }),
     };
 
-    // Two cheap queries: an id-only draw (few KB even at tens of thousands
-    // of listings), then the five full cards. Random() in SQL would force a
-    // sort of the whole set on every regeneration.
-    const ids = await db.car.findMany({
+    return await db.car.findMany({
       where,
-      select: { id: true },
-      orderBy: { createdAt: "desc" },
-    });
-    if (!ids.length) return [];
-
-    const picks = new Set();
-    let guard = 0;
-    while (picks.size < Math.min(5, ids.length) && guard++ < 40) {
-      picks.add(ids[Math.floor(Math.random() * ids.length)].id);
-    }
-
-    const rows = await db.car.findMany({
-      where: { id: { in: [...picks] } },
       select: RAIL_SELECT,
+      orderBy: { createdAt: "desc" },
+      take: 5,
     });
-    // Preserve the random draw order rather than the DB's.
-    const byId = new Map(rows.map((r) => [r.id, r]));
-    return [...picks].map((id) => byId.get(id)).filter(Boolean);
   } catch (error) {
     console.error("[featured-rail] load failed:", error?.message || error);
     return [];
