@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator, ChevronDown, ChevronUp } from "lucide-react";
+import { Calculator, ChevronDown } from "lucide-react";
 
 const FUEL_OPTIONS = [
   { value: "PETROL", label: "Petrol" },
@@ -13,6 +13,11 @@ const FUEL_OPTIONS = [
 
 const currentYear = new Date().getFullYear();
 
+/**
+ * Manual CRSP entry. Sits on a hairline as a disclosure row — the panel has no
+ * box of its own, and the fields are the only elements with a border because
+ * they are the only elements you type into.
+ */
 export default function DutyCustomEstimate({ open: controlledOpen, onOpenChange, onSubmit, loading = false }) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
@@ -64,88 +69,77 @@ export default function DutyCustomEstimate({ open: controlledOpen, onOpenChange,
   };
 
   return (
-    <div
-      className="border border-dashed border-border bg-surface-hover rounded-xl"
-    >
+    <div className="duty-rule mt-6">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left"
+        aria-expanded={open}
+        className="duty-disclose"
       >
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-          Can&apos;t find your car? Enter details manually
-        </span>
-        {open ? (
-          <ChevronUp className="w-4 h-4 text-muted shrink-0" aria-hidden />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-muted shrink-0" aria-hidden />
-        )}
+        Can&apos;t find your car? Enter details manually
+        <ChevronDown className="w-4 h-4" aria-hidden />
       </button>
 
       {open && (
-        <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-3 border-t border-border rounded-xl">
-          <p className="text-[11px] text-muted pt-3 leading-relaxed">
+        <form onSubmit={handleSubmit} className="grid gap-5 pb-6">
+          <p className="duty-note max-w-2xl">
             Use the CRSP from KRA or your clearing agent. We&apos;ll calculate taxes even if this exact variant is not
             in our catalog yet.
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Make</span>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block">
+              <span className="duty-note mb-2 block">Make</span>
               <input
                 value={make}
                 onChange={(e) => setMake(e.target.value)}
                 placeholder="Toyota"
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Model</span>
+            <label className="block">
+              <span className="duty-note mb-2 block">Model</span>
               <input
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
                 placeholder="Wish"
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
-            <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Trim (optional)</span>
+            <label className="block sm:col-span-2">
+              <span className="duty-note mb-2 block">Trim (optional)</span>
               <input
                 value={trim}
                 onChange={(e) => setTrim(e.target.value)}
                 placeholder="e.g. TX, Premium"
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Year</span>
+            <label className="block">
+              <span className="duty-note mb-2 block">Year</span>
               <input
                 type="number"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
                 min={1980}
                 max={currentYear + 1}
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Engine CC</span>
+            <label className="block">
+              <span className="duty-note mb-2 block">Engine CC</span>
               <input
                 type="number"
                 value={engineCC}
                 onChange={(e) => setEngineCC(e.target.value)}
                 min={600}
                 max={8000}
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Fuel</span>
-              <select
-                value={fuelType}
-                onChange={(e) => setFuelType(e.target.value)}
-                className="h-10 px-3 text-sm border border-border bg-surface text-text rounded-xl"
-              >
+            <label className="block">
+              <span className="duty-note mb-2 block">Fuel</span>
+              <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} className="duty-input">
                 {FUEL_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
@@ -153,29 +147,25 @@ export default function DutyCustomEstimate({ open: controlledOpen, onOpenChange,
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted">KRA CRSP (KES)</span>
+            <label className="block">
+              <span className="duty-note mb-2 block">KRA CRSP (KES)</span>
               <input
                 value={crspKes}
                 onChange={(e) => setCrspKes(e.target.value)}
                 inputMode="numeric"
                 placeholder="e.g. 2,400,000"
-                className="h-10 px-3 text-sm border border-border bg-surface-hover text-text rounded-xl"
+                className="duty-input"
               />
             </label>
           </div>
 
           {formError && (
-            <p className="text-xs text-red-500" role="alert">
+            <p className="text-[0.9375rem] text-red-500" role="alert">
               {formError}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex h-11 items-center justify-center gap-2 px-5 bg-accent hover:bg-accent-hover text-white text-[10px] font-bold uppercase tracking-widest disabled:opacity-50 rounded-xl"
-          >
+          <button type="submit" disabled={loading} className="btn btn-primary justify-self-start">
             <Calculator className="w-4 h-4" aria-hidden />
             {loading ? "Calculating…" : "Calculate from CRSP"}
           </button>

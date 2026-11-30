@@ -7,18 +7,12 @@ export default function DutyRelatedSearches({ vehicle = null }) {
 
   return (
     <nav
-      className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-semibold uppercase tracking-wide text-muted"
+      className="duty-rule mt-12 pt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[0.9375rem] duty-print-hide"
       aria-label="Related searches"
     >
-      <span className="text-muted font-black tracking-widest w-full sm:w-auto">
-        Related:
-      </span>
+      <span className="duty-label w-full sm:w-auto">Related</span>
       {links.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="text-[var(--accent)] hover:underline normal-case tracking-normal"
-        >
+        <Link key={item.href} href={item.href} className="duty-link">
           {item.label}
         </Link>
       ))}

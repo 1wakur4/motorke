@@ -11,6 +11,8 @@ export const metadata = {
   },
 };
 
+// `duty-apple` scopes the SF Pro stack and the hairline-not-boxes layout
+// (globals.css) to /duty and /duty/[slug]; the rest of the site is untouched.
 export default function DutyLayout({ children }) {
-  return children;
+  return <div className="duty-apple min-h-screen bg-[var(--bg)]">{children}</div>;
 }

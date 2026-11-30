@@ -63,17 +63,17 @@ export default async function DutyVehiclePage({ params }) {
     <div className="min-h-screen bg-[var(--bg)]">
       <DutyJsonLd vehicle={vehicle} pathname={`/duty/${pathSlug}`} />
       <div className="home-shell pt-[4.75rem] md:pt-24 pb-8">
-        <div className="max-w-6xl mx-auto">
-          <nav className="text-xs text-muted mb-4 duty-print-hide" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-text font-medium">
+        <div className="mx-auto max-w-3xl">
+          <nav className="duty-note duty-print-hide" aria-label="Breadcrumb">
+            <Link href="/" className="text-muted hover:text-text">
               Home
             </Link>
-            <span className="mx-2">/</span>
-            <Link href="/duty" className="hover:text-text">
+            <span className="mx-2 text-dim">/</span>
+            <Link href="/duty" className="text-muted hover:text-text">
               Duty calculator
             </Link>
-            <span className="mx-2">/</span>
-            <span className="text-muted">{dutyVehicleLabel(vehicle)}</span>
+            <span className="mx-2 text-dim">/</span>
+            <span className="text-secondary">{dutyVehicleLabel(vehicle)}</span>
           </nav>
         </div>
       </div>

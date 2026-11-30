@@ -23,14 +23,9 @@ export default function DutyTaxBreakdownChart({ breakdown }) {
   const total = rows.reduce((sum, r) => sum + r.value, 0) || 1;
 
   return (
-    <div className="space-y-3" aria-label="Tax breakdown chart">
-      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">Tax mix</p>
-      <div
-        className="flex h-3 w-full overflow-hidden border border-border"
-        style={{ borderRadius: "var(--radius)" }}
-        role="img"
-        aria-hidden
-      >
+    <div aria-label="Tax breakdown chart">
+      <p className="duty-label">Tax mix</p>
+      <div className="mt-3 flex h-2 w-full overflow-hidden bg-surface-overlay" style={{ borderRadius: 980 }} aria-hidden>
         {rows.map((row) => (
           <div
             key={row.key}
@@ -40,12 +35,12 @@ export default function DutyTaxBreakdownChart({ breakdown }) {
           />
         ))}
       </div>
-      <ul className="grid grid-cols-2 sm:grid-cols-2 gap-x-4 gap-y-2">
+      <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
         {rows.map((row) => (
-          <li key={row.key} className="flex items-center gap-2 text-xs">
-            <span className={`h-2.5 w-2.5 shrink-0 ${row.color}`} style={{ borderRadius: 2 }} aria-hidden />
+          <li key={row.key} className="flex items-baseline gap-2.5 text-[0.9375rem]">
+            <span className={`${row.color} h-2 w-2 shrink-0 rounded-full`} aria-hidden />
             <span className="text-muted">{row.label}</span>
-            <span className="ml-auto font-bold tabular-nums text-text">{formatPrice(row.value)}</span>
+            <span className="ml-auto font-semibold tabular-nums text-text">{formatPrice(row.value)}</span>
           </li>
         ))}
       </ul>

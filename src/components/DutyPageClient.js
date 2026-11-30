@@ -41,38 +41,28 @@ export default function DutyPageClient({
       )}
 
       <div className="home-shell pb-28 sm:pb-32">
-        <div className="max-w-6xl mx-auto space-y-6">
-          <div className="lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-12 items-start">
-            <div
-              id="duty-calculator"
-              className="lg:col-span-8 min-w-0 scroll-mt-24"
-            >
-              <div
-                className="rounded-[var(--radius)] border border-border bg-surface shadow-lg p-4 sm:p-5"
-              >
-                <DutyCalculator
-                  initialVehicle={initialVehicle}
-                  initialEstimate={initialEstimate}
-                  pageSlug={pageSlug}
-                  popularVehicles={popularVehicles}
-                  onVehicleChange={handleVehicleChange}
-                />
-              </div>
-            </div>
-            <div className="lg:col-span-4 mt-8 lg:mt-0 lg:sticky lg:top-24 duty-print-hide">
-              <DutySimilarStock make={stockFilter.make} model={stockFilter.model} />
-            </div>
+        {/* One column, prose-width: the calculator, then stock, method,
+            reference and related links as sections divided by hairlines.
+            No cards and no sticky sidebar competing with the results. */}
+        <div className="mx-auto max-w-3xl">
+          <div id="duty-calculator" className="scroll-mt-24">
+            <DutyCalculator
+              initialVehicle={initialVehicle}
+              initialEstimate={initialEstimate}
+              pageSlug={pageSlug}
+              popularVehicles={popularVehicles}
+              onVehicleChange={handleVehicleChange}
+            />
           </div>
 
-          <div className="duty-print-hide">
+          <div className="duty-rule mt-16 pt-10 duty-print-hide">
+            <DutySimilarStock make={stockFilter.make} model={stockFilter.model} />
+          </div>
+          <div className="duty-rule mt-12 pt-6 duty-print-hide">
             <DutyTrustBar lastUpdated={ratesLastUpdated} />
           </div>
-          <div className="duty-print-hide">
-            <DutySeoContent />
-          </div>
-          <div className="duty-print-hide">
-            <DutyRelatedSearches vehicle={initialVehicle} />
-          </div>
+          <DutySeoContent />
+          <DutyRelatedSearches vehicle={initialVehicle} />
         </div>
       </div>
     </>

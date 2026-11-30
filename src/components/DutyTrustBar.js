@@ -1,30 +1,39 @@
 import { ShieldCheck, RefreshCw, FileCheck2 } from "lucide-react";
 
-/** Compact one-line methodology strip, not three competing cards. */
+/**
+ * Methodology as three plain sentences on the page, not a tinted strip:
+ * small, muted, and separated by nothing but space.
+ */
 export default function DutyTrustBar({ lastUpdated = null }) {
   const updatedLabel = lastUpdated
     ? new Date(lastUpdated).toLocaleDateString("en-KE", { month: "long", year: "numeric" })
     : "July 2025 CRSP template";
 
+  const items = [
+    {
+      icon: ShieldCheck,
+      node: (
+        <>
+          <span className="font-medium text-secondary">KRA Template 2025</span> math: CRSP ÷ 1.25 ÷ (1+duty) ÷
+          (1+excise) ÷ 1.16 × depreciation
+        </>
+      ),
+    },
+    { icon: RefreshCw, node: <>Rates: {updatedLabel}</> },
+    {
+      icon: FileCheck2,
+      node: <>Indicative — confirm with KRA or your clearing agent before payment</>,
+    },
+  ];
+
   return (
-    <section
-      className="flex flex-wrap items-center gap-x-6 gap-y-2 border border-border bg-surface-hover px-4 py-3 text-[11px] text-muted"
-      style={{ borderRadius: "var(--radius)" }}
-      aria-label="Trust and methodology"
-    >
-      <span className="inline-flex items-center gap-1.5">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden />
-        <span className="font-semibold text-secondary">KRA TEMPLATE 2025</span> math: CRSP ÷ 1.25 ÷ (1+duty) ÷
-        (1+excise) ÷ 1.16 × depreciation
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <RefreshCw className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden />
-        Rates: {updatedLabel}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden />
-        Indicative — confirm with KRA or your clearing agent before payment
-      </span>
+    <section aria-label="Trust and methodology" className="duty-note space-y-2.5">
+      {items.map(({ icon: Icon, node }, i) => (
+        <p key={i} className="flex items-start gap-2.5">
+          <Icon className="w-3.5 h-3.5 shrink-0 mt-[3px] text-[var(--accent)]" aria-hidden />
+          <span>{node}</span>
+        </p>
+      ))}
     </section>
   );
 }

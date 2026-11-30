@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Search, Share2, ArrowUpRight, Calculator, Printer } from "lucide-react";
+import { Search, Share2, ArrowUpRight, Calculator, Printer, ChevronDown } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { FUEL_LABELS } from "@/lib/constants";
 import { carsHubPathForDutyVehicle } from "@/lib/duty-vehicle-slug";
@@ -327,54 +327,52 @@ export default function DutyCalculator({
       <label htmlFor={searchId} className="sr-only">
         Search vehicle to calculate import duty
       </label>
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" aria-hidden />
-      <input
-        id={searchId}
-        type="search"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          if (selected) setSelected(null);
-          setEstimate(null);
-        }}
-        placeholder='Search e.g. "Mazda CX-5 2018" or "Toyota Prado"'
-        className="w-full h-12 sm:h-14 pl-11 pr-4 text-sm sm:text-base font-medium bg-surface-hover border border-border text-text focus:border-[var(--accent)] outline-none rounded-xl"
-        autoComplete="off"
-      />
-      {selected && (
-        <button
-          type="button"
-          onClick={clearSelection}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-text"
-        >
-          Clear
-        </button>
-      )}
+      <div className="duty-field">
+        <Search className="w-[18px] h-[18px] shrink-0 text-muted" aria-hidden />
+        <input
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            if (selected) setSelected(null);
+            setEstimate(null);
+          }}
+          placeholder='Search e.g. "Mazda CX-5 2018" or "Toyota Prado"'
+          autoComplete="off"
+        />
+        {selected && (
+          <button
+            type="button"
+            onClick={clearSelection}
+            className="duty-note shrink-0 text-muted hover:text-text"
+          >
+            Clear
+          </button>
+        )}
+      </div>
       {suggestions.length > 0 && !selected && (
-        <ul
-          className="absolute z-30 left-0 right-0 mt-1 border border-border bg-surface shadow-xl max-h-64 overflow-y-auto rounded-xl"
-        >
+        <ul className="duty-pop">
           {suggestions.map((v) => (
             <li key={v.id}>
               <button
                 type="button"
-                className="w-full text-left px-4 py-3 text-sm hover:bg-surface-overlay border-b border-subtle last:border-0"
                 onClick={() => applyVehicle(v)}
               >
-                  <span className="font-semibold text-text">{v.label}</span>
-                  <span className="block text-xs text-muted mt-0.5">
-                    {v.engineCC}cc, {FUEL_LABELS[v.fuelType] || v.fuelType}, CRSP {formatPrice(v.crspKes)}
-                    {v.importEligibility?.status === "ineligible" && (
-                      <span className="ml-2 text-red-500 font-bold">· Over 8yr limit</span>
-                    )}
-                  </span>
+                <span className="block text-[0.9375rem] font-medium text-text">{v.label}</span>
+                <span className="duty-note mt-0.5 block">
+                  {v.engineCC}cc, {FUEL_LABELS[v.fuelType] || v.fuelType}, CRSP {formatPrice(v.crspKes)}
+                  {v.importEligibility?.status === "ineligible" && (
+                    <span className="ml-2 text-red-500">· Over 8yr limit</span>
+                  )}
+                </span>
               </button>
             </li>
           ))}
         </ul>
       )}
       {searching && !selected && (
-        <p className="absolute z-30 left-0 right-0 mt-1 px-4 py-2 text-xs text-muted bg-surface border border-border rounded-xl">
+        <p className="duty-note absolute left-0 right-0 mt-1 px-5 py-2 z-30">
           Searching…
         </p>
       )}
@@ -382,11 +380,11 @@ export default function DutyCalculator({
   );
 
   return (
-    <div className="space-y-4">
+    <div>
       {searchBlock}
 
       {popularVehicles.length > 0 && (
-        <div className="duty-print-hide">
+        <div className="mt-5 flex flex-wrap gap-2 duty-print-hide" aria-label="Popular estimates">
           <DutyPopularChips
             vehicles={popularVehicles}
             activeId={selected?.id}
@@ -397,10 +395,8 @@ export default function DutyCalculator({
       )}
 
       {!searching && query.trim().length >= 2 && !selected && suggestions.length === 0 && (
-        <p
-          className="text-xs text-amber-900 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl duty-print-hide"
-        >
-          No catalog match for &ldquo;{query.trim()}&rdquo; — use &ldquo;Enter details manually&rdquo; below.
+        <p className="duty-note mt-4 duty-print-hide">
+          No catalog match for &ldquo;{query.trim()}&rdquo; — use “Enter details manually” below.
         </p>
       )}
 
@@ -423,71 +419,53 @@ export default function DutyCalculator({
       </div>
 
       {error && (
-        <p className="text-sm text-red-400 font-medium mt-4 duty-print-hide" role="alert">
+        <p className="mt-5 text-[0.9375rem] font-medium text-red-500 duty-print-hide" role="alert">
           {error}
         </p>
       )}
 
       {loading && (
-        <p className="text-sm text-muted flex items-center gap-2 mt-4 duty-print-hide">
+        <p className="duty-note mt-5 flex items-center gap-2 duty-print-hide">
           <Calculator className="w-4 h-4 animate-pulse" aria-hidden />
           Calculating estimate…
         </p>
       )}
 
       {!estimate && !loading && !selected && (
-        <p className="text-sm text-muted mt-4 duty-print-hide">
+        <p className="duty-note mt-5 duty-print-hide">
           Search or pick a popular estimate above for an instant breakdown.
         </p>
       )}
 
       <div ref={resultsRef}>
         {estimate && !loading && (
-          <div
-            className="mt-6 border-2 border-border p-5 sm:p-7 space-y-6 shadow-lg bg-surface rounded-xl"
-          >
-            <div className="flex flex-col sm:flex-row sm:justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent mb-1">
-                  Your estimate
-                </p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-text">{estimate.label}</h2>
-                <p className="text-sm text-muted mt-2 flex flex-wrap gap-2">
-                  <span className="inline-flex px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-border">
-                    {estimate.engineCC}cc
-                  </span>
-                  <span className="inline-flex px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-border">
-                    {FUEL_LABELS[estimate.fuelType]}
-                  </span>
-                  <span className="inline-flex px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-border">
-                    {estimate.ageYears} yrs
-                  </span>
-                </p>
-              </div>
+          <section className="mt-12">
+            <p className="duty-label">Your estimate</p>
+            <h2 className="duty-title mt-1.5 text-text">{estimate.label}</h2>
+            <p className="duty-note mt-2">
+              {estimate.engineCC}cc · {FUEL_LABELS[estimate.fuelType]} · {estimate.ageYears} yrs
+            </p>
+
+            <div className="mt-5">
+              <DutyImportEligibilityBanner eligibility={estimate.importEligibility} />
             </div>
 
-            <DutyImportEligibilityBanner eligibility={estimate.importEligibility} />
-
-            <div
-              className={`p-5 sm:p-6 ${
-                estimate.importEligibility?.status === "ineligible"
-                  ? "bg-zinc-600"
-                  : "bg-accent"
-              } text-white rounded-xl`}
-            >
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80 mb-1">
+            <div className="duty-rule mt-8 pt-7">
+              <p className="duty-label">
                 {estimate.importEligibility?.status === "ineligible"
                   ? "Tax estimate only, not registrable"
                   : "Estimated taxes & levies (KRA)"}
               </p>
               <p
-                className={`text-3xl sm:text-5xl font-bold tabular-nums leading-none ${
-                  estimate.importEligibility?.status === "ineligible" ? "line-through opacity-75" : ""
+                className={`duty-figure mt-3 ${
+                  estimate.importEligibility?.status === "ineligible"
+                    ? "text-muted line-through decoration-2"
+                    : "text-text"
                 }`}
               >
                 {formatPrice(estimate.breakdown.totalTaxes)}
               </p>
-              <p className="text-xs sm:text-sm text-white/90 mt-3 max-w-lg leading-relaxed">
+              <p className="duty-note mt-4 max-w-xl">
                 {estimate.importEligibility?.status === "ineligible"
                   ? "Duties may still apply at customs, but NTSA will not register this vehicle for Kenyan roads."
                   : "Import duty, excise, VAT, IDF & RDL, compounded per KRA. CRSP is not included (it is only used to derive customs value)."}
@@ -495,55 +473,35 @@ export default function DutyCalculator({
             </div>
 
             {estimate.breakdown.totalLandedWithPurchase && (
-              <div
-                className="p-4 sm:p-5 border-2 border-border bg-surface-hover rounded-xl"
-              >
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted mb-1">
-                  Your estimated all-in cost
-                </p>
-                <p className="text-2xl sm:text-3xl font-bold text-text tabular-nums">
+              <div className="duty-rule mt-8 pt-6">
+                <p className="duty-label">Your estimated all-in cost</p>
+                <p className="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] tabular-nums text-text">
                   {formatPrice(estimate.breakdown.totalLandedWithPurchase)}
                 </p>
-                <p className="text-[11px] text-muted mt-2 leading-relaxed">
+                <p className="duty-note mt-2 max-w-xl">
                   Purchase price + shipping ({formatPrice(estimate.breakdown.freightProxyKes)}) + taxes (
                   {formatPrice(estimate.breakdown.totalTaxes)}). Excludes clearing-agent fees.
                 </p>
               </div>
             )}
 
-            <DutyTaxBreakdownChart breakdown={estimate.breakdown} />
-
-            <div className="border border-border rounded-xl overflow-hidden">
-              <table className="w-full text-sm">
-                <caption className="sr-only">Tax breakdown for {estimate.label}</caption>
-                <tbody>
-                  {tableRows.map((row) => (
-                    <tr
-                      key={row.label}
-                      className={row.strong ? "bg-accent-wash" : "border-b border-border last:border-0"}
-                    >
-                      <th
-                        scope="row"
-                        className={`text-left font-medium px-4 py-2 text-[13px] ${
-                          row.strong ? "text-text" : "text-muted font-normal"
-                        }`}
-                      >
-                        {row.label}
-                      </th>
-                      <td
-                        className={`text-right px-4 py-2 tabular-nums font-semibold ${
-                          row.strong ? "text-[var(--accent)]" : "text-text"
-                        }`}
-                      >
-                        {row.value}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-9">
+              <DutyTaxBreakdownChart breakdown={estimate.breakdown} />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 no-print">
+            <table className="duty-table mt-9">
+              <caption className="sr-only">Tax breakdown for {estimate.label}</caption>
+              <tbody>
+                {tableRows.map((row) => (
+                  <tr key={row.label} className={row.strong ? "duty-row--total" : undefined}>
+                    <th scope="row">{row.label}</th>
+                    <td>{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 no-print">
               {whatsappHref && (
                 <a
                   href={whatsappHref}
@@ -565,89 +523,94 @@ export default function DutyCalculator({
               >
                 View matching stock <ArrowUpRight className="w-4 h-4" aria-hidden />
               </TrackedLink>
-              <div className="flex gap-2 sm:w-auto">
+              <div className="flex gap-3 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="btn btn-neutral text-xs px-3"
+                  className="btn btn-neutral"
                 >
-                  <Printer className="w-3.5 h-3.5" aria-hidden />
+                  <Printer className="w-4 h-4" aria-hidden />
                   Print
                 </button>
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="btn btn-neutral text-xs px-3"
+                  className="btn btn-neutral"
                 >
-                  <Share2 className="w-3.5 h-3.5" aria-hidden />
+                  <Share2 className="w-4 h-4" aria-hidden />
                   {copied ? "Copied" : "Share"}
                 </button>
               </div>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-muted">
+            <p className="duty-note mt-7 max-w-2xl">
               Indicative only, per KRA's July 2025 CRSP template: customs value = CRSP × (1 − depreciation by age) ÷
               1.25 ÷ (1 + duty) ÷ (1 + excise) ÷ 1.16, then import duty (35%; 25% fully electric), excise on
               (CV + duty) at 20–35% by engine size, VAT 16%, IDF 2.5%, RDL 2%. CRSP is from our reference table.
               KRA's used-vehicle valuation is under court challenge — confirm with KRA or your clearing agent
               before payment.
             </p>
-          </div>
+          </section>
         )}
       </div>
 
       {estimate && !loading && (
-        <details className="group duty-print-hide border border-border rounded-xl bg-surface-hover">
-          <summary className="cursor-pointer list-none px-4 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-muted flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-            Adjust: your purchase price &amp; shipping
-            <span aria-hidden className="transition-transform group-open:rotate-90">›</span>
-          </summary>
-          <div className="px-4 pb-4 grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="purchase-price" className="text-xs font-semibold text-secondary">
-                Overseas purchase price (KES)
-              </label>
-              <input
-                id="purchase-price"
-                type="text"
-                inputMode="numeric"
-                value={purchasePrice}
-                onChange={(e) => setPurchasePrice(e.target.value)}
-                placeholder="e.g. 1,500,000 — what you pay abroad"
-                className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
+        <div className="duty-rule mt-10 duty-print-hide">
+          <details className="group">
+            <summary className="duty-disclose [&::-webkit-details-marker]:hidden">
+              Adjust: your purchase price &amp; shipping
+              <ChevronDown
+                className="w-4 h-4 transition-transform group-open:rotate-180"
+                aria-hidden
               />
-              <p className="text-[11px] text-muted">CRSP is a tax benchmark, not the car price. This gives a realistic all-in total.</p>
+            </summary>
+            <div className="grid gap-6 pb-6 sm:grid-cols-2">
+              <div>
+                <label htmlFor="purchase-price" className="duty-note block mb-2">
+                  Overseas purchase price (KES)
+                </label>
+                <input
+                  id="purchase-price"
+                  type="text"
+                  inputMode="numeric"
+                  value={purchasePrice}
+                  onChange={(e) => setPurchasePrice(e.target.value)}
+                  placeholder="e.g. 1,500,000"
+                  className="duty-input"
+                />
+                <p className="duty-note mt-2">CRSP is a tax benchmark, not the car price. This gives a realistic all-in total.</p>
+              </div>
+              <div>
+                <label htmlFor="freight-price" className="duty-note block mb-2">
+                  Shipping &amp; export to Mombasa (KES)
+                </label>
+                <input
+                  id="freight-price"
+                  type="text"
+                  inputMode="numeric"
+                  value={freightPrice}
+                  onChange={(e) => setFreightPrice(e.target.value)}
+                  placeholder="blank = our estimate"
+                  className="duty-input"
+                />
+                <p className="duty-note mt-2">Freight, insurance and port charges vary; leave blank to use the average proxy.</p>
+              </div>
             </div>
-            <div className="space-y-2">
-              <label htmlFor="freight-price" className="text-xs font-semibold text-secondary">
-                Shipping &amp; export to Mombasa (KES)
-              </label>
-              <input
-                id="freight-price"
-                type="text"
-                inputMode="numeric"
-                value={freightPrice}
-                onChange={(e) => setFreightPrice(e.target.value)}
-                placeholder="blank = our estimate"
-                className="w-full h-11 px-4 text-sm font-medium bg-surface-hover border border-border text-text rounded-xl"
-              />
-              <p className="text-[11px] text-muted">Freight, insurance and port charges vary; leave blank to use the average proxy.</p>
-            </div>
-          </div>
-        </details>
+          </details>
+        </div>
       )}
 
       {estimate && !loading && (
         <>
         <MobileBottomBarSignal />
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-glass/95 backdrop-blur-md p-3 sm:hidden space-y-2 duty-print-hide" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <p className="text-center text-[10px] font-bold uppercase tracking-widest text-muted">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-glass/95 backdrop-blur-md p-4 space-y-2 sm:hidden duty-print-hide" style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+          <p className="duty-note text-center">
             Est. KRA taxes{" "}
-            <span className="text-accent tabular-nums">
+            <span className="text-accent tabular-nums font-semibold">
               {formatPrice(estimate.breakdown.totalTaxes)}
             </span>
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <TrackedLink
               href={marketplaceHref}
               eventName="duty_mobile_sticky_stock"

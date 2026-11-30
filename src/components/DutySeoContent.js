@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 /**
  * Reference copy for search engines and curious buyers, collapsed so it never
@@ -41,32 +42,28 @@ const SECTIONS = [
 
 export default function DutySeoContent() {
   return (
-    <section className="mt-4 pt-6 border-t border-border" aria-labelledby="duty-seo-heading">
-      <h2 id="duty-seo-heading" className="text-base sm:text-lg font-bold text-text mb-1 tracking-tight">
+    <section className="mt-14 pt-10 duty-print-hide" aria-labelledby="duty-seo-heading">
+      <h2 id="duty-seo-heading" className="duty-title text-text">
         How Kenya vehicle import duty works
       </h2>
-      <p className="text-xs text-muted mb-4 max-w-2xl">
+      <p className="duty-note mt-2 mb-6 max-w-2xl">
         Short reference on the July-2025 KRA CRSP template. For official figures, confirm with KRA or your clearing agent.
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      {/* Apple's FAQ: a rule per question, the answer appears underneath it.
+          No panels, no fills, no two-up grid competing with the result. */}
+      <div className="duty-rule">
         {SECTIONS.map((section) => (
-          <details
-            key={section.title}
-            className="group px-4 py-3 bg-surface-hover border border-border rounded-xl"
-          >
-            <summary className="cursor-pointer list-none text-sm font-bold text-text flex items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+          <details key={section.title} className="group duty-hairline-bottom">
+            <summary className="duty-disclose [&::-webkit-details-marker]:hidden">
               {section.title}
-              <span aria-hidden className="text-muted group-open:rotate-90 transition-transform">›</span>
+              <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
-            <p className="text-[13px] text-muted leading-relaxed mt-2">{section.body}</p>
+            <p className="duty-answer">{section.body}</p>
           </details>
         ))}
       </div>
-      <p className="mt-5 text-sm">
-        <Link
-          href="/cars"
-          className="font-bold uppercase tracking-widest text-[10px] text-[var(--accent)] hover:opacity-80"
-        >
+      <p className="mt-6">
+        <Link href="/cars" className="duty-link">
           Browse verified cars for sale →
         </Link>
       </p>
