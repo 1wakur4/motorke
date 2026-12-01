@@ -144,19 +144,30 @@ export function sharedCookieDomain(request) {
   if (/^[0-9.]+$/.test(host) || host === "::1" || host === "[::1]") return null;
   if (host === "localhost" || !host.includes(".")) return null;
 
-  // Only claim the parent domain when this request really arrived on it.
-  // A Set-Cookie with Domain=.bidgari.com sent from any other host — the
-  // Container App's *.azurecontainerapps.io URL, an IP, a preview deploy — is
-  // refused by the browser outright, so the session cookie would be dropped
-  // and nobody could sign in there at all. Host-only is always safe.
-  const here = hostOf(
-    firstHeader(request?.headers?.get?.("x-forwarded-host")) ||
-      request?.headers?.get?.("host") ||
-      ""
-  );
-  if (here) {
-    const bare = hostOf(bareHostname(here));
-    if (bare !== host && !bare.endsWith(`.${host}`)) return null;
-  }
+  // Only claim the parent domain when the visitor is really on it. A
+  // Set-Cookie with Domain=.bidgari.com sent from any other host (the Container
+  // App's *.azurecontainerapps.io URL, an IP, a preview deploy) is refused by
+  // the browser outright, which would turn "logged out on the other host" into
+  // "nobody can sign in here at all". Host-only is always safe.
+  //
+  // Uses the resolved origin rather than the raw Host header: inside the
+  // container that header is the bind address (0.0.0.0:3000), which reads as
+  // "somewhere else" and would silently disable this on every prod response.
+  // Prefer a host header that actually means something. requestOrigin() maps
+  // anything unrecognized onto the canonical site, which is right for a
+  // Location: but hides the case this guard exists for: arriving on a hostname
+  // that is not the site at all (the Container App's own *.azurecontainerapps.io
+  // URL, a preview deploy), where claiming the site domain would be refused.
+  // Bind-address hosts (0.0.0.0, *, 127.0.0.1, ::1, empty) carry no signal and
+  // fall through to the resolved origin.
+  const INTERNAL = new Set(["0.0.0.0", "*", "::1", "[::1]", ""]);
+  const raw =
+    hostOf(firstHeader(request?.headers?.get?.("x-forwarded-host"))) ||
+    hostOf(request?.headers?.get?.("host") || "");
+  const rawBare = hostOf(bareHostname(raw));
+  const arrived =
+    rawBare && !INTERNAL.has(rawBare) ? rawBare : hostOf(bareHostname(hostOf(requestOrigin(request))));
+
+  if (arrived !== host && !arrived.endsWith(`.${host}`)) return null;
   return `.${host}`;
 }

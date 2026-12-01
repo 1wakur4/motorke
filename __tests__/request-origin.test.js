@@ -98,8 +98,9 @@ describe("sharedCookieDomain", () => {
   });
 
   it("stays host-only on localhost so the cookie is still accepted", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
-    expect(sharedCookieDomain(req({ host: "localhost:3000" }))).toBeNull();
+    expect(
+      sharedCookieDomain(req({ siteUrl: "http://localhost:3000", host: "localhost:3000" }))
+    ).toBeNull();
   });
 
   // This is the guard that keeps a non-bidgari host working: a Set-Cookie with
@@ -110,6 +111,23 @@ describe("sharedCookieDomain", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
     expect(sharedCookieDomain(req({ host: "sharp-fern-00 azure.example.com" }))).toBeNull();
     expect(sharedCookieDomain(req({ host: "bidgari-internal.azurecontainerapps.io" }))).toBeNull();
+  });
+
+  // The container sends Host: 0.0.0.0:3000. If the guard looked at that header
+  // directly it would conclude "not bidgari.com" and drop Domain= on every
+  // production response — the apex/www split would still bite real users.
+  it("shares the cookie when the container reports its own bind address", () => {
+    process.env.NODE_ENV = "production";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
+    expect(
+      sharedCookieDomain(
+        req({ url: "https://0.0.0.0:3000/api/auth/login", host: "0.0.0.0:3000", forwardedHost: "bidgari.com", forwardedProto: "https" })
+      )
+    ).toBe(".bidgari.com");
+    // no forwarded header at all -> canonical fallback, still the right domain
+    expect(
+      sharedCookieDomain(req({ url: "https://0.0.0.0:3000/api/auth/login", host: "0.0.0.0:3000" }))
+    ).toBe(".bidgari.com");
   });
 
   it("tolerates a missing request", () => {
