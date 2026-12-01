@@ -19,9 +19,18 @@
 import { db } from "@/lib/db";
 import { SEO_COUNTIES } from "@/lib/seo-car-slug";
 
-/** Active cars allowed, by how much we have learned to trust the account. */
-export const PRIVATE_LISTING_LIMIT = 2; // phone confirmed + an approved listing
-export const PRIVATE_LISTING_LIMIT_NEW = 1; // everything else
+// Listing count is not capped. A normal account can have as many cars live as
+// it wants, and can post at any time. What limits a bad actor instead is the
+// review queue, buyer reports, and suspension, all of which pull stock down
+// immediately (see listing-removal.js, seller-suspension.js). A cap of 1-2 cars
+// only ever punished a genuine seller with two cars to move.
+
+function slugify(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "");
+}
 
 export function countyFromLabel(label) {
   const l = String(label || "").toLowerCase();
@@ -49,17 +58,11 @@ export async function isPhoneVerified(userId) {
 }
 
 /**
- * One car until the account has a confirmed phone and a listing that survived
- * review, then two. Cheap to check, and it caps the blast radius of a burner
- * account at a single listing.
+ * @deprecated kept for the tests that still import it; there is no cap.
+ * Returns Infinity so any `count >= cap` check is never true.
  */
-export async function privateListingCapFor(user) {
-  if (!user?.dealerId) return PRIVATE_LISTING_LIMIT_NEW;
-  const [phoneOk, approved] = await Promise.all([
-    isPhoneVerified(user.id),
-    db.car.count({ where: { dealerId: user.dealerId, listingStatus: "APPROVED" } }),
-  ]);
-  return phoneOk && approved > 0 ? PRIVATE_LISTING_LIMIT : PRIVATE_LISTING_LIMIT_NEW;
+export async function privateListingCapFor() {
+  return Infinity;
 }
 
 /**
@@ -67,8 +70,9 @@ export async function privateListingCapFor(user) {
  * @returns {Promise<{ dealer } | { error }>}
  */
 export async function ensurePrivateDealerFor(user) {
+  if (user.role === "DEALER") return ensureDealerShopFor(user);
   if (user.role !== "BUYER") {
-    return { error: "Only regular accounts list cars themselves — dealers use the dealer dashboard." };
+    return { error: "Only dealer and regular accounts can list cars." };
   }
   if (!user.handle) return { error: "Pick a profile handle first (account page)." };
   // Email and phone are the whole gate now. A throwaway address is easy to
@@ -121,6 +125,58 @@ export async function ensurePrivateDealerFor(user) {
       },
     });
   }
+  await db.user.update({ where: { id: user.id }, data: { dealerId: dealer.id } });
+  return { dealer };
+}
+
+/**
+ * The Dealer row a DEALER-role account lists against.
+ *
+ * A dealer signs up with a business (see /api/auth/signup), so the row should
+ * already exist. The repair path below covers the accounts an admin created
+ * before that was true: rather than dead-ending a dealer who has the role but
+ * no shop, mint one from the user record and leave it unverified, which is the
+ * honest state until they fill in place and hours on /business.
+ *
+ * @returns {Promise<{ dealer } | { error }>}
+ */
+export async function ensureDealerShopFor(user) {
+  if (user.dealerId) {
+    const linked = await db.dealer.findUnique({ where: { id: user.dealerId } });
+    if (linked) {
+      if (linked.active === false) {
+        return { error: "This business account is suspended. Contact us if you think that is a mistake." };
+      }
+      return { dealer: linked };
+    }
+  }
+
+  const base = slugify(user.name || user.email || "dealer");
+  let dealer = null;
+  for (let attempt = 0; attempt < 6 && !dealer; attempt++) {
+    const slug = attempt === 0 ? base : `${base}-${Date.now()}-${attempt}`;
+    try {
+      dealer = await db.dealer.create({
+        data: {
+          name: user.name || user.email,
+          slug,
+          phone: user.phone || "",
+          whatsapp: user.whatsapp || null,
+          email: user.email,
+          county: countyFromLabel(user.locationLabel),
+          location: user.locationLabel || countyFromLabel(user.locationLabel),
+          description: user.bio || null,
+          type: "DEALERSHIP",
+          verified: false,
+          verificationStatus: "PENDING",
+        },
+      });
+    } catch (err) {
+      if (err?.code !== "P2002") throw err;
+    }
+  }
+  if (!dealer) return { error: "Could not set up the business profile. Please contact us." };
+
   await db.user.update({ where: { id: user.id }, data: { dealerId: dealer.id } });
   return { dealer };
 }

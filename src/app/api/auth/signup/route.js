@@ -23,6 +23,9 @@ const signupSchema = z.object({
     .regex(/[0-9]/, "Password must include at least one number."),
   confirm: z.string(),
   role: z.enum(["BUYER", "DEALER"]).default("BUYER"),
+  // Which kind of shop a DEALER account is. "PRIVATE" is not offered here: that
+  // type is minted automatically for a normal account's own car.
+  dealerType: z.enum(["DEALERSHIP", "BROKER"]).default("DEALERSHIP"),
   dealerName: z.string().trim().max(120).optional(),
   county: z.string().trim().max(60).optional(),
   phone: z.string().trim().max(32).optional(),
@@ -46,7 +49,9 @@ export async function POST(request) {
       return NextResponse.redirect(siteRedirectUrl("/signup?error=invalid", request), 303);
     }
     
-    const { name, email, password, role, dealerName, county, phone, captchaToken, website } = parsed.data;
+    const {
+    name, email, password, role, dealerName, dealerType, county, phone, captchaToken, website,
+  } = parsed.data;
 
     if (website) {
       if (wantsJson) return NextResponse.json({ error: "Please fill all required fields correctly." }, { status: 400 });
@@ -106,7 +111,7 @@ export async function POST(request) {
           }
           return NextResponse.redirect(siteRedirectUrl("/signup?error=mail", request), 303);
         }
-        const redirectUrl = `/verify?email=${encodeURIComponent(email)}`;
+        const redirectUrl = `/verify?email=${encodeURIComponent(email)}${existing.role === "DEALER" ? "&next=%2Fbusiness" : ""}`;
         if (wantsJson) return NextResponse.json({ success: true, redirect: redirectUrl, resent: true });
         return NextResponse.redirect(siteRedirectUrl(redirectUrl, request), 303);
       }
@@ -118,24 +123,30 @@ export async function POST(request) {
     let parsedDealerId = null;
 
     if (role === "DEALER") {
+      // The business row is created here, not later, so a dealer lands on a
+      // shop that already has a name, phone, and county, and /business can
+      // focus on what earns the badge: an exact location and opening hours.
+      // logoUrl/bannerUrl stay empty until they add them.
       const slug = slugify(dealerName);
-      
       const existingDealer = await db.dealer.findUnique({ where: { slug } });
       const finalSlug = existingDealer ? `${slug}-${Date.now()}` : slug;
+      const dealerCounty = county?.toString().trim() || "Nairobi";
 
       const newDealer = await db.dealer.create({
          data: {
            name: dealerName,
            slug: finalSlug,
-           phone: phone,
-           county: county || "Nairobi",
-           location: rawData.location?.toString().trim() || "Headquarters",
+           phone,
+           county: dealerCounty,
+           location: rawData.location?.toString().trim() || dealerCounty,
            address:  rawData.address?.toString().trim() || null,
-           whatsapp: rawData.whatsapp?.toString().trim() || null,
+           whatsapp: rawData.whatsapp?.toString().trim() || phone,
            description: rawData.description?.toString().trim() || null,
            lat:      rawData.lat ? parseFloat(rawData.lat) : null,
            lng:      rawData.lng ? parseFloat(rawData.lng) : null,
+           type: dealerType,
            verified: false,
+           verificationStatus: "PENDING",
          }
       });
       parsedDealerId = newDealer.id;
@@ -177,7 +188,7 @@ export async function POST(request) {
     }
     
     // Redirect all users to the interactive Verification Portal first
-    const redirectUrl = `/verify?email=${encodeURIComponent(email)}`;
+    const redirectUrl = `/verify?email=${encodeURIComponent(email)}${role === "DEALER" ? "&next=%2Fbusiness" : ""}`;
     if (wantsJson) return NextResponse.json({ success: true, redirect: redirectUrl });
     return NextResponse.redirect(siteRedirectUrl(redirectUrl, request), 303);
   } catch (err) {

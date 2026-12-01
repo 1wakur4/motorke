@@ -9,6 +9,9 @@ import { invalidateClientSession } from "@/hooks/use-client-session";
 function VerifyForm() {
   const sp = useSearchParams();
   const email = sp.get("email");
+  // A dealer signup arrives with next=/business, so the shop profile is the
+  // first thing they see once the email is confirmed.
+  const nextParam = sp.get("next") || "";
 
   const [emailOtp, setEmailOtp] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -65,7 +68,7 @@ function VerifyForm() {
       const res = await fetch("/api/auth/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, emailOtp })
+        body: JSON.stringify({ email, emailOtp, next: nextParam })
       });
       const data = await res.json();
       

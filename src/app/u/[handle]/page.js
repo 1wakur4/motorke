@@ -12,6 +12,12 @@ import {
   MessageCircle,
   ShieldCheck,
   User as UserIcon,
+  Globe,
+  // Lucide dropped its brand glyphs, so each link carries its own label and a
+  // generic mark rather than a fake logo.
+  Camera,
+  Users,
+  Music2,
 } from "lucide-react";
 
 async function getSellerCars(dealerId) {
@@ -70,6 +76,11 @@ export default async function UserPublicProfilePage({ params }) {
         select: {
           id: true, type: true, name: true, address: true, location: true, county: true,
           lat: true, lng: true, openHours: true,
+          // Shop branding. A dealership's own logo and yard photo take over the
+          // profile header; a private seller has none, so their avatar stays.
+          logoUrl: true, bannerUrl: true, phone: true, whatsapp: true, email: true,
+          website: true, instagramUrl: true, facebookUrl: true, tiktokUrl: true,
+          responseTime: true, description: true, verified: true,
         },
       },
     },
@@ -80,18 +91,31 @@ export default async function UserPublicProfilePage({ params }) {
 
   const verified = user.verificationStatus === "VERIFIED";
   const joined = user.createdAt.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
-  const contact = waHref(user.whatsapp || user.phone);
   // A dealership profile gets its premises block; a private seller meets buyers
   // at the car, so there is nothing to publish here.
   const business = user.dealer && user.dealer.type !== "PRIVATE" ? user.dealer : null;
+  // A dealership's published number is the shop line, not the owner's personal
+  // one — that is the point of having registered a business.
+  const contact = waHref(business?.whatsapp || business?.phone || user.whatsapp || user.phone);
+  const shopLinks = [
+    business?.website && { label: "Website", href: business.website, Icon: Globe },
+    business?.instagramUrl && { label: "Instagram", href: business.instagramUrl, Icon: Camera },
+    business?.facebookUrl && { label: "Facebook", href: business.facebookUrl, Icon: Users },
+    business?.tiktokUrl && { label: "TikTok", href: business.tiktokUrl, Icon: Music2 },
+  ].filter(Boolean);
+  // Whichever of the two exists: the shop's banner first, because a yard photo
+  // says more about a dealer than a personal one does.
+  const bannerImage = business?.bannerUrl || user.bannerUrl;
+  const avatarImage = business?.logoUrl || user.avatarUrl;
+  const displayName = business?.name || user.name;
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
       {/* Banner */}
       <div className="relative h-44 sm:h-64 md:h-80 w-full overflow-hidden bg-surface-hover">
-        {user.bannerUrl ? (
+        {bannerImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={bannerImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black" />
         )}
@@ -110,9 +134,15 @@ export default async function UserPublicProfilePage({ params }) {
             style={{ borderRadius: "20px" }}
           >
             <div className="w-full h-full bg-[#141414] rounded-[17px] overflow-hidden flex items-center justify-center">
-              {user.avatarUrl ? (
+              {avatarImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
+                <img
+                  src={avatarImage}
+                  alt={displayName}
+                  // A logo is usually a transparent PNG/WEBP on a coloured
+                  // background; object-contain keeps it whole and legible.
+                  className={business?.logoUrl ? "w-full h-full object-contain p-2" : "w-full h-full object-cover"}
+                />
               ) : (
                 <UserIcon className="w-12 h-12 text-zinc-500" />
               )}
@@ -122,7 +152,7 @@ export default async function UserPublicProfilePage({ params }) {
 
         <div className="pt-4 pb-16">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{user.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{displayName}</h1>
             {verified && (
               <span className="inline-flex items-center gap-1 bg-[#22c55e]/15 text-[var(--accent)] border border-[#22c55e]/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em]" style={{ borderRadius: "999px" }}>
                 <ShieldCheck className="w-3 h-3" /> Verified
@@ -150,8 +180,10 @@ export default async function UserPublicProfilePage({ params }) {
             )}
           </div>
 
-          {user.bio && (
-            <p className="mt-5 text-[15px] leading-relaxed text-white/85 max-w-prose">{user.bio}</p>
+          {(business?.description || user.bio) && (
+            <p className="mt-5 text-[15px] leading-relaxed text-white/85 max-w-prose">
+              {business?.description || user.bio}
+            </p>
           )}
 
           {contact && (
@@ -163,6 +195,22 @@ export default async function UserPublicProfilePage({ params }) {
             >
               <MessageCircle size={14} /> Message on WhatsApp
             </a>
+          )}
+
+          {shopLinks.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {shopLinks.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white/70 hover:text-white"
+                >
+                  <Icon size={13} className="text-[var(--accent)]" /> {label}
+                </a>
+              ))}
+            </div>
           )}
 
           {/* Where the cars are and when someone is there. */}

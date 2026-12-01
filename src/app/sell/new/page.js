@@ -27,13 +27,19 @@ export default async function NewPrivateListingPage() {
     : null;
 
   const phoneOk = user ? await isPhoneVerified(user.id) : false;
+  // Both account types list here. A dealer's cars go to the business they
+  // signed up with; a normal account gets a PRIVATE mirror row minted on first
+  // post. Neither has a listing cap. Phone confirmation is required of normal
+  // accounts because a private seller has no storefront to be judged by; a
+  // dealer has already declared a business.
+  const isDealer = user?.role === "DEALER";
   const eligible =
     user &&
-    user.role === "BUYER" &&
+    (isDealer || user.role === "BUYER") &&
     user.active !== false &&
-    Boolean(user.handle) &&
+    (isDealer || Boolean(user.handle)) &&
     Boolean(user.emailVerified) &&
-    phoneOk;
+    (isDealer || phoneOk);
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -60,17 +66,21 @@ export default async function NewPrivateListingPage() {
             <ShieldCheck size={28} className="text-[var(--accent)] mb-3" />
             <h2 className="text-lg font-black text-text mb-2">One step away</h2>
             <p className="text-sm text-muted mb-5">
-              {!user.handle
-                ? "Pick a profile handle on your account page first — it becomes your public profile address."
+              {user.active === false
+                ? "This account is suspended. Contact us if you think that is a mistake."
                 : !user.emailVerified
                 ? "Confirm your email — the link is in your inbox."
-                : !phoneOk
-                ? "Confirm your phone number on your account page. It takes a minute, and it is what lets a buyer trust a private seller."
-                : user.active === false
-                ? "This account is suspended. Contact us if you think that is a mistake."
-                : "This account type uses the dealer dashboard instead."}
+                : user.role === "DEALER"
+                ? "Set up your business details — name, location, and opening hours — so buyers can see who they are dealing with."
+                : !user.handle
+                ? "Pick a profile handle on your account page first — it becomes your public profile address."
+                : "Confirm your phone number on your account page. It takes a minute, and it is what lets a buyer trust a private seller."}
             </p>
-            <Link href="/account" className="btn btn-dark btn-sm">Go to my account</Link>
+            {user.role === "DEALER" ? (
+              <Link href="/business" className="btn btn-dark btn-sm">Complete business details</Link>
+            ) : (
+              <Link href="/account" className="btn btn-dark btn-sm">Go to my account</Link>
+            )}
           </div>
         )}
 

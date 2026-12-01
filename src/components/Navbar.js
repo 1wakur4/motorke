@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Search, User, X, Menu, ChevronDown, LogOut, Heart,
   LayoutDashboard, Compass, GitCompare, Calculator, Mail, ChevronRight, Home, Bell, Phone, Store,
+  Car, Plus,
 } from "lucide-react";
 import { clsx } from "clsx";
 import useDebouncedSearch from "@/hooks/useDebouncedSearch";
@@ -307,8 +308,13 @@ export default function Navbar({ user, navCounts }) {
                         </div>
                         <div className="py-1.5">
                           {user.role === "ADMIN" && <MenuDropdownItem href="/admin" label="Dashboard" icon={<LayoutDashboard size={16} />} />}
-                          {/* Dealers have no dashboard; this is the one page they own. */}
                           {user.role === "DEALER" && <MenuDropdownItem href="/business" label="Business details" icon={<Store size={16} />} />}
+                          {/* Both account types sell, so both get the same two
+                              entries — the difference is only where the car
+                              lands: a dealer's stock on their dealership, a
+                              normal account's on their private profile. */}
+                          <MenuDropdownItem href="/account?tab=listings" label="My listings" icon={<Car size={16} />} />
+                          <MenuDropdownItem href="/sell/new" label="List a car" icon={<Plus size={16} />} />
                           <MenuDropdownItem href="/account" label="Account" icon={<User size={16} />} />
                           <MenuDropdownItem href="/account?tab=saved" label="Watchlist" icon={<Heart size={16} />} />
                           <div className="my-1.5 border-t border-subtle" />

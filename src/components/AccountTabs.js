@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Settings, Bookmark, MessageSquare, History, Phone, ShieldCheck, Clock, MapPin, Eye, EyeOff, Globe, GlobeOff } from "lucide-react";
+import { Settings, Bookmark, MessageSquare, History, Phone, ShieldCheck, Clock, MapPin, Eye, EyeOff, Globe, GlobeOff, CarFront, Loader2 } from "lucide-react";
 import { formatCarPrice, whatsappLink } from "@/lib/utils";
 import { PHONE_COUNTRY_CODE_HELPER, PHONE_PLACEHOLDER_INTERNATIONAL, telHrefFromMsisdn } from "@/lib/phone-hints";
 import { PUBLIC_SUPPORT_WHATSAPP, PUBLIC_SUPPORT_PHONE } from "@/lib/site-contact";
@@ -39,6 +39,7 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState("");
   const [recent, setRecent] = useState([]);
+  const [listings, setListings] = useState(null);
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
 
@@ -60,8 +61,21 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
     { id: "profile", label: "Profile Settings", icon: <Settings size={14} /> },
     { id: "saved", label: `Watchlist (${saved.length})`, icon: <Bookmark size={14} /> },
     { id: "enquiries", label: `Enquiries (${enquiries.length})`, icon: <MessageSquare size={14} /> },
+    { id: "listings", label: `My listings${listings === null ? "" : ` (${listings.length})`}`, icon: <CarFront size={14} /> },
     { id: "recent", label: "Browsing History", icon: <History size={14} /> },
   ];
+
+  // Selling is a first-class half of a normal account, not a separate portal:
+  // the same login buys and lists. /api/my-cars already scopes rows to this
+  // user's dealer mirror, and works unchanged for a dealer account.
+  useEffect(() => {
+    let active = true;
+    fetch("/api/my-cars", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { listings: [] }))
+      .then((d) => active && setListings(Array.isArray(d?.listings) ? d.listings : []))
+      .catch(() => active && setListings([]));
+    return () => { active = false; };
+  }, []);
 
   async function saveProfile(e) {
     e.preventDefault();
@@ -421,6 +435,60 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
         )}
 
         {/* ── RECENTLY VIEWED ── */}
+        {tab === "listings" && (
+          listings === null ? (
+            <div className="flex items-center gap-2 text-sm text-muted py-16 justify-center">
+              <Loader2 size={14} className="animate-spin" /> Loading your listings
+            </div>
+          ) : listings.length === 0 ? (
+            <Empty
+              icon={<CarFront size={32} className="text-accent" />}
+              title="Nothing listed yet"
+              desc="List a car yourself — it goes live immediately, and there is no cap on how many you can have out at once."
+              href="/sell/new"
+              cta="List a car"
+            />
+          ) : (
+            <div className="space-y-3 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <div className="flex items-center justify-between">
+                <p className="text-[13px] text-muted">
+                  {listings.filter((c) => c.available).length} live · {listings.length} total
+                </p>
+                <Link href="/sell/new" className="btn btn-dark btn-sm">List another car</Link>
+              </div>
+              {listings.map((car) => (
+                <Link
+                  key={car.id}
+                  href={`/seller?car=${car.id}`}
+                  className="flex items-center gap-4 rounded-xl border border-border bg-surface p-3 hover:border-[var(--accent)] transition-colors"
+                >
+                  {car.images?.[0]?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={car.images[0].url} alt="" className="h-14 w-20 rounded-lg object-cover bg-surface-hover" />
+                  ) : (
+                    <div className="h-14 w-20 rounded-lg bg-surface-hover" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-black text-text truncate">
+                      {car.year} {car.make} {car.model}
+                    </p>
+                    <p className="text-[12px] text-muted">
+                      KES {Number(car.price || 0).toLocaleString("en-KE")}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 text-[10px] font-black uppercase tracking-widest ${
+                      car.available ? "text-[var(--accent)]" : "text-amber-400"
+                    }`}
+                  >
+                    {car.available ? "Live" : car.listingStatus === "REJECTED" ? "Taken down" : "Hidden"}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )
+        )}
+
         {tab === "recent" && (
           recent.length === 0
             ? <Empty icon={<History size={32} className="text-accent" />} title="Blank Horizon" desc="Cars you examine will automatically be cached here for rapid access." href="/cars" cta="Scan Marketplace" />

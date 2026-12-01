@@ -73,7 +73,11 @@ export async function POST(request) {
       role: user.role,
     }).catch((e) => console.error("Welcome email:", e));
 
-    const redirectUrl = "/";
+    // Only same-site paths, and only the one a dealer needs: the business
+    // profile is the first thing to fill after the shop row is created.
+    const requested = typeof body.next === "string" ? body.next : "";
+    const allowed = ["/", "/business", "/sell/new", "/account"];
+    const redirectUrl = allowed.includes(requested) ? requested : "/";
     return NextResponse.json({ success: true, redirect: redirectUrl });
 
   } catch (err) {

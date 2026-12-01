@@ -10,6 +10,7 @@ import {
   Lock, 
   Shield, 
   Building2, 
+  Phone,
   AlertTriangle,
   Lightbulb
 } from "lucide-react";
@@ -107,17 +108,49 @@ export default async function AdminNewUserPage(props) {
                 </div>
 
                 <div>
-                  <label className={labelCls}>Link Dealership</label>
+                  <label className={labelCls}>Dealership</label>
                   <div className="relative">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim"><Building2 size={16} /></span>
-                    <select name="dealerId" defaultValue="" className={`${selectCls} pl-11`}>
-                      <option value="" disabled>Select a dealership</option>
+                    <select name="dealerId" defaultValue="__new__" className={`${selectCls} pl-11`}>
+                      {/* The default is to create the business here: previously
+                          this page could only attach a dealership that already
+                          existed, so onboarding a dealer meant two screens and
+                          a form that could not finish the job. */}
+                      <option value="__new__">New dealership — create it now</option>
+                      <option value="" disabled>Or link an existing one</option>
                       {dealers.map((d) => (
                         <option key={d.id} value={d.id}>{d.name} — {d.location}</option>
                       ))}
                     </select>
                   </div>
                   <p className="text-[11px] uppercase font-black tracking-widest text-dim mt-2 ml-1">Not required for Admins</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div>
+                    <label className={labelCls}>Business name</label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim"><Building2 size={16} /></span>
+                      <input name="dealerName" className={`${selectCls} pl-11`} placeholder="Kariobangi Motors" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Business phone</label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim"><Phone size={16} /></span>
+                      <input name="dealerPhone" className={`${selectCls} pl-11`} placeholder="07xx xxx xxx" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Selling as</label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-dim"><Shield size={16} /></span>
+                      <select name="dealerType" defaultValue="DEALERSHIP" className={`${selectCls} pl-11`}>
+                        <option value="DEALERSHIP">Dealership</option>
+                        <option value="BROKER">Broker</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -66,14 +66,23 @@ export default function SignupForm({ error: initialError }) {
   const [captchaToken, setCaptchaToken] = useState("");
   const [usingSecurityFallback, setUsingSecurityFallback] = useState(false);
   const [website, setWebsite] = useState("");
+  // "BUYER" is a normal account: buys and sells its own cars. "DEALER" is a
+  // car business, which gets a shop to fill in (logo, banner, place, hours).
+  const [accountType, setAccountType] = useState("BUYER");
+  const [businessName, setBusinessName] = useState("");
+  const [businessPhone, setBusinessPhone] = useState("");
+  const [businessType, setBusinessType] = useState("DEALERSHIP");
+  const [county, setCounty] = useState("");
 
   const requiresHumanCheck = Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const hasUsableToken =
     captchaToken.length >= 20 &&
     captchaToken !== "dev-no-captcha";
+  const needsBusiness = accountType === "DEALER";
   const canSubmit =
     email.trim().length > 0 &&
     password.length > 0 &&
+    (!needsBusiness || (businessName.trim().length > 0 && businessPhone.trim().length > 0)) &&
     (!requiresHumanCheck || hasUsableToken || (!requiresHumanCheck && usingSecurityFallback));
 
   const handleSubmit = async (e) => {
@@ -132,7 +141,32 @@ export default function SignupForm({ error: initialError }) {
         <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
           <input type="hidden" name="captchaToken" value={captchaToken} readOnly />
           <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-          <input type="hidden" name="role" value="BUYER" />
+          <input type="hidden" name="role" value={accountType} />
+
+          <div className="md:col-span-2">
+            <span className="block text-xs font-semibold text-muted mb-1">Account type</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {[
+                { id: "BUYER", title: "Just me", copy: "Buy cars, and sell my own car" },
+                { id: "DEALER", title: "Car business", copy: "I run a yard and sell stock" },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setAccountType(opt.id)}
+                  aria-pressed={accountType === opt.id}
+                  className={`text-left rounded-lg border px-3 py-2.5 transition-all ${
+                    accountType === opt.id
+                      ? "border-[var(--accent)] bg-[var(--accent-soft,rgba(0,0,0,0.04))]"
+                      : "border-border bg-surface-overlay hover:border-[var(--accent)]"
+                  }`}
+                >
+                  <span className="block text-sm font-bold text-text">{opt.title}</span>
+                  <span className="block text-[11px] text-muted mt-0.5">{opt.copy}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="md:col-span-2">
             <label htmlFor="signup-email" className="block text-xs font-semibold text-muted mb-1">Email</label>
@@ -195,6 +229,65 @@ export default function SignupForm({ error: initialError }) {
               className="w-full bg-surface-overlay border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-accent-glow transition-all placeholder:text-zinc-600"
             />
           </div>
+
+          {needsBusiness && (
+            <>
+              <div className="md:col-span-2">
+                <label htmlFor="dealerName" className="block text-xs font-semibold text-muted mb-1">Business name</label>
+                <input
+                  id="dealerName"
+                  name="dealerName"
+                  type="text"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  required
+                  placeholder="e.g. Kariobangi Motors"
+                  className="w-full bg-surface-overlay border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-accent-glow transition-all placeholder:text-zinc-600"
+                />
+              </div>
+
+              <div className="md:col-span-1">
+                <label htmlFor="businessPhone" className="block text-xs font-semibold text-muted mb-1">Business phone</label>
+                <input
+                  id="businessPhone"
+                  name="phone"
+                  type="tel"
+                  value={businessPhone}
+                  onChange={(e) => setBusinessPhone(e.target.value)}
+                  required
+                  placeholder="07xx xxx xxx"
+                  className="w-full bg-surface-overlay border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-accent-glow transition-all placeholder:text-zinc-600"
+                />
+              </div>
+
+              <div className="md:col-span-1">
+                <label htmlFor="county" className="block text-xs font-semibold text-muted mb-1">County / town</label>
+                <input
+                  id="county"
+                  name="county"
+                  type="text"
+                  value={county}
+                  onChange={(e) => setCounty(e.target.value)}
+                  placeholder="Nairobi"
+                  className="w-full bg-surface-overlay border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-accent-glow transition-all placeholder:text-zinc-600"
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label htmlFor="dealerType" className="block text-xs font-semibold text-muted mb-1">What are you selling as?</label>
+                <select
+                  id="dealerType"
+                  name="dealerType"
+                  value={businessType}
+                  onChange={(e) => setBusinessType(e.target.value)}
+                  className="w-full bg-surface-overlay border border-border rounded-lg px-3 py-2 text-sm text-text outline-none focus:border-[var(--accent)] transition-all"
+                >
+                  <option value="DEALERSHIP">Dealership — I hold stock in my own yard</option>
+                  <option value="BROKER">Broker — I sell cars held by others</option>
+                </select>
+              </div>
+            </>
+          )}
 
           <div className="md:col-span-2 pt-1">
             <div className="mb-3">

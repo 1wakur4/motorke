@@ -51,7 +51,7 @@ export default async function MyListingsPage({ searchParams }) {
           <div className="text-center py-24 border border-dashed border-border rounded-2xl">
             <CarFront size={32} className="mx-auto text-dim mb-4" />
             <p className="text-lg font-black text-text mb-2">Nothing listed yet.</p>
-            <p className="text-sm text-muted mb-6">Private listings run for 30 days, then retire. You can re-list anytime. Start with one car — the cap goes up once it has sold or been confirmed.</p>
+            <p className="text-sm text-muted mb-6">List as many cars as you have — there is no cap. We check every self-posted listing, and buyers can report one, so if something does not check out we take it down and tell you why.</p>
             <Link href="/sell/new" className="btn btn-dark btn-sm">List your car</Link>
           </div>
         ) : (

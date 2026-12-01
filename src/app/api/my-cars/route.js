@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { deleteImage, storagePublicOrigin } from "@/lib/storage";
 import { ensureCarPublicSlugInTx, finalizeNewCarPublicSlug } from "@/lib/car-public-slug";
 import { availabilityUpdateData } from "@/lib/car-sold-status";
-import { ensurePrivateDealerFor, privateListingCapFor } from "@/lib/private-seller";
+import { ensurePrivateDealerFor } from "@/lib/private-seller";
 import { revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -80,22 +80,9 @@ export async function POST(request) {
   }
   if (errors.length) return NextResponse.json({ error: [...new Set(errors)].join(" ") }, { status: 400 });
 
-  const activeCount = await db.car.count({
-    where: { dealerId: dealer.id, available: true },
-  });
-  const pendingCount = await db.car.count({
-    where: { dealerId: dealer.id, listingStatus: "PENDING_REVIEW" },
-  });
-  // Tiered: one car until the account has a confirmed phone and a listing
-  // that survived review, then two.
-  const cap = await privateListingCapFor({ ...s.user, dealerId: dealer.id });
-  if (activeCount + pendingCount >= cap) {
-    return NextResponse.json(
-      { error: `You can have ${cap} car${cap === 1 ? "" : "s"} out at a time. Sell one, then list the next.` },
-      { status: 400 },
-    );
-  }
-
+  // No listing cap for either account type. A normal account posts as many
+  // cars as it has, and a dealer as many as they stock. Restraint comes after
+  // publication: the review queue, buyer reports, and suspension.
   const mileage = num("mileage");
   const engineCC = num("engineCC");
   const fuelType = FUEL.includes(str("fuelType").toUpperCase()) ? str("fuelType").toUpperCase() : "PETROL";

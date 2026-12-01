@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { MapPin, Clock, ShieldCheck, AlertTriangle, Check } from "lucide-react";
 import BusinessHoursForm from "@/components/BusinessHoursForm";
+import DealerIdentityForm from "@/components/DealerIdentityForm";
 import { businessReadiness } from "@/lib/business-verification";
 import { hoursSummary } from "@/lib/business-hours";
 
@@ -48,6 +49,18 @@ export default async function BusinessDetailsPage({ searchParams }) {
       openHours: true,
       hoursUpdatedAt: true,
       verificationStatus: true,
+      // The shop identity a buyer judges the yard by, all editable on this page.
+      description: true,
+      phone: true,
+      whatsapp: true,
+      email: true,
+      website: true,
+      instagramUrl: true,
+      facebookUrl: true,
+      tiktokUrl: true,
+      responseTime: true,
+      logoUrl: true,
+      bannerUrl: true,
     },
   });
 
@@ -129,7 +142,27 @@ export default async function BusinessDetailsPage({ searchParams }) {
           </p>
         )}
 
-        <div className="mt-10 border-t border-white/[0.08] pt-8">
+        <div className="mt-10">
+          <DealerIdentityForm
+            dealer={{
+              name: dealer.name,
+              type: dealer.type,
+              description: dealer.description,
+              phone: dealer.phone,
+              whatsapp: dealer.whatsapp,
+              email: dealer.email,
+              website: dealer.website,
+              instagramUrl: dealer.instagramUrl,
+              facebookUrl: dealer.facebookUrl,
+              tiktokUrl: dealer.tiktokUrl,
+              responseTime: dealer.responseTime,
+              logoUrl: dealer.logoUrl,
+              bannerUrl: dealer.bannerUrl,
+            }}
+          />
+        </div>
+
+        <div className="mt-12 border-t border-white/[0.08] pt-8">
           <BusinessHoursForm
             dealer={{
               name: dealer.name,
