@@ -7,12 +7,14 @@ import { getClientIp } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { siteRedirectUrl } from "@/lib/request-origin";
+import { describeCaptchaFailure, isOwnSiteUrl } from "@/lib/signup-errors";
+import { getSiteOrigin } from "@/lib/site-url";
 
 const loginSchema = z.object({
   email: z.string().email().toLowerCase().trim(),
   password: z.string().min(1).max(128),
   captchaToken: z.string().max(2048).optional(),
-  website: z.string().max(0).optional(),
+  hp: z.string().max(400).optional(),
 });
 
 export async function POST(request) {
@@ -25,7 +27,10 @@ export async function POST(request) {
       return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request), 303);
     }
 
-    const { email, password, captchaToken, website } = parsed.data;
+    const { email, password, captchaToken, hp } = parsed.data;
+    // A filled honeypot that is our own origin came from a password manager
+    // autofilling a field named "website", not from a bot.
+    const website = hp && !isOwnSiteUrl(hp, getSiteOrigin()) ? hp : "";
     if (website) {
       return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request), 303);
     }
@@ -55,7 +60,9 @@ export async function POST(request) {
     if (isCaptchaConfigured()) {
       const captchaCheck = await verifyTurnstileToken({ token: captchaToken, ip });
       if (!captchaCheck.success) {
-        return NextResponse.redirect(siteRedirectUrl("/login?error=captcha", request), 303);
+        const why = describeCaptchaFailure(captchaCheck.reason, captchaCheck.provider);
+        console.warn("[login] captcha rejected:", why.code, why.detail || captchaCheck.reason);
+        return NextResponse.redirect(siteRedirectUrl(`/login?error=${why.code}`, request), 303);
       }
     }
 

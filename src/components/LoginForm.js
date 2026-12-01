@@ -39,7 +39,13 @@ export default function LoginForm({ error }) {
             <p className="text-xs font-semibold text-rose-200">
               {error === "invalid" && "The email or password entered is incorrect."}
               {error === "inactive" && "This account is currently inactive. Please contact support."}
-              {error === "captcha" && "The security check did not complete. If the box above is blank, your browser is blocking it — disable strict tracking protection for this site and try again."}
+              {error === "captcha" && "The security check did not complete. Try once more."}
+              {error === "captcha_config" && "Our security check is misconfigured, so we cannot let anyone in. This is a fault on our side — please try again later."}
+              {error === "captcha_network" && "We could not reach the security-check service. Please try again in a moment."}
+              {error === "captcha_stale" && "The security check expired before we received it. Press it again and sign in straight away."}
+              {error === "captcha_blocked" && "Your browser is blocking the security check. Turn off strict tracking protection or your ad blocker for this site and try again."}
+              {error === "captcha_missing" && "Please wait for the security check to finish before pressing Sign In."}
+              {error === "captcha_failed" && "The security check did not pass. Click it once more and try again."}
               {error === "too_many" && "Too many attempts. Please try again later."}
               {error === "unknown" && "A system error occurred. Please try again."}
               {error === "oauth_unavailable" && "Google sign-in is not configured. Please use email."}
@@ -58,7 +64,10 @@ export default function LoginForm({ error }) {
 
         <form action="/api/auth/login" method="POST" className="space-y-3">
           <input type="hidden" name="captchaToken" value={captchaToken} readOnly />
-          <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          {/* named "hp", not "website": password managers autofill a field named
+              website, which used to fail the honeypot rule and reject a real
+              sign-in as a bot submission */}
+          <input type="text" name="hp" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
           <div>
             <label htmlFor="emailAddress" className="block text-xs font-semibold text-muted mb-1">
