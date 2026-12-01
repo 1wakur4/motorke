@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { suspendSeller, unsuspendSeller } from "@/lib/seller-suspension";
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -16,18 +17,20 @@ export async function POST(request, { params }) {
     return NextResponse.redirect(new URL("/admin/users?error=self", request.url));
   }
 
-  const user = await db.user.findUnique({ where: { id: id } });
+  const user = await db.user.findUnique({ where: { id }, select: { id: true, active: true } });
   if (!user) return NextResponse.redirect(new URL("/admin/users", request.url));
 
-  await db.user.update({
-    where: { id: id },
-    data:  { active: !user.active },
-  });
+  // Not just a flag any more: suspending pulls the seller's live stock off the
+  // site and unsuspending puts back only what this action took down.
+  const result = user.active
+    ? await suspendSeller({ userId: id, adminId: session.user.id })
+    : await unsuspendSeller({ userId: id });
 
-  // Kill their sessions if suspending
-  if (user.active) {
-    await db.session.deleteMany({ where: { userId: id } });
+  if (result.error) {
+    return NextResponse.redirect(new URL("/admin/users?error=" + encodeURIComponent(result.error), request.url));
   }
 
-  return NextResponse.redirect(new URL("/admin/users", request.url));
+  return NextResponse.redirect(
+    new URL(`/admin/users?${user.active ? "suspended" : "restored"}=1`, request.url)
+  );
 }

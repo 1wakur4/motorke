@@ -35,6 +35,7 @@ model User {
   lat             Float?
   lng             Float?
   savedCars       SavedCar[]
+  reports         Report[]
   sessions        Session[]
   notifications   Notification[]
   dealerReviews   DealerReview[]
@@ -120,6 +121,7 @@ model Dealer {
   lat          Float?
   lng          Float?
   type                      DealerType           @default(BROKER)
+  active        Boolean  @default(true)
   verified                  Boolean              @default(false)
   verificationStatus        VerificationStatus   @default(UNVERIFIED)
   verificationApprovedAt    DateTime?
@@ -250,6 +252,7 @@ model Car {
   leads               Lead[]
   savedBy             SavedCar[]
   priceChanges        CarPriceChange[]
+  reports             Report[]
 
   @@index([make, model])
   @@index([dealerId])
@@ -417,6 +420,30 @@ model LeadNote {
   lead      Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
   @@map("lead_notes")
+}
+
+/// A buyer flagging a listing. Deliberately allowed without a session: the
+/// people most likely to spot a fake are the ones who will not make an
+/// account to report it. `contactEmail` is optional and only used to tell the
+/// reporter what we did.
+model Report {
+  id           String       @id @default(cuid())
+  carId        String
+  reason       ReportReason
+  details      String?
+  status       ReportStatus @default(NEW)
+  reporterId   String?
+  contactEmail String?
+  handledById  String?
+  handledAt    DateTime?
+  adminNote    String?
+  createdAt    DateTime     @default(now())
+  car          Car          @relation(fields: [carId], references: [id], onDelete: Cascade)
+  reporter     User?        @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([carId])
+  @@map("reports")
 }
 
 model CarView {
@@ -594,6 +621,23 @@ enum ListingStatus {
   PENDING_REVIEW
   APPROVED
   REJECTED
+}
+
+/// Why a buyer flagged a listing. Drives the admin queue's suggested action.
+enum ReportReason {
+  SCAM
+  STOLEN_PHOTOS
+  FAKE_LISTING
+  SELLER_UNRESPONSIVE
+  PROHIBITED_ITEM
+  ALREADY_SOLD
+  OTHER
+}
+
+enum ReportStatus {
+  NEW
+  ACTING
+  DISMISSED
 }
 
 enum FuelType {

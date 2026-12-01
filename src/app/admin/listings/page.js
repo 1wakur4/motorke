@@ -40,14 +40,14 @@ export default async function AdminListingsPage() {
         Listing Review <span className="text-muted font-medium ml-3">/ {pending.length} pending</span>
       </h1>
       <p className="text-sm text-muted mb-10">
-        Self-service listings from verified private sellers. Nothing here is public until you approve it.
+        Self-service listings from private sellers. These are live on the site already — approving keeps them up and clears the badge, rejecting takes one down.
       </p>
 
       {pending.length === 0 ? (
         <div className="py-24 text-center bg-[#1c1c1c] border border-white/[0.08] rounded-xl">
           <ClipboardList size={32} className="text-muted mx-auto mb-4" />
           <p className="text-lg font-black text-text uppercase tracking-tight">Queue Clear</p>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted mt-2">No private listings waiting.</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted mt-2">No private listings waiting review.</p>
         </div>
       ) : (
         <div className="space-y-8">

@@ -240,11 +240,11 @@ export default function SellCarForm() {
             <Loader2 size={14} className="animate-spin" /> {progress || "Submitting…"}
           </span>
         ) : (
-          "Submit for review"
+          "Post my car"
         )}
       </button>
       <p className="text-[11px] text-muted">
-        A human on our team reviews every private listing before it goes live. Reviews usually take a day.
+        Your car goes live as soon as you post it. We review every private listing after — anything that does not check out comes down, and buyers can report it from the page.
       </p>
     </form>
   );

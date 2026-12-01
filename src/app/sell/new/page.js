@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { ShieldCheck, LogIn } from "lucide-react";
 import SellCarForm from "@/components/SellCarForm";
+import { isPhoneVerified } from "@/lib/private-seller";
 
 export const metadata = { title: { absolute: "List Your Car | BIDGARI" } };
 
@@ -14,11 +15,25 @@ export default async function NewPrivateListingPage() {
   const user = session
     ? await db.user.findUnique({
         where: { id: session.user.id },
-        select: { id: true, role: true, name: true, handle: true, verificationStatus: true },
+        select: {
+          id: true,
+          role: true,
+          name: true,
+          handle: true,
+          emailVerified: true,
+          active: true,
+        },
       })
     : null;
 
-  const eligible = user && user.role === "BUYER" && user.verificationStatus === "VERIFIED" && user.handle;
+  const phoneOk = user ? await isPhoneVerified(user.id) : false;
+  const eligible =
+    user &&
+    user.role === "BUYER" &&
+    user.active !== false &&
+    Boolean(user.handle) &&
+    Boolean(user.emailVerified) &&
+    phoneOk;
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -28,7 +43,7 @@ export default async function NewPrivateListingPage() {
           List your car yourself
         </h1>
         <p className="text-sm text-muted mb-8">
-          Free while we settle in. Reviewed by a human before it goes live — no, still not an auction.
+          Free. Your car goes live straight away, and we review it after — take down anything that does not check out, and buyers can report it. Still not an auction.
         </p>
 
         {!user && (
@@ -47,8 +62,12 @@ export default async function NewPrivateListingPage() {
             <p className="text-sm text-muted mb-5">
               {!user.handle
                 ? "Pick a profile handle on your account page first — it becomes your public profile address."
-                : user.verificationStatus !== "VERIFIED"
-                ? "Private listings are for verified accounts. Apply for verification on your account page — it usually takes a day."
+                : !user.emailVerified
+                ? "Confirm your email — the link is in your inbox."
+                : !phoneOk
+                ? "Confirm your phone number on your account page. It takes a minute, and it is what lets a buyer trust a private seller."
+                : user.active === false
+                ? "This account is suspended. Contact us if you think that is a mistake."
                 : "This account type uses the dealer dashboard instead."}
             </p>
             <Link href="/account" className="btn btn-dark btn-sm">Go to my account</Link>

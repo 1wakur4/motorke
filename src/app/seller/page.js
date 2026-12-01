@@ -42,7 +42,7 @@ export default async function MyListingsPage({ searchParams }) {
 
         {sp?.created === "1" && (
           <div className="mb-8 border border-[var(--accent-dim)] bg-[var(--accent)]/10 rounded-2xl p-5 text-sm font-bold text-[var(--accent)]">
-            Listing received — it&apos;s in the review queue. We&apos;ll publish it once a human signs off, usually within a day.
+            Your car is live. We check every self-posted listing within a day, and buyers can report it — if something does not check out we take it down and tell you why.
           </div>
         )}
 
@@ -50,14 +50,16 @@ export default async function MyListingsPage({ searchParams }) {
           <div className="text-center py-24 border border-dashed border-border rounded-2xl">
             <CarFront size={32} className="mx-auto text-dim mb-4" />
             <p className="text-lg font-black text-text mb-2">Nothing listed yet.</p>
-            <p className="text-sm text-muted mb-6">Private listings run for 30 days, then retire. You can re-list anytime.</p>
+            <p className="text-sm text-muted mb-6">Private listings run for 30 days, then retire. You can re-list anytime. Start with one car — the cap goes up once it has sold or been confirmed.</p>
             <Link href="/sell/new" className="btn btn-dark btn-sm">List your car</Link>
           </div>
         ) : (
           <div className="space-y-4">
             {listings.map((car) => {
               const st = STATUS[car.listingStatus] || STATUS.APPROVED;
-              const live = car.available && car.listingStatus === "APPROVED";
+              // Live means on the site. Review state is a separate badge now
+              // that self-posted listings publish immediately.
+              const live = car.available;
               const sold = !car.available && car.soldAt != null;
               return (
                 <div key={car.id} className="flex gap-4 bg-surface border border-border rounded-2xl p-4 items-center">

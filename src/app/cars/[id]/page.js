@@ -26,6 +26,7 @@ import {
 } from "@/lib/car-display";
 import { slugifyCarSegment, looksLikeCarPublicSlug } from "@/lib/seo-car-slug";
 import { facetPathSegment } from "@/lib/seo-car-facets";
+import { handleFromDealerSlug, isPrivateDealer } from "@/lib/private-seller";
 import { carListingPath } from "@/lib/car-listing-url";
 import { FUEL_LABELS } from "@/lib/constants";
 import {
@@ -43,6 +44,7 @@ import DetailsGrid from "@/components/detail/DetailsGrid";
 import FeatureChecklist from "@/components/detail/FeatureChecklist";
 import DescriptionCard from "@/components/detail/DescriptionCard";
 import SellerCard from "@/components/detail/SellerCard";
+import ReportListingDialog from "@/components/detail/ReportListingDialog";
 import CallbackRequestForm from "@/components/detail/CallbackRequestForm";
 import ListingSummaryBar from "@/components/detail/ListingSummaryBar";
 import CarSimilarSection from "@/components/detail/CarSimilarSection";
@@ -222,6 +224,16 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
   const prettyPhone = prettyKenyanPhone(waDigits);
   const locationLabel = car.location || dealer.location || dealer.county || "Kenya";
   const priceLabel = formatCarPrice(car);
+
+  // Who is actually selling. A PRIVATE mirror dealer is a person listing their
+  // own car, so their name and profile belong on the page; DEALERSHIP and
+  // BROKER stock is presented the way it always has been.
+  const privateSeller = isPrivateDealer(dealer);
+  const sellerHandle = privateSeller ? handleFromDealerSlug(dealer.slug) : null;
+  const sellerLine = privateSeller ? `Listed by ${dealer.name}` : null;
+  // The trust signal that replaces the removed gate: say plainly that this is
+  // a person, not a yard, and that we have not checked them yet.
+  const sellerUnverified = privateSeller && dealer.verified === false;
 
   // C&B's headline is the car, not a marketing sentence: year, make, model,
   // trim — and a one-line spec summary under it.
@@ -526,6 +538,34 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
                     carTitle={carName}
                   />
                 </div>
+              </div>
+
+              {/* The buyer's side of moderation. A text link, not a button: a
+                  listing should not advertise that it might be fake. */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3 text-[12.5px] text-[var(--text-muted)]">
+                {sellerUnverified ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
+                    New seller — not yet verified
+                  </span>
+                ) : null}
+                {sellerLine ? (
+                  <span>
+                    {sellerLine}
+                    {sellerHandle ? (
+                      <>
+                        {" · "}
+                        <Link href={`/u/${sellerHandle}`} className="text-[var(--accent)] hover:underline">
+                          View profile
+                        </Link>
+                      </>
+                    ) : null}
+                  </span>
+                ) : (
+                  <span>Stock sourced and sold by the BIDGARI team.</span>
+                )}
+                <span className="ml-auto">
+                  <ReportListingDialog carId={car.id} carTitle={title} />
+                </span>
               </div>
             </section>
 

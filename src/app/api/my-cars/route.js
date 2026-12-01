@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { deleteImage, storagePublicOrigin } from "@/lib/storage";
-import { ensureCarPublicSlugInTx } from "@/lib/car-public-slug";
+import { ensureCarPublicSlugInTx, finalizeNewCarPublicSlug } from "@/lib/car-public-slug";
 import { availabilityUpdateData } from "@/lib/car-sold-status";
-import { ensurePrivateDealerFor, PRIVATE_LISTING_LIMIT } from "@/lib/private-seller";
+import { ensurePrivateDealerFor, privateListingCapFor } from "@/lib/private-seller";
 import { revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,8 @@ async function sellerSession() {
   if (!session) return { error: "Unauthorised", status: 401 };
   const user = await db.user.findUnique({ where: { id: session.user.id } });
   if (!user) return { error: "Not found", status: 404 };
+  // A suspended account keeps reading the site but cannot put stock out.
+  if (user.active === false) return { error: "This account is suspended.", status: 403 };
   return { user };
 }
 
@@ -84,9 +86,12 @@ export async function POST(request) {
   const pendingCount = await db.car.count({
     where: { dealerId: dealer.id, listingStatus: "PENDING_REVIEW" },
   });
-  if (activeCount + pendingCount >= PRIVATE_LISTING_LIMIT) {
+  // Tiered: one car until the account has a confirmed phone and a listing
+  // that survived review, then two.
+  const cap = await privateListingCapFor({ ...s.user, dealerId: dealer.id });
+  if (activeCount + pendingCount >= cap) {
     return NextResponse.json(
-      { error: `Private sellers can have ${PRIVATE_LISTING_LIMIT} cars out at a time. Sell one, then list the next.` },
+      { error: `You can have ${cap} car${cap === 1 ? "" : "s"} out at a time. Sell one, then list the next.` },
       { status: 400 },
     );
   }
@@ -120,7 +125,10 @@ export async function POST(request) {
       imported: false,          // local stock: inherits the 30-day listing lifecycle
       dutyPaid: true,
       registered: true,
-      available: false,         // hidden until an admin approves
+      // Live immediately. Moderation happens in the open — the listing sits
+      // in the review queue and can be reported, and we take it down rather
+      // than holding it back from the buyer who is already shopping.
+      available: true,
       listingStatus: "PENDING_REVIEW",
     },
   });
@@ -129,18 +137,15 @@ export async function POST(request) {
     data: photos.map((url, i) => ({ carId: car.id, url, isPrimary: i === 0, order: i })),
   });
 
-  // Keyword slug now (preview links work in the queue); no index ping yet.
-  const withSlug = await db.$transaction(async (tx) => {
-    await ensureCarPublicSlugInTx(tx, car);
-    return tx.car.findUniqueOrThrow({ where: { id: car.id } });
-  });
+  // Live now, so the URL goes to the index the same as a dealer listing.
+  const withSlug = await finalizeNewCarPublicSlug(car);
 
   revalidateTag("cars");
   return NextResponse.json({
     success: true,
     id: withSlug.id,
     status: "PENDING_REVIEW",
-    message: "Listing received. Our team usually reviews within a day.",
+    message: "Your car is live. We check every self-posted listing within a day and take down anything that does not add up.",
   });
 }
 

@@ -30,7 +30,7 @@ export default function ListingReviewActions({ carId }) {
         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-black text-[11px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-50"
       >
         {busy === "APPROVE" ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-        Approve & publish
+        Keep live
       </button>
       <button
         onClick={() => decide("REJECT")}
