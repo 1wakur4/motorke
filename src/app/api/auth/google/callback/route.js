@@ -18,8 +18,8 @@ const NEXT_COOKIE = "wmh_oauth_next";
 // A cookie is identified by (name, domain, path). The start route writes these
 // with Domain=<site>, so clearing them has to say the same thing or the browser
 // treats it as a different cookie and the stale state survives for its 10 min.
-function clearOauthCookies(res, request) {
-  const domain = sharedCookieDomain(request);
+function clearOauthCookies(res) {
+  const domain = sharedCookieDomain();
   const attrs = { path: "/", maxAge: 0, ...(domain ? { domain } : {}) };
   res.cookies.set(STATE_COOKIE, "", attrs);
   res.cookies.set(NEXT_COOKIE, "", attrs);
@@ -34,7 +34,7 @@ function loginErrorRedirect(request, error) {
     siteRedirectUrl(`/login?error=${encodeURIComponent(error)}`, request),
     303
   );
-  return clearOauthCookies(res, request);
+  return clearOauthCookies(res);
 }
 
 export async function GET(request) {
@@ -99,5 +99,5 @@ export async function GET(request) {
   const dest = next || fallback;
 
   const res = NextResponse.redirect(siteRedirectUrl(dest, request), 303);
-  return clearOauthCookies(res, request);
+  return clearOauthCookies(res);
 }

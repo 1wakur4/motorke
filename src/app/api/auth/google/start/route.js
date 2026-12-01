@@ -19,8 +19,8 @@ export const dynamic = "force-dynamic";
  * Uses the full hostname rather than the last two labels: `bidgari.co.ke` must
  * not become `.co.ke`, and a public-suffix slice would be refused anyway.
  */
-function oauthCookieDomain(request) {
-  return sharedCookieDomain(request);
+function oauthCookieDomain() {
+  return sharedCookieDomain();
 }
 
 const STATE_COOKIE = "wmh_oauth_state";
@@ -66,7 +66,7 @@ export async function GET(request) {
   // bidgari.com. Scope the state cookie to the registrable domain so the two
   // halves of that handshake can see each other; cookies are host-minted, and
   // without this the callback reads no state and answers oauth_state.
-  const cookieDomain = oauthCookieDomain(request);
+  const cookieDomain = oauthCookieDomain();
   const attrs = {
     httpOnly: true,
     sameSite: "lax",

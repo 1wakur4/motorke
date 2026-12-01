@@ -134,40 +134,30 @@ export function siteRedirectUrl(path, request) {
  * an og:url, or an OAuth callback moves them across. null for IPs and
  * localhost, where a Domain attribute would make the browser drop the cookie.
  */
-export function sharedCookieDomain(request) {
+export function sharedCookieDomain() {
+  // Escape hatch for a deployment whose canonical origin is not the cookie
+  // scope you want. An explicit empty value means "write host-only cookies".
+  const configured = process.env.COOKIE_DOMAIN;
+  if (configured !== undefined) return configured.trim() || null;
+
   let host = "";
   try {
     host = new URL(getSiteOrigin()).hostname.toLowerCase();
   } catch {
     return null;
   }
+  // An IP or localhost must not carry a Domain attribute: the browser refuses
+  // the cookie entirely, which is worse than host-only.
   if (/^[0-9.]+$/.test(host) || host === "::1" || host === "[::1]") return null;
   if (host === "localhost" || !host.includes(".")) return null;
 
-  // Only claim the parent domain when the visitor is really on it. A
-  // Set-Cookie with Domain=.bidgari.com sent from any other host (the Container
-  // App's *.azurecontainerapps.io URL, an IP, a preview deploy) is refused by
-  // the browser outright, which would turn "logged out on the other host" into
-  // "nobody can sign in here at all". Host-only is always safe.
-  //
-  // Uses the resolved origin rather than the raw Host header: inside the
-  // container that header is the bind address (0.0.0.0:3000), which reads as
-  // "somewhere else" and would silently disable this on every prod response.
-  // Prefer a host header that actually means something. requestOrigin() maps
-  // anything unrecognized onto the canonical site, which is right for a
-  // Location: but hides the case this guard exists for: arriving on a hostname
-  // that is not the site at all (the Container App's own *.azurecontainerapps.io
-  // URL, a preview deploy), where claiming the site domain would be refused.
-  // Bind-address hosts (0.0.0.0, *, 127.0.0.1, ::1, empty) carry no signal and
-  // fall through to the resolved origin.
-  const INTERNAL = new Set(["0.0.0.0", "*", "::1", "[::1]", ""]);
-  const raw =
-    hostOf(firstHeader(request?.headers?.get?.("x-forwarded-host"))) ||
-    hostOf(request?.headers?.get?.("host") || "");
-  const rawBare = hostOf(bareHostname(raw));
-  const arrived =
-    rawBare && !INTERNAL.has(rawBare) ? rawBare : hostOf(bareHostname(hostOf(requestOrigin(request))));
-
-  if (arrived !== host && !arrived.endsWith(`.${host}`)) return null;
+  // Deliberately NOT gated on the incoming Host / X-Forwarded-Host. Cloudflare
+  // overwrites X-Forwarded-Host on this route (verified: sending
+  // `X-Forwarded-Host: www.bidgari.com` to bidgari.com still resolves the apex),
+  // and the Container App reports its own FQDN, so the server has no reliable
+  // view of which hostname the visitor used. Gating on it silently disabled the
+  // attribute in production, which is the failure this whole change exists to
+  // fix. The canonical origin is the only trustworthy signal here, and on the
+  // ACA URL directly the cookie is simply ignored — a host nobody browses.
   return `.${host}`;
 }

@@ -103,19 +103,32 @@ describe("sharedCookieDomain", () => {
     ).toBeNull();
   });
 
-  // This is the guard that keeps a non-bidgari host working: a Set-Cookie with
-  // Domain=.bidgari.com sent from *.azurecontainerapps.io is refused outright
-  // by the browser, which would break sign-in on that host entirely.
-  it("refuses to claim the site domain when the request arrived elsewhere", () => {
+  // The first version of this helper refused to claim .bidgari.com unless the
+  // request's own Host looked like the site. That was wrong on this
+  // infrastructure and shipped a silent no-op: Cloudflare overwrites
+  // X-Forwarded-Host (proven against production — sending
+  // `X-Forwarded-Host: www.bidgari.com` still resolves the apex) and the
+  // Container App reports its own FQDN, so the server cannot see the hostname
+  // the visitor used and never claimed the domain. The cookie scope follows the
+  // canonical origin instead; on a host that is not the site the cookie is
+  // ignored, which only affects the ACA URL directly, and COOKIE_DOMAIN=
+  // overrides it for any deployment that needs host-only cookies.
+  it("follows the canonical origin, since the request host is not observable", () => {
     process.env.NODE_ENV = "production";
     process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
-    expect(sharedCookieDomain(req({ host: "sharp-fern-00 azure.example.com" }))).toBeNull();
-    expect(sharedCookieDomain(req({ host: "bidgari-internal.azurecontainerapps.io" }))).toBeNull();
+    expect(sharedCookieDomain(req({ host: "sharp-fern.azurecontainerapps.io" }))).toBe(".bidgari.com");
+    expect(sharedCookieDomain(req({ host: "0.0.0.0:3000" }))).toBe(".bidgari.com");
   });
 
-  // The container sends Host: 0.0.0.0:3000. If the guard looked at that header
-  // directly it would conclude "not bidgari.com" and drop Domain= on every
-  // production response — the apex/www split would still bite real users.
+  it("honours an explicit COOKIE_DOMAIN, including an empty one", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
+    process.env.COOKIE_DOMAIN = ".auth.bidgari.com";
+    expect(sharedCookieDomain()).toBe(".auth.bidgari.com");
+    process.env.COOKIE_DOMAIN = "";
+    expect(sharedCookieDomain()).toBeNull();
+    delete process.env.COOKIE_DOMAIN;
+  });
+
   it("shares the cookie when the container reports its own bind address", () => {
     process.env.NODE_ENV = "production";
     process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";

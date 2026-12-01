@@ -57,7 +57,7 @@ export async function createSession(userId, request) {
   // the other answers "logged out", which is what makes the session look like
   // it needs a refresh. Scoped to the registrable domain so both hosts share
   // it; null on localhost/IP, where a Domain attribute would be dropped.
-  const domain = sharedCookieDomain(request);
+  const domain = sharedCookieDomain();
 
   cookieStore.set(SESSION_COOKIE, session.token, {
     httpOnly: true,
@@ -113,7 +113,7 @@ export async function destroySession(request) {
   // A cookie is identified by (name, domain, path): deleting without the same
   // Domain the session was written with leaves it in the jar and logout does
   // nothing visible to the user.
-  const domain = sharedCookieDomain(request);
+  const domain = sharedCookieDomain();
   cookieStore.delete(SESSION_COOKIE, domain ? { path: "/", domain } : { path: "/" });
 }
 
