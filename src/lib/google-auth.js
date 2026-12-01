@@ -52,7 +52,14 @@ export function buildGoogleAuthUrl({ state, nonce, mode, loginHint } = {}) {
  * @returns {Promise<{access_token: string, id_token: string, expires_in: number, scope: string, token_type: string}|null>}
  */
 export async function exchangeGoogleCode(code) {
-  if (!googleClientId || !googleClientSecret) return null;
+  if (!googleClientId || !googleClientSecret) {
+    // Not the visitor's problem: the server has no credentials to trade the code
+    // with. Distinct from every other failure so it cannot be mistaken for a
+    // person failing a login.
+    const err = new Error("Google OAuth is not configured on this server.");
+    err.googleError = "unconfigured";
+    throw err;
+  }
   const params = new URLSearchParams();
   params.set("code", code);
   params.set("client_id", googleClientId);
@@ -68,7 +75,25 @@ export async function exchangeGoogleCode(code) {
   });
   if (!res.ok) {
     const txt = await res.text().catch(() => "");
-    throw new Error(`Google token exchange failed: ${res.status} ${txt}`);
+    // Google answers a failed exchange with {"error":"invalid_grant",
+    // "error_description":"Bad Request"}. Carrying the code up as a field is the
+    // difference between telling someone "we could not verify your Google
+    // session. Please try again." forever, and telling them the link was already
+    // used, or that our client secret is stale.
+    let googleError = "";
+    let description = "";
+    try {
+      const parsed = JSON.parse(txt);
+      googleError = String(parsed.error || "");
+      description = String(parsed.error_description || "");
+    } catch {
+      /* an HTML error page from a proxy: leave the code empty */
+    }
+    const err = new Error(`Google token exchange failed: ${res.status} ${txt.slice(0, 400)}`);
+    err.googleError = googleError;
+    err.description = description;
+    err.status = res.status;
+    throw err;
   }
   return res.json();
 }

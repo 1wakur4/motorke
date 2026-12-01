@@ -268,3 +268,100 @@ export function isOwnSiteUrl(value, origin) {
   }
   return sites.some((h) => host === h || host.endsWith(`.${h}`));
 }
+
+/**
+ * Why Google refused to trade the authorization code for a session.
+ *
+ * "We could not verify your Google session. Please try again." was returned for
+ * all five causes, and four of them do not resolve by trying again. The codes
+ * come from Google's token endpoint (oauth2.googleapis.com/token).
+ */
+export function describeGoogleExchangeFailure(err) {
+  const code = String(err?.googleError || "");
+  const detail = String(err?.description || err?.message || "").slice(0, 200);
+
+  switch (code) {
+    case "unconfigured":
+      return {
+        who: "server",
+        code: "oauth_unavailable",
+        detail,
+        error:
+          "Google sign-in is not configured on this server, so no one can use it. This is our side — please sign in with email, or contact hello@welshmotorhub.co.ke.",
+      };
+
+    case "invalid_grant":
+      // One code, one exchange. Reached again by a refresh, a back button, a link
+      // pasted into a new tab, or a prefetch — never by anything the person can do
+      // on this page. Telling them to "try again" sends them to Google again, which
+      // issues a fresh code, so this is recoverable: they just need to say what it is.
+      return {
+        who: "stale",
+        code: "oauth_used",
+        detail,
+        error:
+          "That Google sign-in link has already been used. Google codes work once. Start again from the sign-in page — do not refresh or reopen this URL.",
+      };
+
+    case "redirect_uri_mismatch":
+      return {
+        who: "server",
+        code: "oauth_redirect_mismatch",
+        detail,
+        error:
+          "Our Google app settings do not list this site as an allowed redirect. This is our side — please sign in with email for now.",
+      };
+
+    case "invalid_client":
+      return {
+        who: "server",
+        code: "oauth_client",
+        detail,
+        error:
+          "Google does not recognise this site's credentials — the client secret on the server is stale. This is our side; email sign-in still works.",
+      };
+
+    case "unauthorized_client":
+      return {
+        who: "server",
+        code: "oauth_unauthorized_client",
+        detail,
+        error:
+          "This Google app is not allowed to sign users in this way. This is our side — please sign in with email.",
+      };
+
+    case "access_denied":
+      return {
+        who: "human",
+        code: "oauth_cancelled",
+        detail,
+        error: "Google sign-in was cancelled before it finished.",
+      };
+
+    case "invalid_request":
+      return {
+        who: "stale",
+        code: "oauth_request",
+        detail,
+        error: "That sign-in attempt was malformed. Start again from the sign-in page.",
+      };
+
+    default:
+      if (/network|fetch failed|ECONN|ETIMEDOUT|ENOTFOUND/i.test(String(err?.message || ""))) {
+        return {
+          who: "server",
+          code: "oauth_network",
+          detail,
+          error:
+            "We could not reach Google to confirm your sign-in. Please try once more — if it keeps happening, use email.",
+        };
+      }
+      return {
+        who: "unknown",
+        code: "oauth_exchange",
+        detail,
+        error:
+          "Google did not complete the sign-in. Try once more from the sign-in page, or use your email and password.",
+      };
+  }
+}

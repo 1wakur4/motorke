@@ -70,6 +70,12 @@ const ERROR_COPY = {
   dealer_details: "A business name and business phone are needed to register a car business.",
   bot: "This submission was rejected as automated.",
   invalid: "Please check the highlighted fields and try again.",
+  oauth_used:
+    "That Google sign-in link had already been used — Google codes work once. Press Continue with Google again instead of refreshing.",
+  oauth_client: "Google does not recognise this site's credentials. That is our side — sign up with email for now.",
+  oauth_redirect_mismatch: "Our Google app does not list this site as an allowed redirect. That is our side — sign up with email for now.",
+  oauth_unavailable: "Google sign-in is not configured here. Please sign up with email.",
+  oauth_no_idtoken: "Google returned a token without your profile. Please sign up with email.",
   unknown: "Something broke on our side while creating the account. Please try once more.",
 };
 

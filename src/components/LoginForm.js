@@ -51,7 +51,15 @@ export default function LoginForm({ error }) {
               {error === "oauth_unavailable" && "Google sign-in is not configured. Please use email."}
               {error === "oauth_invalid" && "Google sign-in request was invalid. Please try again."}
               {error === "oauth_state" && "Your Google sign-in session expired. Please try again."}
-              {error === "oauth_exchange" && "We could not verify your Google session. Please try again."}
+              {error === "oauth_exchange" && "Google did not complete the sign-in. Start again from this page, or use your email and password."}
+              {error === "oauth_used" && "That Google sign-in link had already been used — Google codes work once. Press “Continue with Google” again rather than refreshing or reopening the link."}
+              {error === "oauth_no_idtoken" && "Google returned a token without your profile. This is our configuration — use email sign-in for now."}
+              {error === "oauth_redirect_mismatch" && "Our Google app does not list this site as an allowed redirect. That is our side; use email sign-in for now."}
+              {error === "oauth_client" && "Google does not recognise this site's credentials (stale client secret). That is our side; use email sign-in for now."}
+              {error === "oauth_unauthorized_client" && "This Google app is not allowed to sign users in this way. Use email sign-in for now."}
+              {error === "oauth_network" && "We could not reach Google to confirm your sign-in. Try once more, or use email."}
+              {error === "oauth_request" && "That sign-in attempt was malformed. Press “Continue with Google” to start again."}
+              {error === "oauth_nonce" && "That Google response did not match this sign-in attempt. Press “Continue with Google” to start again."}
               {error === "oauth_verify" && "Google did not return a valid profile. Please try again."}
               {error === "oauth_user" && "We could not set up your account. Please try email signup."}
               {error === "oauth_cancelled" && "Google sign-in was cancelled."}

@@ -25,6 +25,10 @@ function oauthCookieDomain() {
 
 const STATE_COOKIE = "wmh_oauth_state";
 const NEXT_COOKIE = "wmh_oauth_next";
+// The nonce is sent to Google and must come back in the id_token unchanged, or
+// a token minted for another flow could be replayed against this one. Storing it
+// is what makes that check possible: previously it was generated and dropped.
+const NONCE_COOKIE = "wmh_oauth_nonce";
 
 /**
  * Restrict the post-auth redirect to internal absolute paths to prevent
@@ -76,6 +80,7 @@ export async function GET(request) {
     ...(cookieDomain ? { domain: cookieDomain } : {}),
   };
   res.cookies.set(STATE_COOKIE, state, attrs);
+  res.cookies.set(NONCE_COOKIE, nonce, attrs);
   if (next) res.cookies.set(NEXT_COOKIE, next, attrs);
   return res;
 }
