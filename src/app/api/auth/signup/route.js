@@ -7,6 +7,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
 
@@ -42,14 +43,14 @@ export async function POST(request) {
     
     if (!parsed.success) {
       if (wantsJson) return NextResponse.json({ error: "Please fill all required fields correctly." }, { status: 400 });
-      return NextResponse.redirect(new URL("/signup?error=invalid", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=invalid", request));
     }
     
     const { name, email, password, role, dealerName, county, phone, captchaToken, website } = parsed.data;
 
     if (website) {
       if (wantsJson) return NextResponse.json({ error: "Please fill all required fields correctly." }, { status: 400 });
-      return NextResponse.redirect(new URL("/signup?error=invalid", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=invalid", request));
     }
 
     const ip = getClientIp(request);
@@ -62,7 +63,7 @@ export async function POST(request) {
     });
     if (ipLimit.limited) {
       if (wantsJson) return NextResponse.json({ error: "Too many signup attempts. Please try again shortly." }, { status: 429 });
-      return NextResponse.redirect(new URL("/signup?error=too_many", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=too_many", request));
     }
 
     const emailLimit = checkRateLimit({
@@ -73,20 +74,20 @@ export async function POST(request) {
     });
     if (emailLimit.limited) {
       if (wantsJson) return NextResponse.json({ error: "Too many signup attempts. Please try again shortly." }, { status: 429 });
-      return NextResponse.redirect(new URL("/signup?error=too_many", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=too_many", request));
     }
 
     if (isCaptchaConfigured()) {
       const captchaCheck = await verifyTurnstileToken({ token: captchaToken, ip });
       if (!captchaCheck.success) {
         if (wantsJson) return NextResponse.json({ error: "Captcha verification failed." }, { status: 400 });
-        return NextResponse.redirect(new URL("/signup?error=captcha", request.url));
+        return NextResponse.redirect(siteRedirectUrl("/signup?error=captcha", request));
       }
     }
 
     if (role === "DEALER" && (!dealerName || !phone)) {
        if (wantsJson) return NextResponse.json({ error: "Missing required dealership details." }, { status: 400 });
-       return NextResponse.redirect(new URL("/signup?error=invalid", request.url));
+       return NextResponse.redirect(siteRedirectUrl("/signup?error=invalid", request));
     }
 
     const existing = await db.user.findUnique({ where: { email } });
@@ -103,15 +104,15 @@ export async function POST(request) {
               { status: 502 }
             );
           }
-          return NextResponse.redirect(new URL("/signup?error=mail", request.url));
+          return NextResponse.redirect(siteRedirectUrl("/signup?error=mail", request));
         }
         const redirectUrl = `/verify?email=${encodeURIComponent(email)}`;
         if (wantsJson) return NextResponse.json({ success: true, redirect: redirectUrl, resent: true });
-        return NextResponse.redirect(new URL(redirectUrl, request.url));
+        return NextResponse.redirect(siteRedirectUrl(redirectUrl, request));
       }
 
       if (wantsJson) return NextResponse.json({ error: "An account with that email already exists." }, { status: 400 });
-      return NextResponse.redirect(new URL("/signup?error=exists", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=exists", request));
     }
 
     let parsedDealerId = null;
@@ -172,17 +173,17 @@ export async function POST(request) {
           { status: 502 }
         );
       }
-      return NextResponse.redirect(new URL("/signup?error=mail", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/signup?error=mail", request));
     }
     
     // Redirect all users to the interactive Verification Portal first
     const redirectUrl = `/verify?email=${encodeURIComponent(email)}`;
     if (wantsJson) return NextResponse.json({ success: true, redirect: redirectUrl });
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
+    return NextResponse.redirect(siteRedirectUrl(redirectUrl, request));
   } catch (err) {
     console.error("Signup error:", err);
     const wantsJson = request.headers.get("accept")?.includes("application/json");
     if (wantsJson) return NextResponse.json({ error: "An unexpected error occurred. Please try again." }, { status: 500 });
-    return NextResponse.redirect(new URL("/signup?error=unknown", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/signup?error=unknown", request));
   }
 }

@@ -1,13 +1,14 @@
 import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData = await request.formData();
@@ -28,9 +29,9 @@ export async function POST(request) {
       }
     }
     
-    return NextResponse.redirect(new URL("/admin/settings?saved=1", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/settings?saved=1", request));
   } catch (err) {
     console.error(err);
-    return NextResponse.redirect(new URL("/admin/settings?error=1", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/settings?error=1", request));
   }
 }

@@ -3,12 +3,13 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request) {
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.redirect(new URL("/login", request.url), 303);
+      return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
     }
 
     const formData = await request.formData();
@@ -16,7 +17,7 @@ export async function POST(request) {
     const confirm = formData.get("confirm")?.toString();
 
     if (!password || password.length < 6 || password !== confirm) {
-      return NextResponse.redirect(new URL("/account?profile=error=password_mismatch", request.url), 303);
+      return NextResponse.redirect(siteRedirectUrl("/account?profile=error=password_mismatch", request), 303);
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -26,10 +27,10 @@ export async function POST(request) {
       data: { passwordHash: hashedPassword }
     });
 
-    return NextResponse.redirect(new URL("/account?profile=saved=1", request.url), 303);
+    return NextResponse.redirect(siteRedirectUrl("/account?profile=saved=1", request), 303);
 
   } catch (error) {
     console.error("Password update error:", error);
-    return NextResponse.redirect(new URL("/account?profile=error=unknown", request.url), 303);
+    return NextResponse.redirect(siteRedirectUrl("/account?profile=error=unknown", request), 303);
   }
 }

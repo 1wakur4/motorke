@@ -3,11 +3,12 @@ export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { getSessionFromRequest, hashPassword } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request) {
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData  = await request.formData();
@@ -19,17 +20,17 @@ export async function POST(request) {
   const dealerId  = formData.get("dealerId")?.toString() || null;
 
   if (role === "ADMIN") {
-    return NextResponse.redirect(new URL("/admin/users/new?error=notallowed", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users/new?error=notallowed", request));
   }
 
   if (password !== confirm) {
-    return NextResponse.redirect(new URL("/admin/users/new?error=mismatch", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users/new?error=mismatch", request));
   }
 
   try {
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) {
-      return NextResponse.redirect(new URL("/admin/users/new?error=exists", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/admin/users/new?error=exists", request));
     }
 
     const hashedPassword = await hashPassword(password);
@@ -45,9 +46,9 @@ export async function POST(request) {
       },
     });
 
-    return NextResponse.redirect(new URL("/admin/users?created=1", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?created=1", request));
   } catch (err) {
     console.error(err);
-    return NextResponse.redirect(new URL("/admin/users/new?error=unknown", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users/new?error=unknown", request));
   }
 }

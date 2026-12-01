@@ -4,12 +4,13 @@ import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { SUPER_ADMIN_EMAIL } from "@/lib/super-admin";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData = await request.formData();
@@ -21,13 +22,13 @@ export async function POST(request, { params }) {
   // Prevent an admin from promoting another user to ADMIN (only self-promotion allowed)
   if (role === "ADMIN" && id !== session.user.id) {
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?error=notallowed`, request.url)
+      siteRedirectUrl(`/admin/users/${id}/edit?error=notallowed`, request)
     );
   }
 
   const target = await db.user.findUnique({ where: { id } });
   if (!target) {
-    return NextResponse.redirect(new URL("/admin/users", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
   }
 
   // Revoking admin privileges (ADMIN → anything else) is super-admin only,
@@ -36,12 +37,12 @@ export async function POST(request, { params }) {
   if (removingAdmin) {
     if (session.user.email !== SUPER_ADMIN_EMAIL) {
       return NextResponse.redirect(
-        new URL(`/admin/users/${id}/edit?error=revoke`, request.url)
+        siteRedirectUrl(`/admin/users/${id}/edit?error=revoke`, request)
       );
     }
     if (target.email === SUPER_ADMIN_EMAIL) {
       return NextResponse.redirect(
-        new URL(`/admin/users/${id}/edit?error=superadmin`, request.url)
+        siteRedirectUrl(`/admin/users/${id}/edit?error=superadmin`, request)
       );
     }
   }
@@ -53,7 +54,7 @@ export async function POST(request, { params }) {
     });
     if (existing) {
       return NextResponse.redirect(
-        new URL(`/admin/users/${id}/edit?error=exists`, request.url)
+        siteRedirectUrl(`/admin/users/${id}/edit?error=exists`, request)
       );
     }
 
@@ -63,12 +64,12 @@ export async function POST(request, { params }) {
     });
 
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?saved=profile`, request.url)
+      siteRedirectUrl(`/admin/users/${id}/edit?saved=profile`, request)
     );
   } catch (err) {
     console.error(err);
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?error=unknown`, request.url)
+      siteRedirectUrl(`/admin/users/${id}/edit?error=unknown`, request)
     );
   }
 }

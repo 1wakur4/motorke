@@ -7,6 +7,7 @@ import { finalizeNewCarPublicSlug } from "@/lib/car-public-slug";
 import { carListingPath } from "@/lib/car-listing-url";
 import { revalidateInventoryForCar } from "@/lib/revalidate-inventory";
 import { buildCarImageAlt } from "@/lib/car-listing-seo";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request) {
   try {
@@ -100,7 +101,7 @@ export async function POST(request) {
     const finalized = await finalizeNewCarPublicSlug(car);
     await revalidateInventoryForCar(finalized.id, { refreshHomepage: true });
 
-    return NextResponse.redirect(new URL(carListingPath(finalized), request.url));
+    return NextResponse.redirect(siteRedirectUrl(carListingPath(finalized), request));
   } catch (err) {
     console.error("Create car error:", err);
     return NextResponse.json({ error: "Failed to create listing" }, { status: 500 });

@@ -7,18 +7,19 @@ import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { SUPER_ADMIN_EMAIL } from "@/lib/super-admin";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
   if (session.user.email !== SUPER_ADMIN_EMAIL) {
-    return NextResponse.redirect(new URL("/admin/users?error=superonly", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superonly", request));
   }
   if (id === session.user.id) {
-    return NextResponse.redirect(new URL("/admin/users?error=self", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request));
   }
 
   const formData = await request.formData();
@@ -27,13 +28,13 @@ export async function POST(request, { params }) {
 
   const target = await db.user.findUnique({ where: { id } });
   if (!target) {
-    return NextResponse.redirect(new URL("/admin/users", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
   }
   if (target.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/admin/users?error=notadmin", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=notadmin", request));
   }
   if (target.email === SUPER_ADMIN_EMAIL) {
-    return NextResponse.redirect(new URL("/admin/users?error=superadmin", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superadmin", request));
   }
 
   await db.user.update({
@@ -42,5 +43,5 @@ export async function POST(request, { params }) {
   });
   await db.session.deleteMany({ where: { userId: id } });
 
-  return NextResponse.redirect(new URL("/admin/users?revoked=1", request.url));
+  return NextResponse.redirect(siteRedirectUrl("/admin/users?revoked=1", request));
 }

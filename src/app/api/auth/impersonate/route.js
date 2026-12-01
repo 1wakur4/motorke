@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { getSessionFromRequest, createSession } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function POST(request) {
   });
 
   if (!targetUser) {
-    return NextResponse.redirect(new URL(`/admin/dealers?error=NoUserFound`, request.url));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers?error=NoUserFound`, request));
   }
 
   // Audit log
@@ -45,5 +46,5 @@ export async function POST(request) {
   // Create a new session for the target user to impersonate them
   await createSession(targetUser.id);
 
-  return NextResponse.redirect(new URL("/dashboard", request.url));
+  return NextResponse.redirect(siteRedirectUrl("/dashboard", request));
 }

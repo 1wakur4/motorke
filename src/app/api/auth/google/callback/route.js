@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 import { createSession } from "@/lib/auth";
 import {
   exchangeGoogleCode,
@@ -20,9 +21,12 @@ function clearOauthCookies(res) {
   return res;
 }
 
-function loginErrorRedirect(origin, error) {
+// `origin` here used to be `new URL(request.url).origin`, which in the
+// Container App is the bind address (https://0.0.0.0:3000) — the browser then
+// reported ERR_SSL_PROTOCOL_ERROR instead of the error we meant to show.
+function loginErrorRedirect(request, error) {
   return clearOauthCookies(
-    NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(error)}`, origin))
+    NextResponse.redirect(siteRedirectUrl(`/login?error=${encodeURIComponent(error)}`, request))
   );
 }
 
@@ -34,18 +38,18 @@ export async function GET(request) {
 
   if (errorParam) {
     // User dismissed the consent screen, etc.
-    return loginErrorRedirect(url.origin, "oauth_cancelled");
+    return loginErrorRedirect(request, "oauth_cancelled");
   }
 
   if (!isGoogleOAuthConfigured() || !code || !stateParam) {
-    return loginErrorRedirect(url.origin, "oauth_invalid");
+    return loginErrorRedirect(request, "oauth_invalid");
   }
 
   const cookieState = request.cookies.get(STATE_COOKIE)?.value;
   const next = request.cookies.get(NEXT_COOKIE)?.value || null;
 
   if (!cookieState || cookieState !== stateParam) {
-    return loginErrorRedirect(url.origin, "oauth_state");
+    return loginErrorRedirect(request, "oauth_state");
   }
 
   let tokens;
@@ -53,15 +57,15 @@ export async function GET(request) {
     tokens = await exchangeGoogleCode(code);
   } catch (err) {
     console.error("Google code exchange failed:", err);
-    return loginErrorRedirect(url.origin, "oauth_exchange");
+    return loginErrorRedirect(request, "oauth_exchange");
   }
   if (!tokens?.id_token) {
-    return loginErrorRedirect(url.origin, "oauth_exchange");
+    return loginErrorRedirect(request, "oauth_exchange");
   }
 
   const payload = await verifyGoogleToken(tokens.id_token);
   if (!payload?.email) {
-    return loginErrorRedirect(url.origin, "oauth_verify");
+    return loginErrorRedirect(request, "oauth_verify");
   }
 
   let result;
@@ -74,11 +78,11 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error("Google upsert user failed:", err);
-    return loginErrorRedirect(url.origin, "oauth_user");
+    return loginErrorRedirect(request, "oauth_user");
   }
 
   if (!result.user.active) {
-    return loginErrorRedirect(url.origin, "inactive");
+    return loginErrorRedirect(request, "inactive");
   }
 
   await createSession(result.user.id);
@@ -87,5 +91,5 @@ export async function GET(request) {
   const fallback = destinationForRole(result.user.role);
   const dest = next || fallback;
 
-  return clearOauthCookies(NextResponse.redirect(new URL(dest, url.origin)));
+  return clearOauthCookies(NextResponse.redirect(siteRedirectUrl(dest, request)));
 }

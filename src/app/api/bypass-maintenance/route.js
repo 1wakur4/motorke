@@ -4,6 +4,7 @@
 // Sets `welsh-maint-bypass=1` for 8 hours, then 302s to ?next or "/".
 
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,7 +29,7 @@ export async function GET(request) {
     ? nextPath
     : "/";
 
-  const res = NextResponse.redirect(new URL(safeNext, url.origin));
+  const res = NextResponse.redirect(siteRedirectUrl(safeNext, request));
   res.cookies.set(COOKIE, "1", {
     httpOnly: true,
     sameSite: "lax",

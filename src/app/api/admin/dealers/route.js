@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { resolveDealerCoordinates } from "@/lib/geocode";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 function slugify(str) {
   return str
@@ -18,14 +19,14 @@ function slugify(str) {
 export async function POST(request) {
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData = await request.formData();
   const name     = formData.get("name")?.toString().trim();
 
   if (!name) {
-    return NextResponse.redirect(new URL("/admin/dealers/new?error=missing", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=missing", request));
   }
 
   try {
@@ -122,9 +123,9 @@ export async function POST(request) {
     }
 
 
-    return NextResponse.redirect(new URL("/admin/dealers?created=1", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers?created=1", request));
   } catch (err) {
     console.error(err);
-    return NextResponse.redirect(new URL("/admin/dealers/new?error=unknown", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=unknown", request));
   }
 }

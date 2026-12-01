@@ -5,12 +5,13 @@ import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { resolveDealerCoordinates } from "@/lib/geocode";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData = await request.formData();
@@ -81,12 +82,12 @@ export async function POST(request, { params }) {
 
 
     return NextResponse.redirect(
-      new URL(`/admin/dealers/${id}/edit?saved=1`, request.url)
+      siteRedirectUrl(`/admin/dealers/${id}/edit?saved=1`, request)
     );
   } catch (err) {
     console.error(err);
     return NextResponse.redirect(
-      new URL(`/admin/dealers/${id}/edit?error=1`, request.url)
+      siteRedirectUrl(`/admin/dealers/${id}/edit?error=1`, request)
     );
   }
 }

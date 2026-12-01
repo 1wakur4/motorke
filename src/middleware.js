@@ -9,17 +9,47 @@ const SESSION_COOKIE = "welsh-motors_session";
 const MAINT_BYPASS_COOKIE = "welsh-maint-bypass";
 
 // Allowed origins for CSRF validation (defense-in-depth).
-// In production, only the canonical site origin is permitted.
+//
+// This used to compare against one exact origin string, so a visitor who
+// reached the site on `www.bidgari.com` — which is live and serves pages —
+// got a bare 403 on every sign-up and log-in POST, and a local server on any
+// port other than 3000 was refused the same way. The check is about *who else
+// could be making this request*, not about which hostname the operator typed,
+// so it now compares hostnames: same site (apex or www), or any host in
+// ALLOWED_REQUEST_HOSTS, or a loopback host while developing.
+function hostnameOf(value) {
+  if (!value) return "";
+  const raw = String(value).trim().toLowerCase();
+  const withoutScheme = raw.includes("://") ? raw.slice(raw.indexOf("://") + 3) : raw;
+  const host = withoutScheme.split("/")[0];
+  if (host.startsWith("[")) return host.slice(0, host.indexOf("]") + 1);
+  return host.replace(/:\d+$/, "");
+}
+
+const DEV_LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"]);
+
+function allowedHostnames() {
+  const canonical = hostnameOf(
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || "bidgari.com"
+  );
+  const hosts = new Set([canonical, `www.${canonical}`]);
+
+  if (process.env.NEXT_PUBLIC_VERCEL_URL) {
+    hosts.add(hostnameOf(process.env.NEXT_PUBLIC_VERCEL_URL));
+  }
+  for (const extra of (process.env.ALLOWED_REQUEST_HOSTS || "").split(",")) {
+    const h = hostnameOf(extra.trim());
+    if (h) hosts.add(h);
+  }
+  return hosts;
+}
+
 function isAllowedOrigin(origin) {
   if (!origin) return false;
-  const allowed = [
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : null,
-    process.env.NODE_ENV !== "production" ? "http://localhost:3000" : null,
-  ].filter(Boolean);
-  // Strip trailing slashes for comparison
-  const normOrigin = origin.replace(/\/+$/, "");
-  return allowed.some((a) => a && normOrigin === a.replace(/\/+$/, ""));
+  const host = hostnameOf(origin);
+  if (!host) return false;
+  if (process.env.NODE_ENV !== "production" && DEV_LOOPBACK_HOSTS.has(host)) return true;
+  return allowedHostnames().has(host);
 }
 
 const CSRF_SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

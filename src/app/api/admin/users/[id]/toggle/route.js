@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { suspendSeller, unsuspendSeller } from "@/lib/seller-suspension";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -14,11 +15,11 @@ export async function POST(request, { params }) {
 
   // Prevent admin from suspending themselves
   if (id === session.user.id) {
-    return NextResponse.redirect(new URL("/admin/users?error=self", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request));
   }
 
   const user = await db.user.findUnique({ where: { id }, select: { id: true, active: true } });
-  if (!user) return NextResponse.redirect(new URL("/admin/users", request.url));
+  if (!user) return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
 
   // Not just a flag any more: suspending pulls the seller's live stock off the
   // site and unsuspending puts back only what this action took down.
@@ -27,10 +28,10 @@ export async function POST(request, { params }) {
     : await unsuspendSeller({ userId: id });
 
   if (result.error) {
-    return NextResponse.redirect(new URL("/admin/users?error=" + encodeURIComponent(result.error), request.url));
+    return NextResponse.redirect(siteRedirectUrl('/admin/users?error=' + encodeURIComponent(result.error), request));
   }
 
   return NextResponse.redirect(
-    new URL(`/admin/users?${user.active ? "suspended" : "restored"}=1`, request.url)
+    siteRedirectUrl(`/admin/users?${user.active ? "suspended" : "restored"}=1`, request)
   );
 }

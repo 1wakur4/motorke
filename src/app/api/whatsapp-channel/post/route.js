@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { postCarToWhatsAppChannel } from "@/lib/whatsapp-channel";
 import { getSiteOrigin } from "@/lib/site-url";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request) {
   const session = await getSession();
@@ -44,13 +45,13 @@ export async function POST(request) {
       if (ct.includes("application/json")) {
         return NextResponse.json({ error: msg }, { status: 500 });
       }
-      return NextResponse.redirect(new URL("/admin/cars?error=wa-post-failed", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/admin/cars?error=wa-post-failed", request));
     }
 
     if (ct.includes("application/json")) {
       return NextResponse.json({ success: true, messageId: result.messageId });
     }
-    return NextResponse.redirect(new URL("/admin/cars?success=wa-posted", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/cars?success=wa-posted", request));
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

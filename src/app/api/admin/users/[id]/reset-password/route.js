@@ -3,12 +3,13 @@ export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { getSessionFromRequest, hashPassword } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   const formData = await request.formData();
@@ -21,7 +22,7 @@ export async function POST(request, { params }) {
   if (!/[0-9]/.test(password)) pwErrors.push("number");
   if (pwErrors.length) {
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?error=${pwErrors.join("+")}`, request.url)
+      siteRedirectUrl(`/admin/users/${id}/edit?error=${pwErrors.join("+")}`, request)
     );
   }
 
@@ -37,13 +38,13 @@ export async function POST(request, { params }) {
     await db.session.deleteMany({ where: { userId: id } });
 
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?saved=password`, request.url),
+      siteRedirectUrl(`/admin/users/${id}/edit?saved=password`, request),
       { status: 303 }
     );
   } catch (error) {
     console.error("Password reset error:", error);
     return NextResponse.redirect(
-      new URL(`/admin/users/${id}/edit?error=unknown`, request.url),
+      siteRedirectUrl(`/admin/users/${id}/edit?error=unknown`, request),
       { status: 303 }
     );
   }

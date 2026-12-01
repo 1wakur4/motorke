@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -10,12 +11,12 @@ export async function POST(request, { params }) {
 
   // Admin authorization
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login", request));
   }
 
   // Prevent self-deletion
   if (session.user.id === id) {
-    return NextResponse.redirect(new URL(`/admin/users/${id}/edit?error=self_delete`, request.url));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=self_delete`, request));
   }
 
   try {
@@ -25,9 +26,9 @@ export async function POST(request, { params }) {
     });
 
     // Redirect to the users list on success
-    return NextResponse.redirect(new URL(`/admin/users?deleted=1`, request.url));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users?deleted=1`, request));
   } catch (err) {
     console.error("Failed to delete user:", err);
-    return NextResponse.redirect(new URL(`/admin/users/${id}/edit?error=delete_failed`, request.url));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=delete_failed`, request));
   }
 }

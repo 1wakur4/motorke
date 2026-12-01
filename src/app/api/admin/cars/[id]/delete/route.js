@@ -5,6 +5,7 @@ import { getSessionFromRequest } from "@/lib/auth";
 import { deleteImage } from "@/lib/storage";
 import { NextResponse } from "next/server";
 import { revalidateInventoryForCar } from "@/lib/revalidate-inventory";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const { id } = await params;
@@ -49,5 +50,5 @@ export async function POST(request, { params }) {
 
   // Redirect back to the right list
   const dest = session.user.role === "ADMIN" ? "/admin/cars" : "/admin/cars";
-  return NextResponse.redirect(new URL(dest, request.url));
+  return NextResponse.redirect(siteRedirectUrl(dest, request));
 }

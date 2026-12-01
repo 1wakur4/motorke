@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { uploadImage } from "@/lib/storage";
 import { slugifyCarSegment } from "@/lib/seo-car-slug";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 async function uploadFile(file, prefix) {
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -25,7 +26,7 @@ export async function POST(request) {
       const id = formData.get("id")?.toString();
       if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
       await db.galleryPost.delete({ where: { id } });
-      return NextResponse.redirect(new URL("/admin/gallery", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request));
     }
 
     const title = formData.get("title")?.toString().trim();
@@ -82,7 +83,7 @@ export async function POST(request) {
       },
     });
 
-    return NextResponse.redirect(new URL("/admin/gallery", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request));
   } catch (err) {
     console.error("Gallery post error:", err);
     return NextResponse.json({ error: "Failed to create gallery post" }, { status: 500 });

@@ -6,6 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-security";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 const loginSchema = z.object({
   email: z.string().email().toLowerCase().trim(),
@@ -21,12 +22,12 @@ export async function POST(request) {
     const parsed = loginSchema.safeParse(rawData);
 
     if (!parsed.success) {
-      return NextResponse.redirect(new URL("/login?error=invalid", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
     }
 
     const { email, password, captchaToken, website } = parsed.data;
     if (website) {
-      return NextResponse.redirect(new URL("/login?error=invalid", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
     }
 
     const ip = getClientIp(request);
@@ -38,7 +39,7 @@ export async function POST(request) {
       maxRequests: 20,
     });
     if (ipLimit.limited) {
-      return NextResponse.redirect(new URL("/login?error=too_many", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request));
     }
 
     const emailLimit = checkRateLimit({
@@ -48,31 +49,31 @@ export async function POST(request) {
       maxRequests: 10,
     });
     if (emailLimit.limited) {
-      return NextResponse.redirect(new URL("/login?error=too_many", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request));
     }
 
     if (isCaptchaConfigured()) {
       const captchaCheck = await verifyTurnstileToken({ token: captchaToken, ip });
       if (!captchaCheck.success) {
-        return NextResponse.redirect(new URL("/login?error=captcha", request.url));
+        return NextResponse.redirect(siteRedirectUrl("/login?error=captcha", request));
       }
     }
 
     const user = await db.user.findUnique({ where: { email } });
 
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
-      return NextResponse.redirect(new URL("/login?error=invalid", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
     }
 
     if (!user.active) {
-      return NextResponse.redirect(new URL("/login?error=inactive", request.url));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=inactive", request));
     }
 
     if (!user.emailVerified) {
       const { createEmailOTP, sendVerificationEmail } = await import("@/lib/mail");
       const otp = await createEmailOTP(user.email);
       await sendVerificationEmail(user.email, user.name, otp);
-      return NextResponse.redirect(new URL(`/verify?email=${encodeURIComponent(user.email)}`, request.url));
+      return NextResponse.redirect(siteRedirectUrl(`/verify?email=${encodeURIComponent(user.email)}`, request));
     }
 
     await createSession(user.id);
@@ -81,9 +82,9 @@ export async function POST(request) {
     let dest = "/";
     if (user.role === "ADMIN")  dest = "/admin";
     
-    return NextResponse.redirect(new URL(dest, request.url));
+    return NextResponse.redirect(siteRedirectUrl(dest, request));
   } catch (err) {
     console.error("Login error:", err);
-    return NextResponse.redirect(new URL("/login?error=unknown", request.url));
+    return NextResponse.redirect(siteRedirectUrl("/login?error=unknown", request));
   }
 }

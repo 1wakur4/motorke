@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request, { params }) {
   const session = await getSessionFromRequest();
@@ -14,5 +15,5 @@ export async function POST(request, { params }) {
   if (!dealer) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   await db.dealer.update({ where: { id }, data: { verified: !dealer.verified } });
-  return NextResponse.redirect(new URL("/admin/dealers", request.url));
+  return NextResponse.redirect(siteRedirectUrl("/admin/dealers", request));
 }
