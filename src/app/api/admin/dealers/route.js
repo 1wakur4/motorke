@@ -19,14 +19,14 @@ function slugify(str) {
 export async function POST(request) {
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   const formData = await request.formData();
   const name     = formData.get("name")?.toString().trim();
 
   if (!name) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=missing", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=missing", request), 303);
   }
 
   try {
@@ -123,9 +123,9 @@ export async function POST(request) {
     }
 
 
-    return NextResponse.redirect(siteRedirectUrl("/admin/dealers?created=1", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers?created=1", request), 303);
   } catch (err) {
     console.error(err);
-    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=unknown", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/dealers/new?error=unknown", request), 303);
   }
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { siteRedirectUrl } from "@/lib/request-origin";
+import { siteRedirectUrl, sharedCookieDomain } from "@/lib/request-origin";
 import { createSession } from "@/lib/auth";
 import {
   exchangeGoogleCode,
@@ -15,19 +15,26 @@ export const dynamic = "force-dynamic";
 const STATE_COOKIE = "wmh_oauth_state";
 const NEXT_COOKIE = "wmh_oauth_next";
 
-function clearOauthCookies(res) {
-  res.cookies.set(STATE_COOKIE, "", { path: "/", maxAge: 0 });
-  res.cookies.set(NEXT_COOKIE, "", { path: "/", maxAge: 0 });
+// A cookie is identified by (name, domain, path). The start route writes these
+// with Domain=<site>, so clearing them has to say the same thing or the browser
+// treats it as a different cookie and the stale state survives for its 10 min.
+function clearOauthCookies(res, request) {
+  const domain = sharedCookieDomain(request);
+  const attrs = { path: "/", maxAge: 0, ...(domain ? { domain } : {}) };
+  res.cookies.set(STATE_COOKIE, "", attrs);
+  res.cookies.set(NEXT_COOKIE, "", attrs);
   return res;
 }
 
-// `origin` here used to be `new URL(request.url).origin`, which in the
-// Container App is the bind address (https://0.0.0.0:3000) — the browser then
-// reported ERR_SSL_PROTOCOL_ERROR instead of the error we meant to show.
+// 303, not the default 307: a redirect after a state-changing request tells the
+// browser to arrive with GET. NextResponse.redirect() is 307, which replays the
+// original method onto the destination.
 function loginErrorRedirect(request, error) {
-  return clearOauthCookies(
-    NextResponse.redirect(siteRedirectUrl(`/login?error=${encodeURIComponent(error)}`, request))
+  const res = NextResponse.redirect(
+    siteRedirectUrl(`/login?error=${encodeURIComponent(error)}`, request),
+    303
   );
+  return clearOauthCookies(res, request);
 }
 
 export async function GET(request) {
@@ -85,11 +92,12 @@ export async function GET(request) {
     return loginErrorRedirect(request, "inactive");
   }
 
-  await createSession(result.user.id);
+  await createSession(result.user.id, request);
   void maybeWelcomeEmail(result);
 
   const fallback = destinationForRole(result.user.role);
   const dest = next || fallback;
 
-  return clearOauthCookies(NextResponse.redirect(siteRedirectUrl(dest, request)));
+  const res = NextResponse.redirect(siteRedirectUrl(dest, request), 303);
+  return clearOauthCookies(res, request);
 }

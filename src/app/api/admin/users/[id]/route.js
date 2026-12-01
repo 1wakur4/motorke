@@ -10,7 +10,7 @@ export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   const formData = await request.formData();
@@ -23,12 +23,12 @@ export async function POST(request, { params }) {
   if (role === "ADMIN" && id !== session.user.id) {
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/users/${id}/edit?error=notallowed`, request)
-    );
+    , 303);
   }
 
   const target = await db.user.findUnique({ where: { id } });
   if (!target) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users", request), 303);
   }
 
   // Revoking admin privileges (ADMIN → anything else) is super-admin only,
@@ -38,12 +38,12 @@ export async function POST(request, { params }) {
     if (session.user.email !== SUPER_ADMIN_EMAIL) {
       return NextResponse.redirect(
         siteRedirectUrl(`/admin/users/${id}/edit?error=revoke`, request)
-      );
+      , 303);
     }
     if (target.email === SUPER_ADMIN_EMAIL) {
       return NextResponse.redirect(
         siteRedirectUrl(`/admin/users/${id}/edit?error=superadmin`, request)
-      );
+      , 303);
     }
   }
 
@@ -55,7 +55,7 @@ export async function POST(request, { params }) {
     if (existing) {
       return NextResponse.redirect(
         siteRedirectUrl(`/admin/users/${id}/edit?error=exists`, request)
-      );
+      , 303);
     }
 
     await db.user.update({
@@ -65,11 +65,11 @@ export async function POST(request, { params }) {
 
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/users/${id}/edit?saved=profile`, request)
-    );
+    , 303);
   } catch (err) {
     console.error(err);
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/users/${id}/edit?error=unknown`, request)
-    );
+    , 303);
   }
 }

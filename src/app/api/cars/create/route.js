@@ -101,7 +101,7 @@ export async function POST(request) {
     const finalized = await finalizeNewCarPublicSlug(car);
     await revalidateInventoryForCar(finalized.id, { refreshHomepage: true });
 
-    return NextResponse.redirect(siteRedirectUrl(carListingPath(finalized), request));
+    return NextResponse.redirect(siteRedirectUrl(carListingPath(finalized), request), 303);
   } catch (err) {
     console.error("Create car error:", err);
     return NextResponse.json({ error: "Failed to create listing" }, { status: 500 });

@@ -4,6 +4,6 @@ import { NextResponse } from "next/server";
 import { siteRedirectUrl } from "@/lib/request-origin";
 
 export async function POST(request) {
-  await destroySession();
-  return NextResponse.redirect(siteRedirectUrl("/login", request));
+  await destroySession(request);
+  return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
 }

@@ -45,13 +45,13 @@ export async function POST(request) {
       if (ct.includes("application/json")) {
         return NextResponse.json({ error: msg }, { status: 500 });
       }
-      return NextResponse.redirect(siteRedirectUrl("/admin/cars?error=wa-post-failed", request));
+      return NextResponse.redirect(siteRedirectUrl("/admin/cars?error=wa-post-failed", request), 303);
     }
 
     if (ct.includes("application/json")) {
       return NextResponse.json({ success: true, messageId: result.messageId });
     }
-    return NextResponse.redirect(siteRedirectUrl("/admin/cars?success=wa-posted", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/cars?success=wa-posted", request), 303);
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

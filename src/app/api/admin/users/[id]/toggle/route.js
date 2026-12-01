@@ -15,11 +15,11 @@ export async function POST(request, { params }) {
 
   // Prevent admin from suspending themselves
   if (id === session.user.id) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request), 303);
   }
 
   const user = await db.user.findUnique({ where: { id }, select: { id: true, active: true } });
-  if (!user) return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
+  if (!user) return NextResponse.redirect(siteRedirectUrl("/admin/users", request), 303);
 
   // Not just a flag any more: suspending pulls the seller's live stock off the
   // site and unsuspending puts back only what this action took down.
@@ -28,10 +28,10 @@ export async function POST(request, { params }) {
     : await unsuspendSeller({ userId: id });
 
   if (result.error) {
-    return NextResponse.redirect(siteRedirectUrl('/admin/users?error=' + encodeURIComponent(result.error), request));
+    return NextResponse.redirect(siteRedirectUrl('/admin/users?error=' + encodeURIComponent(result.error), request), 303);
   }
 
   return NextResponse.redirect(
     siteRedirectUrl(`/admin/users?${user.active ? "suspended" : "restored"}=1`, request)
-  );
+  , 303);
 }

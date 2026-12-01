@@ -9,5 +9,5 @@ export async function POST(request, { params }) {
   const { id } = await params;
   await db.dealerReview.delete({ where: { id } });
   revalidateTag("dealer-reviews");
-  return NextResponse.redirect(siteRedirectUrl("/admin/reviews", request));
+  return NextResponse.redirect(siteRedirectUrl("/admin/reviews", request), 303);
 }

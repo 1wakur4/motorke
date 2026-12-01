@@ -5,6 +5,7 @@ import Link from "next/link";
 import HumanCheck from "./HumanCheck";
 import GoogleAuthButton, { GoogleAuthDivider } from "./GoogleAuthButton";
 import AuthLayout from "./AuthLayout";
+import { invalidateClientSession } from "@/hooks/use-client-session";
 
 function PasswordMeter({ password }) {
   let score = 0;
@@ -99,6 +100,9 @@ export default function SignupForm({ error: initialError }) {
         setErrorMsg(data.error || "An error occurred during registration.");
         setLoading(false);
       } else if (data.success && data.redirect) {
+        // The server minted a session on this response. Clear the client
+        // session cache so whatever mounts next knows the user is signed in.
+        invalidateClientSession();
         window.location.href = data.redirect;
       }
     } catch (err) {

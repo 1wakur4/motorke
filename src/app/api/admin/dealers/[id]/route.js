@@ -11,7 +11,7 @@ export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   const formData = await request.formData();
@@ -83,11 +83,11 @@ export async function POST(request, { params }) {
 
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/dealers/${id}/edit?saved=1`, request)
-    );
+    , 303);
   } catch (err) {
     console.error(err);
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/dealers/${id}/edit?error=1`, request)
-    );
+    , 303);
   }
 }

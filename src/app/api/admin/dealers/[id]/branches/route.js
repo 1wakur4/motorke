@@ -10,7 +10,7 @@ export async function POST(request, { params }) {
   const session = await getSessionFromRequest();
 
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   const formData = await request.formData();
@@ -18,7 +18,7 @@ export async function POST(request, { params }) {
   const location = formData.get("location")?.toString().trim() || "";
   
   if (!name) {
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/branches/new?error=missing`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/branches/new?error=missing`, request), 303);
   }
 
   try {
@@ -46,9 +46,9 @@ export async function POST(request, { params }) {
       }
     });
 
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?saved=1`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?saved=1`, request), 303);
   } catch (err) {
     console.error(err);
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/branches/new?error=unknown`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/branches/new?error=unknown`, request), 303);
   }
 }

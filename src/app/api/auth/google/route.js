@@ -32,7 +32,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "User is inactive" }, { status: 403 });
     }
 
-    await createSession(user.id);
+    await createSession(user.id, request);
     void maybeWelcomeEmail({ user, isNew });
 
     return NextResponse.json({

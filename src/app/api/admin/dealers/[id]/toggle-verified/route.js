@@ -15,5 +15,5 @@ export async function POST(request, { params }) {
   if (!dealer) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   await db.dealer.update({ where: { id }, data: { verified: !dealer.verified } });
-  return NextResponse.redirect(siteRedirectUrl("/admin/dealers", request));
+  return NextResponse.redirect(siteRedirectUrl("/admin/dealers", request), 303);
 }

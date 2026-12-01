@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSiteOrigin } from "@/lib/site-url";
+import { sharedCookieDomain } from "@/lib/request-origin";
 import crypto from "node:crypto";
 import { siteRedirectUrl } from "@/lib/request-origin";
 import {
@@ -18,16 +19,8 @@ export const dynamic = "force-dynamic";
  * Uses the full hostname rather than the last two labels: `bidgari.co.ke` must
  * not become `.co.ke`, and a public-suffix slice would be refused anyway.
  */
-function oauthCookieDomain() {
-  try {
-    const host = new URL(getSiteOrigin()).hostname.toLowerCase();
-    if (/^[0-9.]+$/.test(host) || host === "[::1]" || host === "::1") return null;
-    if (host === "localhost") return null;
-    if (!host.includes(".")) return null;
-    return `.${host}`;
-  } catch {
-    return null;
-  }
+function oauthCookieDomain(request) {
+  return sharedCookieDomain(request);
 }
 
 const STATE_COOKIE = "wmh_oauth_state";
@@ -50,7 +43,7 @@ export async function GET(request) {
   if (!isGoogleOAuthConfigured()) {
     return NextResponse.redirect(
       siteRedirectUrl("/login?error=oauth_unavailable", request)
-    );
+    , 303);
   }
 
   const next = sanitizeNext(url.searchParams.get("next"));
@@ -63,17 +56,17 @@ export async function GET(request) {
   if (!authUrl) {
     return NextResponse.redirect(
       siteRedirectUrl("/login?error=oauth_unavailable", request)
-    );
+    , 303);
   }
 
-  const res = NextResponse.redirect(authUrl);
+  const res = NextResponse.redirect(authUrl, 303);
   const isProd = process.env.NODE_ENV === "production";
   // The redirect_uri is always the canonical apex (that is what is registered
   // in the Google console), so a flow started on www.bidgari.com finishes on
   // bidgari.com. Scope the state cookie to the registrable domain so the two
   // halves of that handshake can see each other; cookies are host-minted, and
   // without this the callback reads no state and answers oauth_state.
-  const cookieDomain = oauthCookieDomain();
+  const cookieDomain = oauthCookieDomain(request);
   const attrs = {
     httpOnly: true,
     sameSite: "lax",

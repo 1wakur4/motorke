@@ -36,5 +36,5 @@ export async function POST(request, { params }) {
 
   await revalidateInventoryForCar(id, { refreshHomepage: true });
 
-  return NextResponse.redirect(siteRedirectUrl(refererPath(request) || "/admin/cars", request));
+  return NextResponse.redirect(siteRedirectUrl(refererPath(request) || "/admin/cars", request), 303);
 }

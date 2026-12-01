@@ -50,5 +50,5 @@ export async function POST(request, { params }) {
 
   // Redirect back to the right list
   const dest = session.user.role === "ADMIN" ? "/admin/cars" : "/admin/cars";
-  return NextResponse.redirect(siteRedirectUrl(dest, request));
+  return NextResponse.redirect(siteRedirectUrl(dest, request), 303);
 }

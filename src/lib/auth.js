@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import crypto from "crypto";
 import { SUPER_ADMIN_EMAIL } from "@/lib/super-admin";
+import { sharedCookieDomain } from "@/lib/request-origin";
 
 const SESSION_COOKIE = "welsh-motors_session";
 const SESSION_DAYS   = 30;
@@ -41,7 +42,7 @@ export async function verifyPassword(password, stored) {
 }
 
 // ── Session management ────────────────────────────────────────
-export async function createSession(userId) {
+export async function createSession(userId, request) {
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + SESSION_DAYS);
 
@@ -51,12 +52,20 @@ export async function createSession(userId) {
 
   const cookieStore = await cookies();
 
+  // Domain matters here. bidgari.com and www.bidgari.com both serve the site,
+  // and a host-only cookie is invisible across that line — sign in on one and
+  // the other answers "logged out", which is what makes the session look like
+  // it needs a refresh. Scoped to the registrable domain so both hosts share
+  // it; null on localhost/IP, where a Domain attribute would be dropped.
+  const domain = sharedCookieDomain(request);
+
   cookieStore.set(SESSION_COOKIE, session.token, {
     httpOnly: true,
     secure:   process.env.NODE_ENV === "production",
     sameSite: "lax",
     expires:  expiresAt,
     path:     "/",
+    ...(domain ? { domain } : {}),
   });
 
   return session;
@@ -93,7 +102,7 @@ export async function getSession() {
   }
 }
 
-export async function destroySession() {
+export async function destroySession(request) {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) {
@@ -101,7 +110,11 @@ export async function destroySession() {
       console.error("Failed to destroy session token:", error);
     });
   }
-  cookieStore.delete(SESSION_COOKIE);
+  // A cookie is identified by (name, domain, path): deleting without the same
+  // Domain the session was written with leaves it in the jar and logout does
+  // nothing visible to the user.
+  const domain = sharedCookieDomain(request);
+  cookieStore.delete(SESSION_COOKIE, domain ? { path: "/", domain } : { path: "/" });
 }
 
 // ── Route guards ─────────────────────────────────────────────

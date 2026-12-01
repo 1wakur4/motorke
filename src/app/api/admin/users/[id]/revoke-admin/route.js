@@ -13,13 +13,13 @@ export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
   if (session.user.email !== SUPER_ADMIN_EMAIL) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superonly", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superonly", request), 303);
   }
   if (id === session.user.id) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=self", request), 303);
   }
 
   const formData = await request.formData();
@@ -28,13 +28,13 @@ export async function POST(request, { params }) {
 
   const target = await db.user.findUnique({ where: { id } });
   if (!target) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users", request), 303);
   }
   if (target.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=notadmin", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=notadmin", request), 303);
   }
   if (target.email === SUPER_ADMIN_EMAIL) {
-    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superadmin", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/users?error=superadmin", request), 303);
   }
 
   await db.user.update({
@@ -43,5 +43,5 @@ export async function POST(request, { params }) {
   });
   await db.session.deleteMany({ where: { userId: id } });
 
-  return NextResponse.redirect(siteRedirectUrl("/admin/users?revoked=1", request));
+  return NextResponse.redirect(siteRedirectUrl("/admin/users?revoked=1", request), 303);
 }

@@ -15,5 +15,5 @@ export async function POST(request, { params }) {
   if (existing?.carId) {
     revalidateTag(`car-reviews:${existing.carId}`);
   }
-  return NextResponse.redirect(siteRedirectUrl("/admin/reviews", request));
+  return NextResponse.redirect(siteRedirectUrl("/admin/reviews", request), 303);
 }

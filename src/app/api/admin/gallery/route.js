@@ -26,7 +26,7 @@ export async function POST(request) {
       const id = formData.get("id")?.toString();
       if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
       await db.galleryPost.delete({ where: { id } });
-      return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request));
+      return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request), 303);
     }
 
     const title = formData.get("title")?.toString().trim();
@@ -83,7 +83,7 @@ export async function POST(request) {
       },
     });
 
-    return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request));
+    return NextResponse.redirect(siteRedirectUrl("/admin/gallery", request), 303);
   } catch (err) {
     console.error("Gallery post error:", err);
     return NextResponse.json({ error: "Failed to create gallery post" }, { status: 500 });

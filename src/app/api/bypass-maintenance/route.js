@@ -29,7 +29,7 @@ export async function GET(request) {
     ? nextPath
     : "/";
 
-  const res = NextResponse.redirect(siteRedirectUrl(safeNext, request));
+  const res = NextResponse.redirect(siteRedirectUrl(safeNext, request), 303);
   res.cookies.set(COOKIE, "1", {
     httpOnly: true,
     sameSite: "lax",

@@ -46,11 +46,26 @@ export function useClientSession() {
 
   useEffect(() => {
     let active = true;
-    getSession().then((result) => {
-      if (active) setState(result);
-    });
+    const load = (force = false) =>
+      getSession({ force }).then((result) => {
+        if (active) setState(result);
+      });
+    load();
+
+    // Sign-in and sign-out are full-page form posts, which reset this module
+    // anyway. The cases that used to need a manual reload are (a) the session
+    // was created in another tab and (b) a fetch-based flow (signup, OTP
+    // verify) logged the user in without a document navigation. Re-reading on
+    // focus and on tab visibility covers both without polling.
+    const onWake = () => {
+      if (document.visibilityState === "visible") load(true);
+    };
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
     return () => {
       active = false;
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onWake);
     };
   }, []);
 

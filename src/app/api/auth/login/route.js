@@ -22,12 +22,12 @@ export async function POST(request) {
     const parsed = loginSchema.safeParse(rawData);
 
     if (!parsed.success) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request), 303);
     }
 
     const { email, password, captchaToken, website } = parsed.data;
     if (website) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request), 303);
     }
 
     const ip = getClientIp(request);
@@ -39,7 +39,7 @@ export async function POST(request) {
       maxRequests: 20,
     });
     if (ipLimit.limited) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request), 303);
     }
 
     const emailLimit = checkRateLimit({
@@ -49,42 +49,42 @@ export async function POST(request) {
       maxRequests: 10,
     });
     if (emailLimit.limited) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request), 303);
     }
 
     if (isCaptchaConfigured()) {
       const captchaCheck = await verifyTurnstileToken({ token: captchaToken, ip });
       if (!captchaCheck.success) {
-        return NextResponse.redirect(siteRedirectUrl("/login?error=captcha", request));
+        return NextResponse.redirect(siteRedirectUrl("/login?error=captcha", request), 303);
       }
     }
 
     const user = await db.user.findUnique({ where: { email } });
 
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=invalid", request), 303);
     }
 
     if (!user.active) {
-      return NextResponse.redirect(siteRedirectUrl("/login?error=inactive", request));
+      return NextResponse.redirect(siteRedirectUrl("/login?error=inactive", request), 303);
     }
 
     if (!user.emailVerified) {
       const { createEmailOTP, sendVerificationEmail } = await import("@/lib/mail");
       const otp = await createEmailOTP(user.email);
       await sendVerificationEmail(user.email, user.name, otp);
-      return NextResponse.redirect(siteRedirectUrl(`/verify?email=${encodeURIComponent(user.email)}`, request));
+      return NextResponse.redirect(siteRedirectUrl(`/verify?email=${encodeURIComponent(user.email)}`, request), 303);
     }
 
-    await createSession(user.id);
+    await createSession(user.id, request);
 
     // Redirect based on role
     let dest = "/";
     if (user.role === "ADMIN")  dest = "/admin";
     
-    return NextResponse.redirect(siteRedirectUrl(dest, request));
+    return NextResponse.redirect(siteRedirectUrl(dest, request), 303);
   } catch (err) {
     console.error("Login error:", err);
-    return NextResponse.redirect(siteRedirectUrl("/login?error=unknown", request));
+    return NextResponse.redirect(siteRedirectUrl("/login?error=unknown", request), 303);
   }
 }

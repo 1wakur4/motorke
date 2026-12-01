@@ -9,7 +9,7 @@ export async function POST(request, { params }) {
   const { id } = await params;
   const session = await getSessionFromRequest();
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   const formData = await request.formData();
@@ -23,7 +23,7 @@ export async function POST(request, { params }) {
   if (pwErrors.length) {
     return NextResponse.redirect(
       siteRedirectUrl(`/admin/users/${id}/edit?error=${pwErrors.join("+")}`, request)
-    );
+    , 303);
   }
 
   try {

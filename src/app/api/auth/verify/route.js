@@ -65,7 +65,7 @@ export async function POST(request) {
        where: { identifier: email }
     });
 
-    await createSession(user.id);
+    await createSession(user.id, request);
 
     void sendWelcomeEmail({
       email: user.email,

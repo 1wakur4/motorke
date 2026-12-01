@@ -9,7 +9,7 @@ export async function POST(request, { params }) {
   const session = await getSessionFromRequest();
 
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   try {
@@ -17,9 +17,9 @@ export async function POST(request, { params }) {
       where: { id: branchId }
     });
 
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?deleted=1`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?deleted=1`, request), 303);
   } catch (err) {
     console.error("Failed to delete branch:", err);
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?error=delete_failed`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers/${id}/edit?error=delete_failed`, request), 303);
   }
 }

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, Suspense, useEffect } from "react";
 import { Loader2, Mail, ShieldCheck, Copy, Check, AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { invalidateClientSession } from "@/hooks/use-client-session";
 
 function VerifyForm() {
   const sp = useSearchParams();
@@ -72,6 +73,9 @@ function VerifyForm() {
         setErrorMsg(data.error || "Verification failed. Please check the code and try again.");
         setLoading(false);
       } else if (data.success && data.redirect) {
+        // The server minted a session on this response. Clear the client
+        // session cache so whatever mounts next knows the user is signed in.
+        invalidateClientSession();
         setSuccessMsg("✓ Email verified! Redirecting...");
         setTimeout(() => {
           window.location.href = data.redirect;

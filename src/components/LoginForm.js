@@ -39,7 +39,7 @@ export default function LoginForm({ error }) {
             <p className="text-xs font-semibold text-rose-200">
               {error === "invalid" && "The email or password entered is incorrect."}
               {error === "inactive" && "This account is currently inactive. Please contact support."}
-              {error === "captcha" && "Connection failed. Check your connection."}
+              {error === "captcha" && "The security check did not complete. If the box above is blank, your browser is blocking it — disable strict tracking protection for this site and try again."}
               {error === "too_many" && "Too many attempts. Please try again later."}
               {error === "unknown" && "A system error occurred. Please try again."}
               {error === "oauth_unavailable" && "Google sign-in is not configured. Please use email."}

@@ -125,10 +125,38 @@ export function siteRedirectUrl(path, request) {
   return new URL(value.startsWith("/") ? value : `/${value}`, requestOrigin(request));
 }
 
-/** Convenience for the very common `NextResponse.redirect(siteRedirect(...))`. */
-export function siteRedirect(path, request, init) {
-  return new Response(null, {
-    status: init?.status || 307,
-    headers: { Location: siteRedirectUrl(path, request).toString(), ...(init?.headers || {}) },
-  });
+/**
+ * The Domain attribute for cookies that must survive a hop between
+ * bidgari.com and www.bidgari.com.
+ *
+ * Without it a cookie is host-only: sign in on www and the apex never sees the
+ * session, so the visitor is "randomly" logged out whenever a canonical link,
+ * an og:url, or an OAuth callback moves them across. null for IPs and
+ * localhost, where a Domain attribute would make the browser drop the cookie.
+ */
+export function sharedCookieDomain(request) {
+  let host = "";
+  try {
+    host = new URL(getSiteOrigin()).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (/^[0-9.]+$/.test(host) || host === "::1" || host === "[::1]") return null;
+  if (host === "localhost" || !host.includes(".")) return null;
+
+  // Only claim the parent domain when this request really arrived on it.
+  // A Set-Cookie with Domain=.bidgari.com sent from any other host — the
+  // Container App's *.azurecontainerapps.io URL, an IP, a preview deploy — is
+  // refused by the browser outright, so the session cookie would be dropped
+  // and nobody could sign in there at all. Host-only is always safe.
+  const here = hostOf(
+    firstHeader(request?.headers?.get?.("x-forwarded-host")) ||
+      request?.headers?.get?.("host") ||
+      ""
+  );
+  if (here) {
+    const bare = hostOf(bareHostname(here));
+    if (bare !== host && !bare.endsWith(`.${host}`)) return null;
+  }
+  return `.${host}`;
 }

@@ -11,12 +11,12 @@ export async function POST(request, { params }) {
 
   // Admin authorization
   if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.redirect(siteRedirectUrl("/login", request));
+    return NextResponse.redirect(siteRedirectUrl("/login", request), 303);
   }
 
   // Prevent self-deletion
   if (session.user.id === id) {
-    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=self_delete`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=self_delete`, request), 303);
   }
 
   try {
@@ -26,9 +26,9 @@ export async function POST(request, { params }) {
     });
 
     // Redirect to the users list on success
-    return NextResponse.redirect(siteRedirectUrl(`/admin/users?deleted=1`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users?deleted=1`, request), 303);
   } catch (err) {
     console.error("Failed to delete user:", err);
-    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=delete_failed`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/users/${id}/edit?error=delete_failed`, request), 303);
   }
 }

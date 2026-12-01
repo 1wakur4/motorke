@@ -4,7 +4,13 @@
 // that, so every auth redirect sent the browser to https://0.0.0.0:3000 and
 // Chrome reported ERR_SSL_PROTOCOL_ERROR. Sign-up and log-in looked broken.
 
-import { requestOrigin, siteRedirectUrl, allowedHosts, isTrustedHost } from "@/lib/request-origin";
+import {
+  requestOrigin,
+  siteRedirectUrl,
+  allowedHosts,
+  isTrustedHost,
+  sharedCookieDomain,
+} from "@/lib/request-origin";
 
 function req({ url, host, forwardedHost, forwardedProto, siteUrl, production = true } = {}) {
   process.env.NEXT_PUBLIC_SITE_URL = siteUrl || "https://bidgari.com";
@@ -77,6 +83,38 @@ describe("requestOrigin", () => {
   it("lists the apex and www of the canonical site as allowed", () => {
     process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
     expect([...allowedHosts()]).toEqual(expect.arrayContaining(["bidgari.com", "www.bidgari.com"]));
+  });
+});
+
+describe("sharedCookieDomain", () => {
+  // bidgari.com and www.bidgari.com both serve the site. A host-only session
+  // cookie is invisible across that line, so signing in on one reads as signed
+  // out on the other.
+  it("scopes the cookie to the site so apex and www share a session", () => {
+    process.env.NODE_ENV = "production";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
+    expect(sharedCookieDomain(req({ host: "bidgari.com" }))).toBe(".bidgari.com");
+    expect(sharedCookieDomain(req({ host: "www.bidgari.com" }))).toBe(".bidgari.com");
+  });
+
+  it("stays host-only on localhost so the cookie is still accepted", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+    expect(sharedCookieDomain(req({ host: "localhost:3000" }))).toBeNull();
+  });
+
+  // This is the guard that keeps a non-bidgari host working: a Set-Cookie with
+  // Domain=.bidgari.com sent from *.azurecontainerapps.io is refused outright
+  // by the browser, which would break sign-in on that host entirely.
+  it("refuses to claim the site domain when the request arrived elsewhere", () => {
+    process.env.NODE_ENV = "production";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
+    expect(sharedCookieDomain(req({ host: "sharp-fern-00 azure.example.com" }))).toBeNull();
+    expect(sharedCookieDomain(req({ host: "bidgari-internal.azurecontainerapps.io" }))).toBeNull();
+  });
+
+  it("tolerates a missing request", () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://bidgari.com";
+    expect(() => sharedCookieDomain()).not.toThrow();
   });
 });
 

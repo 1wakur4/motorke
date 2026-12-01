@@ -25,7 +25,7 @@ export async function POST(request) {
   });
 
   if (!targetUser) {
-    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers?error=NoUserFound`, request));
+    return NextResponse.redirect(siteRedirectUrl(`/admin/dealers?error=NoUserFound`, request), 303);
   }
 
   // Audit log
@@ -44,7 +44,7 @@ export async function POST(request) {
   } catch (_) {}
 
   // Create a new session for the target user to impersonate them
-  await createSession(targetUser.id);
+  await createSession(targetUser.id, request);
 
-  return NextResponse.redirect(siteRedirectUrl("/dashboard", request));
+  return NextResponse.redirect(siteRedirectUrl("/dashboard", request), 303);
 }
