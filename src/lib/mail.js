@@ -799,3 +799,110 @@ export async function sendContactFormEmail({
     html,
   });
 }
+/**
+ * A seller whose listing we took down. This is the email that turns a silent
+ * disappearance into a visible rule: say what was broken, which listing, and
+ * what would make it acceptable. Never blame language, never a legal tone.
+ */
+export async function sendListingRemovedEmail({
+  userEmail,
+  userName,
+  carTitle,
+  listingUrl,
+  publicLine,
+  fixLine,
+  note,
+}) {
+  if (!userEmail || !carTitle) return { success: true, skipped: true };
+  const siteUrl = getSiteOrigin();
+  const safeName = (userName || "there").split(" ")[0].replace(/[<>&]/g, "");
+  const safeTitle = String(carTitle).replace(/[<>&]/g, "");
+
+  const htmlContent = `
+    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e1e1e;">
+      <div style="background: #1e1e1e; padding: 40px; text-align: center;">
+        <span style="font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: -0.05em; color: white;">BID<span style="color: #00C010;">GARI</span></span>
+      </div>
+      <div style="padding: 40px; border: 1px solid #e2e8f0; border-top: none;">
+        <h1 style="margin: 0 0 6px; font-size: 24px; font-weight: 900;">Your listing is no longer on the site</h1>
+        <p style="margin: 0 0 22px; font-size: 15px; color: #64748b;">${safeTitle}</p>
+        <p style="margin: 0 0 18px; font-size: 16px; color: #4b5563; line-height: 1.6;">Hi ${safeName},</p>
+        <p style="margin: 0 0 18px; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          We removed it because <strong>${String(publicLine || "").replace(/[<>&]/g, "")}</strong>.
+        </p>
+        ${
+          fixLine
+            ? `<p style="margin: 0 0 18px; font-size: 16px; color: #4b5563; line-height: 1.6;">${String(fixLine).replace(/[<>&]/g, "")}</p>`
+            : ""
+        }
+        ${
+          note
+            ? `<div style="margin: 0 0 18px; padding: 14px 16px; background: #f8fafc; border-left: 3px solid #00C010; font-size: 14px; color: #334155; line-height: 1.55;">${String(note).replace(/[<>&]/g, "")}</div>`
+            : ""
+        }
+        <p style="margin: 0 0 24px; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Your other listings are unaffected. If you think we got this wrong, reply to this email — a human reads every appeal.
+        </p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${siteUrl}/seller" style="display: inline-block; background: #1e1e1e; color: white; padding: 14px 28px; font-size: 13px; font-weight: 900; text-decoration: none; text-transform: uppercase; letter-spacing: 0.1em;">My listings</a>
+        </div>
+        ${buildEmailFooter()}
+      </div>
+    </div>
+  `;
+
+  const text = `Your listing is no longer on the site\n\n${safeTitle}\n\nWe removed it because ${publicLine}.\n\n${fixLine || ""}\n\nManage your listings: ${siteUrl}/seller`;
+
+  return sendEmail({
+    from: getMailFromNoReply(),
+    to: userEmail,
+    subject: `We took down your listing of the ${safeTitle}`,
+    html: htmlContent,
+    text,
+  });
+}
+
+/**
+ * The buyer who flagged the listing. They took the time to tell us; telling
+ * them what we did is the cheapest trust we can buy, and it is the reason
+ * people report again.
+ */
+export async function sendReportOutcomeEmail({ userEmail, carTitle, takenDown }) {
+  if (!userEmail || !carTitle) return { success: true, skipped: true };
+  const siteUrl = getSiteOrigin();
+  const safeTitle = String(carTitle).replace(/[<>&]/g, "");
+
+  const outcomeLine = takenDown
+    ? "We agreed with you. The listing has been removed and the seller has been told why."
+    : "We checked it against the listing rules and found nothing that breaks them, so it stays up.";
+
+  const htmlContent = `
+    <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1e1e1e;">
+      <div style="background: #1e1e1e; padding: 40px; text-align: center;">
+        <span style="font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: -0.05em; color: white;">BID<span style="color: #00C010;">GARI</span></span>
+      </div>
+      <div style="padding: 40px; border: 1px solid #e2e8f0; border-top: none;">
+        <h1 style="margin: 0 0 16px; font-size: 24px; font-weight: 900;">Update on your report</h1>
+        <p style="margin: 0 0 18px; font-size: 15px; color: #64748b;">${safeTitle}</p>
+        <p style="margin: 0 0 22px; font-size: 16px; color: #4b5563; line-height: 1.6;">${outcomeLine}</p>
+        <p style="margin: 0 0 24px; font-size: 16px; color: #4b5563; line-height: 1.6;">
+          Thank you for flagging it. Reports like yours are how this site stays worth using.
+        </p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${siteUrl}/cars" style="display: inline-block; background: #1e1e1e; color: white; padding: 14px 28px; font-size: 13px; font-weight: 900; text-decoration: none; text-transform: uppercase; letter-spacing: 0.1em;">Browse cars</a>
+        </div>
+        ${buildEmailFooter()}
+      </div>
+    </div>
+  `;
+
+  const text = `Update on your report\n\n${safeTitle}\n\n${outcomeLine}\n\nBrowse cars: ${siteUrl}/cars`;
+
+  return sendEmail({
+    from: getMailFromNoReply(),
+    to: userEmail,
+    subject: takenDown ? `We removed the listing you reported` : `Update on your BIDGARI report`,
+    html: htmlContent,
+    text,
+  });
+}

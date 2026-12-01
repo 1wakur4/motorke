@@ -4,7 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Search, User, X, Menu, ChevronDown, LogOut, Heart,
-  LayoutDashboard, Compass, GitCompare, Calculator, Mail, ChevronRight, Home, Bell, Phone,
+  LayoutDashboard, Compass, GitCompare, Calculator, Mail, ChevronRight, Home, Bell, Phone, Store,
 } from "lucide-react";
 import { clsx } from "clsx";
 import useDebouncedSearch from "@/hooks/useDebouncedSearch";
@@ -307,6 +307,8 @@ export default function Navbar({ user, navCounts }) {
                         </div>
                         <div className="py-1.5">
                           {user.role === "ADMIN" && <MenuDropdownItem href="/admin" label="Dashboard" icon={<LayoutDashboard size={16} />} />}
+                          {/* Dealers have no dashboard; this is the one page they own. */}
+                          {user.role === "DEALER" && <MenuDropdownItem href="/business" label="Business details" icon={<Store size={16} />} />}
                           <MenuDropdownItem href="/account" label="Account" icon={<User size={16} />} />
                           <MenuDropdownItem href="/account?tab=saved" label="Watchlist" icon={<Heart size={16} />} />
                           <div className="my-1.5 border-t border-subtle" />
@@ -602,6 +604,14 @@ export default function Navbar({ user, navCounts }) {
               <MobileMenuSection title="Account" className="pt-1">
                 {user ? (
                   <>
+                    {user.role === "DEALER" && (
+                      <MobileMenuRow
+                        href="/business"
+                        onClick={() => setOpen(false)}
+                        icon={<Store className="h-[1.1rem] w-[1.1rem]" strokeWidth={2} />}
+                        label="Business details"
+                      />
+                    )}
                     {user.role === "ADMIN" && (
                       <MobileMenuRow
                         href="/admin"

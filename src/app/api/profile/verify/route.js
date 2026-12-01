@@ -1,6 +1,7 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { readinessForUser } from "@/lib/business-verification";
 
 /**
  * Apply for a BIDGARI verified badge. Requirements: name, a contact phone,
@@ -31,6 +32,20 @@ export async function POST() {
     if (missing.length) {
       return NextResponse.json(
         { error: `Complete your profile first: ${missing.join(", ")}.` },
+        { status: 400 },
+      );
+    }
+
+    // A dealer sells a place a buyer drives to, so verification asks for that
+    // place: an exact pin with a readable address, and the hours it is open.
+    const readiness = await readinessForUser(user.id);
+    if (readiness.needed && !readiness.complete) {
+      return NextResponse.json(
+        {
+          error: `Add ${readiness.missing.join(" and ")} before applying.`,
+          missing: readiness.missing,
+          action: "/business",
+        },
         { status: 400 },
       );
     }

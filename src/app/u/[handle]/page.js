@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import CarCard from "@/components/CarCard";
+import BusinessHoursBlock from "@/components/BusinessHoursBlock";
 import {
   CalendarDays,
   MapPin,
@@ -65,6 +66,12 @@ export default async function UserPublicProfilePage({ params }) {
       id: true, name: true, handle: true, bio: true, avatarUrl: true, bannerUrl: true,
       locationLabel: true, phone: true, whatsapp: true, createdAt: true,
       verificationStatus: true, verifiedAt: true, dealerId: true,
+      dealer: {
+        select: {
+          id: true, type: true, name: true, address: true, location: true, county: true,
+          lat: true, lng: true, openHours: true,
+        },
+      },
     },
   });
   if (!user) notFound();
@@ -74,6 +81,9 @@ export default async function UserPublicProfilePage({ params }) {
   const verified = user.verificationStatus === "VERIFIED";
   const joined = user.createdAt.toLocaleDateString("en-KE", { month: "long", year: "numeric" });
   const contact = waHref(user.whatsapp || user.phone);
+  // A dealership profile gets its premises block; a private seller meets buyers
+  // at the car, so there is nothing to publish here.
+  const business = user.dealer && user.dealer.type !== "PRIVATE" ? user.dealer : null;
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -154,6 +164,13 @@ export default async function UserPublicProfilePage({ params }) {
               <MessageCircle size={14} /> Message on WhatsApp
             </a>
           )}
+
+          {/* Where the cars are and when someone is there. */}
+          {business ? (
+            <div className="mt-7 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <BusinessHoursBlock dealer={business} />
+            </div>
+          ) : null}
 
           {/* Listings */}
           <div className="mt-10 border-t border-white/10 pt-6">

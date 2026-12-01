@@ -3,14 +3,15 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { notifyListingPublished } from "@/lib/seo-indexing";
+import { removeListing, restoreListing, REMOVAL_COPY } from "@/lib/listing-removal";
 
 export const dynamic = "force-dynamic";
 
 /** Body: { decision: "APPROVE" | "REJECT", note? } */
 export async function POST(request, { params }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { id } = await params;
-  const { decision, note } = await request.json().catch(() => ({}));
+  const { decision, note, code } = await request.json().catch(() => ({}));
 
   const car = await db.car.findUnique({
     where: { id },
@@ -21,19 +22,16 @@ export async function POST(request, { params }) {
   }
 
   if (decision === "APPROVE") {
-    await db.car.update({
-      where: { id },
-      data: { listingStatus: "APPROVED", available: true, moderationNote: null },
-    });
+    // Keep live after a review: clear the removal fields too, otherwise the
+    // public page keeps announcing a take-down that has been lifted.
+    await restoreListing({ carId: id, listingStatus: "APPROVED" });
     notifyListingPublished({ id: car.id, publicSlug: car.publicSlug });
   } else if (decision === "REJECT") {
-    await db.car.update({
-      where: { id },
-      data: {
-        listingStatus: "REJECTED",
-        available: false,
-        moderationNote: String(note || "").slice(0, 500) || "Did not meet listing standards.",
-      },
+    await removeListing({
+      carId: id,
+      code: REMOVAL_COPY[code] ? code : "POLICY_OTHER",
+      note,
+      adminId: admin?.id || null,
     });
   } else {
     return NextResponse.json({ error: "decision must be APPROVE or REJECT" }, { status: 400 });

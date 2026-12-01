@@ -30,7 +30,7 @@ function touchCaches() {
  * Suspend a seller: account off, mirror dealer flagged inactive, sessions
  * killed, live stock hidden with a marker so it can be restored.
  */
-export async function suspendSeller({ userId, reason = "", adminId = null }) {
+export async function suspendSeller({ userId, reason = "", adminId = null, code = "ACCOUNT_SUSPENDED" }) {
   const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, dealerId: true } });
   if (!user) return { error: "No such user" };
 
@@ -54,9 +54,26 @@ export async function suspendSeller({ userId, reason = "", adminId = null }) {
         soldAt: null,
         listingStatus: "REJECTED",
         moderationNote: `${mark} — account suspended, so this listing is off the site.`,
+        removedReason: code,
+        removedAt: new Date(),
+        removedBy: adminId,
       },
     }),
   ]);
+
+  // One in-app notice on the account itself: the seller needs to learn this
+  // from us, not from a buyer who could not reach them.
+  await db.notification
+    .create({
+      data: {
+        userId,
+        type: "ACCOUNT_SUSPENDED",
+        title: "Account suspended",
+        message: "Your BIDGARI account is suspended and your live listings are off the site.",
+        link: "/account",
+      },
+    })
+    .catch(() => null);
 
   touchCaches();
   return { ok: true, hiddenListings: hidden?.count ?? 0, reason };
@@ -79,7 +96,14 @@ export async function unsuspendSeller({ userId }) {
       : Promise.resolve(null),
     db.car.updateMany({
       where: { dealerId: user.dealerId, available: false, moderationNote: { startsWith: mark } },
-      data: { available: true, moderationNote: null, listingStatus: "PENDING_REVIEW" },
+      data: {
+        available: true,
+        moderationNote: null,
+        listingStatus: "PENDING_REVIEW",
+        removedReason: null,
+        removedAt: null,
+        removedBy: null,
+      },
     }),
   ]);
 

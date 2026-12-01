@@ -37,6 +37,8 @@ export default function ProfileVerificationCard({
   rejectionReason,
   handle,
   publicProfile,
+  isDealer = false,
+  business = null,
 }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -83,6 +85,35 @@ export default function ProfileVerificationCard({
         <p className="text-xs font-bold text-[var(--accent)]">Application submitted — you&apos;ll see it here.</p>
       ) : msg ? (
         <p className="text-xs font-bold text-rose-400">{msg}</p>
+      ) : null}
+
+      {/* A dealer is verified on their premises, not only their ID card. */}
+      {isDealer && status !== "VERIFIED" ? (
+        <div className="rounded-xl border border-border bg-surface-hover px-3.5 py-3">
+          <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted">
+            Dealer verification needs
+          </p>
+          <ul className="mt-2 space-y-1.5 text-xs font-medium">
+            <li className="flex items-center gap-2">
+              <span className={business?.locationOk ? "text-[var(--accent)]" : "text-amber-400"}>
+                {business?.locationOk ? "✓" : "○"}
+              </span>
+              Exact location — pin and address
+            </li>
+            <li className="flex items-center gap-2">
+              <span className={business?.hoursOk ? "text-[var(--accent)]" : "text-amber-400"}>
+                {business?.hoursOk ? "✓" : "○"}
+              </span>
+              Opening hours for every day
+            </li>
+          </ul>
+          <Link
+            href="/business"
+            className="mt-2.5 inline-block text-xs font-bold text-[var(--accent)] hover:underline"
+          >
+            Add them now →
+          </Link>
+        </div>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3 pt-1">

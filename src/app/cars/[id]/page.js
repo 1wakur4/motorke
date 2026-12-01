@@ -45,6 +45,8 @@ import FeatureChecklist from "@/components/detail/FeatureChecklist";
 import DescriptionCard from "@/components/detail/DescriptionCard";
 import SellerCard from "@/components/detail/SellerCard";
 import ReportListingDialog from "@/components/detail/ReportListingDialog";
+import ListingRemovedNotice from "@/components/detail/ListingRemovedNotice";
+import { removalNoticeFor, alternativesForRemoved } from "@/lib/listing-removal";
 import CallbackRequestForm from "@/components/detail/CallbackRequestForm";
 import ListingSummaryBar from "@/components/detail/ListingSummaryBar";
 import CarSimilarSection from "@/components/detail/CarSimilarSection";
@@ -61,7 +63,25 @@ import {
 export async function generateMetadata({ params }) {
   const { id: ref } = await params;
   const car = await getCarData(ref);
-  if (!car) return {};
+  if (!car) {
+    // Removed listing: title the page after what happened and keep it out of
+    // the index. A buyer searching the exact car should land on a live listing,
+    // not on our take-down notice forever.
+    const removal = await removalNoticeFor(ref);
+    if (removal) {
+      const origin = getSiteOrigin();
+      const t = `${removal.car.year} ${removal.car.make} ${removal.car.model}`.trim();
+      const documentTitle = `${t} — listing removed | BIDGARI`;
+      return {
+        title: { absolute: documentTitle },
+        description: `BIDGARI removed this listing because ${removal.copy.buyer}.`,
+        robots: { index: false, follow: true },
+        alternates: { canonical: `${origin}/cars` },
+        openGraph: { title: documentTitle, description: `Listing removed: ${removal.copy.buyer}.` },
+      };
+    }
+    return {};
+  }
 
   const { title, description } = buildCarListingDealerMetadata(car, car.dealer);
   const origin = getSiteOrigin();
@@ -185,6 +205,15 @@ export default async function CarDetailPage({ params }) {
   const carData = await getCarData(ref);
 
   if (!carData || !carData.dealer) {
+    // A listing we removed for a rule violation gets said out loud instead of
+    // vanishing. Checked before the dead-slug redirect so the notice keeps the
+    // URL a buyer already has, and before notFound() so it is not a 404 they
+    // read as "this site is full of ghosts".
+    const removal = await removalNoticeFor(ref);
+    if (removal) {
+      const alternatives = await alternativesForRemoved(removal.car);
+      return <ListingRemovedNotice notice={removal} alternatives={alternatives} />;
+    }
     // Dead listing URL (sold/removed). Old keyword slugs are year-first
     // (`2013-mercedes-benz-ml350-…`), so route the crawler — and its
     // backlink equity — to the matching make hub instead of a hard 404.

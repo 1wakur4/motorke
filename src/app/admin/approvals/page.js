@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { businessReadiness } from "@/lib/business-verification";
 import Link from "next/link";
 import DeleteButton from "@/components/DeleteButton";
 import UserVerifyButton from "@/components/admin/UserVerifyButton";
@@ -75,6 +76,7 @@ export default async function AdminApprovalsPage() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {dealers.map((dealer) => {
+                const readiness = businessReadiness(dealer);
                 const gradient = gradients[dealer.id.charCodeAt(0) % gradients.length];
                 return (
                 <tr key={dealer.id} className="group hover:bg-glass/[0.03] transition-colors">
@@ -101,12 +103,17 @@ export default async function AdminApprovalsPage() {
                      <p className="text-[11px] font-medium text-muted uppercase tracking-tighter">{dealer.location}</p>
                   </td>
                   <td className="px-10 py-7">
-                     <div className="flex items-center gap-2 px-4 py-2 bg-[var(--accent)]/10 border border-[var(--accent)]/20 rounded-xl w-fit shadow-none">
-                        <Clock size={12} className="text-[var(--accent)]" />
-                        <span className="text-[11px] font-bold text-[var(--accent)] uppercase tracking-widest">
-                          Awaiting Validation
-                        </span>
+                    {/* Verification is two facts, not a vibe: an exact pin and
+                        published hours. Show which half is missing. */}
+                     <div className="flex flex-wrap items-center gap-2">
+                       <ReadinessPill ok={readiness.locationOk} label="Pin" />
+                       <ReadinessPill ok={readiness.hoursOk} label="Hours" Icon={Clock} />
                      </div>
+                     {!readiness.complete ? (
+                       <p className="mt-1.5 text-[10px] font-medium text-muted uppercase tracking-tighter">
+                         {readiness.missing[0]}
+                       </p>
+                     ) : null}
                   </td>
                   <td className="px-10 py-7 text-right">
                     <div className="flex items-center justify-end gap-3 sm:opacity-0 lg:group-hover:opacity-100 transition-all duration-300">
@@ -210,5 +217,20 @@ export default async function AdminApprovalsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function ReadinessPill({ ok, label, Icon }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest ${
+        ok
+          ? "bg-[var(--accent)]/10 border-[var(--accent)]/20 text-[var(--accent)]"
+          : "bg-amber-500/10 border-amber-500/25 text-amber-300"
+      }`}
+    >
+      {Icon ? <Icon size={11} /> : ok ? "✓" : "○"}
+      {ok ? label : `No ${label.toLowerCase()}`}
+    </span>
   );
 }

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { CarFront, Plus } from "lucide-react";
 import MyListingRowActions from "@/components/MyListingRowActions";
+import { removalCopy } from "@/lib/listing-removal";
 
 export const metadata = { title: { absolute: "My Listings | BIDGARI" } };
 
@@ -82,9 +83,24 @@ export default async function MyListingsPage({ searchParams }) {
                       KES {car.price.toLocaleString("en-KE")}
                       {car.mileage ? ` · ${car.mileage.toLocaleString("en-KE")} km` : ""}
                     </p>
-                    {car.listingStatus === "REJECTED" && car.moderationNote && (
+                    {car.removedReason ? (
+                      <div className="mt-2 rounded-lg border border-rose-500/25 bg-rose-500/[0.06] px-3 py-2.5">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-rose-400">
+                          Removed — {removalCopy(car.removedReason).label}
+                        </p>
+                        <p className="mt-1 text-[12px] leading-snug text-[var(--text-muted)]">
+                          {removalCopy(car.removedReason).seller}
+                        </p>
+                        <Link
+                          href={`/contact?subject=${encodeURIComponent("Listing appeal: " + car.publicSlug)}`}
+                          className="mt-1.5 inline-block text-[11px] font-black uppercase tracking-widest text-[var(--accent)] hover:underline"
+                        >
+                          Appeal
+                        </Link>
+                      </div>
+                    ) : car.listingStatus === "REJECTED" && car.moderationNote ? (
                       <p className="text-[11px] text-rose-400 mt-1">{car.moderationNote}</p>
-                    )}
+                    ) : null}
                   </div>
                   <div className="flex flex-col items-end gap-2 shrink-0">
                     {live && car.publicSlug && (

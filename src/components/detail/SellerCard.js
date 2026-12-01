@@ -6,7 +6,8 @@
 // so this block answers "who am I dealing with?" and nothing else. The phone is
 // a text-styled link — tappable on a phone, readable on a desktop — and still
 // records the call intent the lead pipeline counts.
-import { BadgeCheck, MapPin, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Clock, MapPin, ShieldCheck } from "lucide-react";
+import { openState } from "@/lib/business-hours";
 import { recordLeadIntent } from "@/lib/record-lead";
 import { trackUiEvent } from "@/lib/analytics";
 
@@ -62,6 +63,20 @@ export default function SellerCard({
                 {locationLabel}
               </span>
             ) : null}
+            {(() => {
+              const state = openState(dealer?.openHours);
+              if (!state.known) return null;
+              return (
+                <span
+                  className={`flex items-center gap-1.5 ${
+                    state.open ? "text-[var(--accent)]" : ""
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {state.label}
+                </span>
+              );
+            })()}
             {typeof count === "number" && count > 0 ? (
               <span>
                 {count} vehicle{count !== 1 ? "s" : ""} available

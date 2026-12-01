@@ -7,6 +7,7 @@ import Link from "next/link";
 import { Flag, Inbox, ExternalLink } from "lucide-react";
 import ReportActions from "@/components/admin/ReportActions";
 import { carListingPath } from "@/lib/car-listing-url";
+import { defaultCodeForReason } from "@/lib/removal-codes";
 
 export const metadata = { title: "Reports | BIDGARI Admin" };
 
@@ -192,7 +193,11 @@ export default async function AdminReportsPage({ searchParams }) {
 
                   {/* One set of moves per listing, not per report — taking it
                       down closes every open report on it. */}
-                  <ReportActions reportId={reports[0].id} sellerId={seller?.id || null} />
+                  <ReportActions
+                    reportId={reports[0].id}
+                    sellerId={seller?.id || null}
+                    defaultCode={defaultCodeForReason(reports[0].reason)}
+                  />
                 </div>
               </div>
             </div>

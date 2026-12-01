@@ -121,6 +121,12 @@ model Dealer {
   lat          Float?
   lng          Float?
   type                      DealerType           @default(BROKER)
+  // Operating hours, the second half of dealer verification. Stored as
+  // [{ day: 0..6, open: "09:00", close: "18:00", closed: false }] so the
+  // public page can render a week and "open now" can be computed without a
+  // second table for seven rows.
+  openHours         Json?
+  hoursUpdatedAt    DateTime?
   active        Boolean  @default(true)
   verified                  Boolean              @default(false)
   verificationStatus        VerificationStatus   @default(UNVERIFIED)
@@ -244,6 +250,12 @@ model Car {
   publicSlug          String?            @unique
   listingStatus       ListingStatus?
   moderationNote      String?
+  // Why the listing left the site, in words a buyer can be shown. `soldAt`
+  // already explains a sale; this explains a take-down, so a dead URL does not
+  // have to pretend the car never existed.
+  removedReason       RemovalReason?
+  removedAt           DateTime?
+  removedBy           String?
   images              CarImage[]
   carViews            CarView[]
   reviews             CarReview[]
@@ -261,6 +273,7 @@ model Car {
   @@index([year])
   @@index([available])
   @@index([soldAt])
+  @@index([removedAt])
   @@index([bodyType])
   @@index([fuelType])
   @@index([createdAt])
@@ -638,6 +651,20 @@ enum ReportStatus {
   NEW
   ACTING
   DISMISSED
+}
+
+// Public-facing vocabulary for a take-down. Each code maps to one sentence
+// buyers see and one sentence the seller sees (src/lib/listing-removal.js).
+enum RemovalReason {
+  PHOTO_THEFT
+  FAKE_LISTING
+  PROHIBITED_ITEM
+  MISLEADING_PRICE
+  SELLER_UNRESPONSIVE
+  DUPLICATE_LISTING
+  DOCUMENTS_MISMATCH
+  ACCOUNT_SUSPENDED
+  POLICY_OTHER
 }
 
 enum FuelType {
