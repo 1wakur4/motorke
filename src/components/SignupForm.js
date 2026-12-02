@@ -105,7 +105,9 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
   const [businessType, setBusinessType] = useState("DEALERSHIP");
   const [county, setCounty] = useState("");
 
-  const requiresHumanCheck = Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const requiresHumanCheck =
+    process.env.NEXT_PUBLIC_CAPTCHA_ENABLED === "true" &&
+    Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const hasUsableToken =
     captchaToken.length >= 20 &&
     captchaToken !== "dev-no-captcha";
@@ -176,9 +178,14 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
   return (
     <AuthLayout>
       <div className="w-full">
-        <h2 className="text-xl font-black text-text tracking-tight mb-4">
+        <h2 className="text-xl font-black text-text tracking-tight">
           Create your account
         </h2>
+        <p className="mt-1 mb-4 text-xs text-muted leading-relaxed">
+          Fastest: press <span className="font-semibold text-text">Sign up with Google</span> —
+          one tap, no password to remember. Email works too; you will just get
+          a code to confirm your inbox.
+        </p>
 
         <div className="mb-3">
           <GoogleAuthButton mode="signup" next="/" />
@@ -247,7 +254,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
               onChange={(e) => setEmail(e.target.value)}
               required
               placeholder="you@email.com"
-              
+              autoComplete="email"
+              className={inputCls("email")}
             />
             {fieldError("email")}
           </div>
@@ -260,7 +268,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
               type="text"
               required
               placeholder="John Doe"
-              
+              autoComplete="name"
+              className={inputCls("name")}
             />
             {fieldError("name")}
           </div>
@@ -271,6 +280,7 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
               <input
                 id="signup-password"
                 name="password"
+                autoComplete="new-password"
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -298,7 +308,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
               type={showPassword ? "text" : "password"}
               required
               placeholder="••••••••"
-              
+              autoComplete="new-password"
+              className={inputCls("confirm")}
             />
             {fieldError("confirm")}
           </div>
@@ -315,7 +326,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
                   onChange={(e) => setBusinessName(e.target.value)}
                   required
                   placeholder="e.g. Kariobangi Motors"
-                  
+                  autoComplete="organization"
+                  className={inputCls("dealerName")}
                 />
             {fieldError("dealerName")}
               </div>
@@ -330,7 +342,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
                   onChange={(e) => setBusinessPhone(e.target.value)}
                   required
                   placeholder="07xx xxx xxx"
-                  
+                  autoComplete="tel"
+                  className={inputCls("phone")}
                 />
             {fieldError("phone")}
               </div>
@@ -344,7 +357,7 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
                   placeholder="Nairobi"
-                  
+                  className={inputCls("county")}
                 />
             {fieldError("county")}
               </div>

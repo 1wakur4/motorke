@@ -18,7 +18,9 @@ export default function LoginForm({ error }) {
   const searchParams = useSearchParams();
   const next = searchParams?.get("from") || searchParams?.get("next") || "/";
 
-  const requiresHumanCheck = Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const requiresHumanCheck =
+    process.env.NEXT_PUBLIC_CAPTCHA_ENABLED === "true" &&
+    Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const hasUsableToken =
     captchaToken.length >= 20 &&
     captchaToken !== "dev-no-captcha";
@@ -30,9 +32,14 @@ export default function LoginForm({ error }) {
   return (
     <AuthLayout>
       <div className="w-full">
-        <h2 className="text-xl font-black text-text tracking-tight mb-5">
+        <h2 className="text-xl font-black text-text tracking-tight">
           Welcome back
         </h2>
+        <p className="mt-1 mb-5 text-xs text-muted leading-relaxed">
+          Fastest: press <span className="font-semibold text-text">Continue with Google</span> —
+          one tap, no password to remember. Or sign in with the email and
+          password you registered with.
+        </p>
 
         {error && (
           <div className="mb-4 p-3 bg-rose-950/20 border-l-2 border-rose-500/60 rounded">
@@ -85,6 +92,7 @@ export default function LoginForm({ error }) {
               id="emailAddress"
               name="email"
               type="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -101,6 +109,7 @@ export default function LoginForm({ error }) {
               id="securePassword"
               name="password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -142,8 +151,9 @@ export default function LoginForm({ error }) {
         <p className="mt-4 text-center text-xs font-medium text-muted">
           New here?{" "}
           <Link href="/signup" className="text-[var(--accent)] hover:underline underline-offset-2 font-semibold">
-            Sign Up
-          </Link>
+            Create an account
+          </Link>{" "}
+          — takes under a minute.
         </p>
       </div>
     </AuthLayout>

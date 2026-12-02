@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
 import { verifyPassword, createSession } from "@/lib/auth";
-import { isCaptchaConfigured, verifyTurnstileToken } from "@/lib/captcha";
+import { captchaEnabled, verifyTurnstileToken } from "@/lib/captcha";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-security";
 import { NextResponse } from "next/server";
@@ -57,7 +57,7 @@ export async function POST(request) {
       return NextResponse.redirect(siteRedirectUrl("/login?error=too_many", request), 303);
     }
 
-    if (isCaptchaConfigured()) {
+    if (captchaEnabled()) {
       const captchaCheck = await verifyTurnstileToken({ token: captchaToken, ip });
       if (!captchaCheck.success) {
         const why = describeCaptchaFailure(captchaCheck.reason, captchaCheck.provider);

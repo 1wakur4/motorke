@@ -23,15 +23,16 @@ const REQUIRED_ENV = [
   "MPESA_PASSKEY",
   "MPESA_SHORTCODE",
 
-  // CAPTCHA
-  "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
-  "TURNSTILE_SECRET_KEY",
-
   // Cron Security
   "CRON_SECRET",
 ];
 
 const OPTIONAL_ENV = [
+  // CAPTCHA — off unless CAPTCHA_ENABLED=true + NEXT_PUBLIC_CAPTCHA_ENABLED=true
+  // (the Turnstile sitekey must also authorize the serving hostname).
+  "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+  "TURNSTILE_SECRET_KEY",
+
   // Email (Resend - optional, SMTP is primary)
   "RESEND_API_KEY",
   "MAIL_FROM_VERIFICATION",

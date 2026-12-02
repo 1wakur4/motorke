@@ -36,6 +36,11 @@ export default function ResetPasswordPage() {
   const [captchaToken, setCaptchaToken] = useState("");
   const [website, setWebsite] = useState("");
 
+  // Captcha is opt-in now (NEXT_PUBLIC_CAPTCHA_ENABLED=true); with it off the
+  // submit button must not wait for a token that will never arrive.
+  const captchaOk =
+    process.env.NEXT_PUBLIC_CAPTCHA_ENABLED !== "true" || captchaToken.length > 0;
+
   const isValidRequest = token.length > 0 && email.length > 0;
 
   const handleSubmit = async (event) => {
@@ -172,7 +177,7 @@ export default function ResetPasswordPage() {
 
             <button
               type="submit"
-              disabled={loading || !isValidRequest || !password || !confirm || !captchaToken}
+              disabled={loading || !isValidRequest || !password || !confirm || !captchaOk}
               className="w-full btn btn-primary btn-lg"
             >
               {loading ? <Loader2 className="animate-spin" size={15} /> : null}

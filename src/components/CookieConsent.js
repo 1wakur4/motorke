@@ -2,13 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { setCookie } from "@/lib/personalization";
+import { isAuthRoute } from "@/lib/auth-routes";
 
 const COOKIE_CONSENT_KEY = "welsh-motorhub-cookies";
 const LEGACY_COOKIE_CONSENT_KEY = "welsh-motors-cookies";
 
 export default function CookieConsent() {
   const [show, setShow] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     // Only show if not previously accepted or declined
@@ -17,7 +20,10 @@ export default function CookieConsent() {
     }
   }, []);
 
-  if (!show) return null;
+  // Never interrupt a sign-in/sign-up with a consent banner: it covers the
+  // submit button on phones and is the third modal on a page that should have
+  // one decision and one exit.
+  if (!show || isAuthRoute(pathname)) return null;
 
   const accept = () => {
     localStorage.setItem(COOKIE_CONSENT_KEY, "accepted");

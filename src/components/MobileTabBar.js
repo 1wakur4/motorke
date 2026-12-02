@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isAuthRoute } from "@/lib/auth-routes";
 import { Home, Search, Calculator, Heart, PlusCircle } from "lucide-react";
 
 // Mobile-only bottom tab bar. Every tab points at a route that exists and
@@ -61,6 +62,10 @@ export default function MobileTabBar() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // Auth pages are deliberately bare: a bottom bar with Home/Cars/Duty tabs is
+  // exactly the header/footer noise the sign-in flow asks to remove.
+  if (isAuthRoute(pathname)) return null;
 
   return (
     <nav

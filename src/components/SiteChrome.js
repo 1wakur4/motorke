@@ -7,6 +7,7 @@ import { CompareBar } from "@/components/CompareSelector";
 import { ModalProvider } from "@/components/Modal";
 import GlobalFooter from "@/components/GlobalFooter";
 import { useClientSession } from "@/hooks/use-client-session";
+import { isAuthRoute } from "@/lib/auth-routes";
 import { setAdminMode } from "@/hooks/use-admin-mode";
 import AdminModePill from "@/components/AdminModePill";
 
@@ -37,6 +38,17 @@ export default function SiteChrome({ children, navCounts }) {
     return (
       <ModalProvider>
         <main className="flex-1 min-h-0">{children}</main>
+      </ModalProvider>
+    );
+  }
+
+  // Sign in / sign up / verify / password reset: no nav, no footer, no compare
+  // bar. AuthLayout supplies the card and its single Cancel exit, so anything
+  // else on screen is a way to wander off mid-task.
+  if (isAuthRoute(pathname)) {
+    return (
+      <ModalProvider>
+        <main className="flex-1">{children}</main>
       </ModalProvider>
     );
   }

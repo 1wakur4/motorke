@@ -5,8 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 
 export default function HumanCheck({ value, onChange, onFallbackChange, compactMobile = false }) {
-  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  // Off unless explicitly re-enabled (see captchaEnabled() in lib/captcha.js).
+  // When disabled the forms do not require a token at all, so this renders
+  // nothing rather than a box that blocks the submit button.
+  const captchaOn = process.env.NEXT_PUBLIC_CAPTCHA_ENABLED === "true";
+  const recaptchaSiteKey = captchaOn ? process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY : null;
+  const turnstileSiteKey = captchaOn ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : null;
   const widgetRef = useRef(null);
   const widgetIdRef = useRef(null);
   const [scriptReady, setScriptReady] = useState(() => {
@@ -15,6 +19,11 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
   });
   const [scriptTimeout, setScriptTimeout] = useState(false);
   const [scriptError, setScriptError] = useState(false);
+  // The widget script loaded but the challenge itself failed (Cloudflare
+  // error-callback, or a render exception). Without this the submit button
+  // stays disabled forever with no explanation — 110200 "domain not
+  // authorized" used to leave visitors staring at a dead button.
+  const [widgetFailed, setWidgetFailed] = useState(false);
   const [provider, setProvider] = useState(null);
 
   useEffect(() => {
@@ -80,7 +89,7 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
               theme: "dark",
               callback: (token) => onChange(token),
               "expired-callback": () => onChange(""),
-              "error-callback": () => onChange(""),
+              "error-callback": () => { onChange(""); setWidgetFailed(true); },
             });
           } catch (e) {
             console.error("reCAPTCHA render error:", e);
@@ -97,7 +106,8 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
             sitekey: turnstileSiteKey,
             callback: (token) => onChange(token),
             "expired-callback": () => onChange(""),
-            "error-callback": () => onChange(""),
+            "error-callback": () => { onChange(""); setWidgetFailed(true); },
+            "timeout-error-callback": () => { onChange(""); setWidgetFailed(true); },
             theme: "dark",
             size: isMobileRef.current ? "compact" : "normal",
           });
@@ -111,7 +121,18 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
       setScriptError(true);
     }
 
+    // Watchdog: on some hosts (unauthorized hostname, blocked third-party
+    // frames) the widget neither issues a token nor fires an error callback —
+    // it simply never appears. If the container is still empty after 9s, say
+    // so instead of leaving a silently disabled button.
+    const watchdog = setTimeout(() => {
+      if (!widgetRef.current?.querySelector("iframe")) {
+        setWidgetFailed(true);
+      }
+    }, 9000);
+
     return () => {
+      clearTimeout(watchdog);
       if (widgetIdRef.current === null) return;
       try {
         if (provider === "turnstile" && window.turnstile) {
@@ -128,11 +149,9 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
   }, [onChange, provider, recaptchaSiteKey, scriptReady, turnstileSiteKey]);
 
   if (!provider) {
-    return (
-      <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-muted">
-        Security check disabled
-      </div>
-    );
+    // Captcha disabled (or no site key configured): render nothing. A box
+    // here used to be the very widget that blocked the submit button.
+    return null;
   }
 
   function reloadPage() {
@@ -181,6 +200,23 @@ export default function HumanCheck({ value, onChange, onFallbackChange, compactM
       {scriptReady && !scriptError && (
         <div className={shellClass}>
           <div ref={widgetRef} />
+        </div>
+      )}
+
+      {widgetFailed && (
+        <div className="space-y-1.5 rounded-lg border border-amber-500/40 bg-amber-950/20 px-3 py-2.5">
+          <p className="text-xs font-semibold text-amber-200">
+            The security check could not finish in your browser. Reload and try
+            once more — or use <span className="font-bold">Google</span> above,
+            which needs no check at all.
+          </p>
+          <button
+            type="button"
+            onClick={reloadPage}
+            className="text-xs font-semibold text-[var(--accent)] hover:underline underline-offset-2 transition-colors"
+          >
+            Reload the security check
+          </button>
         </div>
       )}
 

@@ -5,6 +5,18 @@ export function isCaptchaConfigured() {
   return Boolean(RECAPTCHA_SECRET || TURNSTILE_SECRET);
 }
 
+/**
+ * Captcha is off unless explicitly switched back on. The Turnstile widget
+ * could not render for real visitors (sitekey hostname not authorized), which
+ * left the Sign Up / Sign In buttons permanently disabled — worse than no
+ * protection at all. The widget stays wired up; set CAPTCHA_ENABLED=true (and
+ * NEXT_PUBLIC_CAPTCHA_ENABLED=true, rebuilt into the client) plus an
+ * authorized sitekey hostname to turn it back on.
+ */
+export function captchaEnabled() {
+  return process.env.CAPTCHA_ENABLED === "true" && isCaptchaConfigured();
+}
+
 async function verifyRecaptchaToken({ token, ip }) {
   try {
     const response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
