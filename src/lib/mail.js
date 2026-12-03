@@ -69,7 +69,18 @@ async function sendEmail({ from, to, subject, html, text, replyTo }) {
         text,
         reply_to: replyTo,
       });
-      return { success: true, messageId: data.data?.id, provider: "resend" };
+      // The SDK answers a rejected send (unverified domain, quota) by
+      // RETURNING {error}, not throwing. Without this check a 403 became
+      // "success" and the verification code was never actually sent.
+      if (data?.error) {
+        console.error("Resend rejected the send:", data.error.message || JSON.stringify(data.error).slice(0, 200));
+        return { success: false, error: data.error.message || "resend-rejected", provider: "resend" };
+      }
+      if (!data?.data?.id) {
+        console.error("Resend returned no message id:", JSON.stringify(data).slice(0, 200));
+        return { success: false, error: "resend-no-id", provider: "resend" };
+      }
+      return { success: true, messageId: data.data.id, provider: "resend" };
     } catch (err) {
       console.error("Resend send failed, falling back to SMTP:", err.message);
     }
