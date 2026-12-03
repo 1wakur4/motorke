@@ -157,10 +157,22 @@ export async function POST(request) {
         if (!verificationSend?.success) {
           const why = describeMailFailure(verificationSend?.error);
           console.warn("[signup] verification resend failed:", why.code, why.detail);
-          if (wantsJson) {
-            return NextResponse.json({ error: why.error, code: why.code }, { status: 502 });
+          // A fresh OTP already exists in the DB, and /verify offers Resend
+          // code. The account is fine — this is a mail-delivery problem, so
+          // hand the person to the page where they can finish, with a 200:
+          // a 5xx through Cloudflare replaces our sentence with an HTML
+          // error page and the visitor sees "something went wrong" instead.
+          const redirectUrl = `/verify?email=${encodeURIComponent(email)}&notice=mail_failed${existing.role === "DEALER" ? "&next=%2Fbusiness" : ""}`;
+          if (why.who === "address") {
+            if (wantsJson) {
+              return NextResponse.json({ error: why.error, code: why.code }, { status: 400 });
+            }
+            return NextResponse.redirect(siteRedirectUrl(`/signup?error=${why.code}`, request), 303);
           }
-          return NextResponse.redirect(siteRedirectUrl(`/signup?error=${why.code}`, request), 303);
+          if (wantsJson) {
+            return NextResponse.json({ success: true, redirect: redirectUrl, mailFailed: true, warning: why.error });
+          }
+          return NextResponse.redirect(siteRedirectUrl(redirectUrl, request), 303);
         }
         const redirectUrl = `/verify?email=${encodeURIComponent(email)}${existing.role === "DEALER" ? "&next=%2Fbusiness" : ""}`;
         if (wantsJson) return NextResponse.json({ success: true, redirect: redirectUrl, resent: true });
@@ -244,8 +256,11 @@ export async function POST(request) {
         }
       });
 
+      // 400, not 502: Cloudflare rewrites a 5xx origin response into its own
+      // HTML error page, which hides the one sentence that tells the person
+      // their address — not the site — is the problem.
       if (wantsJson) {
-        return NextResponse.json({ error: why.error, code: why.code }, { status: 502 });
+        return NextResponse.json({ error: why.error, code: why.code }, { status: 400 });
       }
       return NextResponse.redirect(siteRedirectUrl(`/signup?error=${why.code}`, request), 303);
     }

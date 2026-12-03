@@ -192,6 +192,26 @@ export function resetInWords(retryAfterSeconds) {
 export function describeMailFailure(rawError) {
   const msg = String(rawError || "").toLowerCase();
 
+  // Our sender got in trouble, not the recipient. Zoho answers every send
+  // with "550 5.4.6 Unusual sending activity detected" once it abuse-blocks
+  // the account; reading that as a bad address rolled back real sign-ups and
+  // blamed the visitor for our locked mailbox. Checked before the generic
+  // 5xx codes for exactly that reason.
+  const senderBlocked = [
+    "unusual sending activity", "to unblock", "usage policy",
+    "sending limit exceeded", "account temporarily blocked", "sender blocked",
+    "5.7.1", "relay not permitted", "relay access denied",
+  ];
+  if (senderBlocked.some((needle) => msg.includes(needle))) {
+    return {
+      who: "server",
+      code: "mail_provider",
+      error:
+        "We could not send your verification email right now — that is our side, not yours. Your account is created and your code is still valid: open the verification page and use “Resend code” in a few minutes, or contact hello@welshmotorhub.co.ke.",
+      detail: String(rawError || "").slice(0, 200),
+    };
+  }
+
   const badAddress = [
     "no such user", "user unknown", "does not exist", "mailbox unavailable",
     "550", "551", "553", "address rejected", "recipient rejected", "unacceptable",
@@ -209,6 +229,7 @@ export function describeMailFailure(rawError) {
 
   const ourFault = [
     "auth", "invalid api key", "unauthorized", "forbidden", "econnrefused",
+    "enotfound", "econnreset",
     "etimedout", "enossl", "emfile", "too many", "rate limit", "quota",
     "network", "socket hang up", "verify domain", "not verified",
   ];
