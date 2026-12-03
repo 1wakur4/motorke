@@ -113,6 +113,18 @@ async function sendEmail({ from, to, subject, html, text, replyTo }) {
   return { success: true, mocked: true };
 }
 
+/**
+ * Email verification is switched off for now: the Resend sender domain is
+ * not verified yet (and the old Zoho mailbox is abuse-blocked), so no code
+ * can arrive. While this is off, signup logs the person straight in and
+ * login skips the /verify detour. Set REQUIRE_EMAIL_VERIFICATION=true in
+ * the Container App once a verified sender is live — nothing else to
+ * change, every gate reads this one flag.
+ */
+export function emailVerificationRequired() {
+  return process.env.REQUIRE_EMAIL_VERIFICATION === "true";
+}
+
 export async function createEmailOTP(email) {
   const otp = String(crypto.randomInt(100000, 999999));
   const expires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes

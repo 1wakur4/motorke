@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { db } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
-import { createEmailOTP, sendVerificationEmail } from "@/lib/mail";
+import { hashPassword, createSession } from "@/lib/auth";
+import { createEmailOTP, sendVerificationEmail, emailVerificationRequired } from "@/lib/mail";
 import { captchaEnabled, verifyTurnstileToken } from "@/lib/captcha";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/request-security";
@@ -150,6 +150,15 @@ export async function POST(request) {
 
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) {
+      // Verification is off (mail sender not live yet): a person who already
+      // registered — verified or not — simply signs in here. The old path
+      // resent an OTP that could not be delivered and left them stranded.
+      if (!emailVerificationRequired()) {
+        await createSession(existing.id, request);
+        const dest = existing.role === "ADMIN" ? "/admin" : "/";
+        if (wantsJson) return NextResponse.json({ success: true, redirect: dest });
+        return NextResponse.redirect(siteRedirectUrl(dest, request), 303);
+      }
       // Recovery path: if account exists but is not verified, issue a fresh OTP and continue verification flow.
       if (!existing.emailVerified) {
         const emailOtp = await createEmailOTP(email);
@@ -227,6 +236,16 @@ export async function POST(request) {
     });
 
     // ── OTP Verification Dispatch (Email Only) ─────────────────
+    if (!emailVerificationRequired()) {
+      // No working mail sender yet: create the account and log them straight
+      // in. emailVerified stays null, so turning REQUIRE_EMAIL_VERIFICATION
+      // back on later still asks these accounts to confirm their address.
+      await createSession(user.id, request);
+      const dest = user.role === "ADMIN" ? "/admin" : "/";
+      if (wantsJson) return NextResponse.json({ success: true, redirect: dest });
+      return NextResponse.redirect(siteRedirectUrl(dest, request), 303);
+    }
+
     const emailOtp = await createEmailOTP(email);
     const verificationSend = await sendVerificationEmail(email, name, emailOtp);
     if (!verificationSend?.success) {

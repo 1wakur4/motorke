@@ -76,7 +76,7 @@ export async function POST(request) {
       return NextResponse.redirect(siteRedirectUrl("/login?error=inactive", request), 303);
     }
 
-    if (!user.emailVerified) {
+    if (!user.emailVerified && (await import("@/lib/mail")).emailVerificationRequired()) {
       const { createEmailOTP, sendVerificationEmail } = await import("@/lib/mail");
       const otp = await createEmailOTP(user.email);
       await sendVerificationEmail(user.email, user.name, otp);

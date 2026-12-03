@@ -183,8 +183,8 @@ export default function SignupForm({ error: initialError, detail: initialDetail 
         </h2>
         <p className="mt-1 mb-4 text-xs text-muted leading-relaxed">
           Fastest: press <span className="font-semibold text-text">Sign up with Google</span> —
-          one tap, no password to remember. Email works too; you will just get
-          a code to confirm your inbox.
+          one tap, no password to remember. Or pick an email and password
+          and you are in straight away.
         </p>
 
         <div className="mb-3">
