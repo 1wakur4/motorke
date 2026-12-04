@@ -33,13 +33,17 @@ export default async function NewPrivateListingPage() {
   // accounts because a private seller has no storefront to be judged by; a
   // dealer has already declared a business.
   const isDealer = user?.role === "DEALER";
+  // Verification (email, phone) is deliberately NOT required to post — it
+  // comes later. The mail sender is not live, and a new seller should not
+  // hit a wall before their first listing. Moderation reviews after
+  // publication; the banner below nudges until the account is confirmed.
   const eligible =
     user &&
     (isDealer || user.role === "BUYER") &&
     user.active !== false &&
-    (isDealer || Boolean(user.handle)) &&
-    Boolean(user.emailVerified) &&
-    (isDealer || phoneOk);
+    (isDealer || Boolean(user.handle));
+  const trustPending =
+    eligible && !isDealer && (!user.emailVerified || !phoneOk);
 
   return (
     <div className="min-h-screen bg-[var(--bg)]">
@@ -68,8 +72,6 @@ export default async function NewPrivateListingPage() {
             <p className="text-sm text-muted mb-5">
               {user.active === false
                 ? "This account is suspended. Contact us if you think that is a mistake."
-                : !user.emailVerified
-                ? "Confirm your email — the link is in your inbox."
                 : user.role === "DEALER"
                 ? "Set up your business details — name, location, and opening hours — so buyers can see who they are dealing with."
                 : !user.handle
@@ -85,9 +87,21 @@ export default async function NewPrivateListingPage() {
         )}
 
         {eligible && (
+          <>
+          {trustPending && (
+            <div className="mb-4 rounded-2xl border border-amber-500/40 bg-amber-950/20 px-4 py-3">
+              <p className="text-xs font-semibold text-amber-200">
+                You can post right now — but finish confirming your{" "}
+                {!user.emailVerified && "email"}{!user.emailVerified && !phoneOk && " and "}{!phoneOk && "phone number"}{" "}
+                on <Link href="/account" className="underline font-bold">your account page</Link> when
+                you get a minute. Buyers see confirmed sellers first.
+              </p>
+            </div>
+          )}
           <div className="bg-surface border border-border rounded-2xl p-5 sm:p-8">
             <SellCarForm />
           </div>
+          </>
         )}
 
         <p className="mt-8 text-xs text-muted">

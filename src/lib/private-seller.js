@@ -75,16 +75,11 @@ export async function ensurePrivateDealerFor(user) {
     return { error: "Only dealer and regular accounts can list cars." };
   }
   if (!user.handle) return { error: "Pick a profile handle first (account page)." };
-  // Email and phone are the whole gate now. A throwaway address is easy to
-  // spot in the queue; a confirmed phone number is the one thing a scammer
-  // cannot cheaply reuse.
-  if (!user.emailVerified) return { error: "Confirm your email first — the link is in your inbox." };
-  if (!(await isPhoneVerified(user.id))) {
-    return {
-      error:
-        "Confirm your phone number on your account page. It takes a minute, and it is what lets a buyer trust a private seller.",
-    };
-  }
+  // Neither email nor phone verification gates posting any more — verification
+  // comes later. The sender domain is not live (email codes could not arrive),
+  // and a brand-new seller should be able to list while finishing trust
+  // steps. After-publication moderation and buyer reporting are the net;
+  // the account page keeps nudging until email and phone are confirmed.
 
   if (user.dealerId) {
     const linked = await db.dealer.findUnique({ where: { id: user.dealerId } });
