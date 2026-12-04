@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import { Camera, Loader2 } from "lucide-react";
 
-export default function AvatarUpload({ currentUrl, userName, size = "lg" }) {
+export default function AvatarUpload({ currentUrl, userName, size = "lg", circle = false, showRemove = true }) {
   const [avatarUrl, setAvatarUrl] = useState(currentUrl);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -15,6 +15,7 @@ export default function AvatarUpload({ currentUrl, userName, size = "lg" }) {
     lg: "w-24 h-24 text-3xl rounded-[2rem]",
     xl: "w-32 h-32 text-4xl rounded-[2.5rem]",
   };
+  const boxCls = circle ? sizeMap[size].replace(/rounded-\S+/, "rounded-full") : sizeMap[size];
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -75,10 +76,10 @@ export default function AvatarUpload({ currentUrl, userName, size = "lg" }) {
           <img
             src={avatarUrl}
             alt={userName}
-            className={`${sizeMap[size]} object-cover border-4 border-white shadow-xl shadow-emerald-900/5 group-hover:border-emerald-100 transition-all`}
+            className={`${boxCls} object-cover border-4 border-white shadow-xl shadow-emerald-900/5 group-hover:border-emerald-100 transition-all`}
           />
         ) : (
-          <div className={`${sizeMap[size]} bg-emerald-50 border-4 border-white text-[var(--accent)] flex items-center justify-center font-black shadow-xl shadow-emerald-900/5 group-hover:border-emerald-100 transition-all`}>
+          <div className={`${boxCls} bg-emerald-50 border-4 border-white text-[var(--accent)] flex items-center justify-center font-black shadow-xl shadow-emerald-900/5 group-hover:border-emerald-100 transition-all`}>
             {initial}
           </div>
         )}
@@ -92,7 +93,7 @@ export default function AvatarUpload({ currentUrl, userName, size = "lg" }) {
         </div>
       </div>
 
-      {avatarUrl && (
+      {avatarUrl && showRemove && (
         <button
           type="button"
           onClick={handleRemove}

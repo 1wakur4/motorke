@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { ImageIcon, Loader2, X } from "lucide-react";
 
-export default function BannerUpload({ currentUrl }) {
+export default function BannerUpload({ currentUrl, compact = false }) {
+  const router = useRouter();
   const [url, setUrl] = useState(currentUrl || "");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -18,7 +20,7 @@ export default function BannerUpload({ currentUrl }) {
     try {
       const res = await fetch("/api/profile/banner", { method: "POST", body: fd });
       const data = await res.json();
-      if (res.ok) setUrl(data.bannerUrl + "?t=" + Date.now());
+      if (res.ok) { setUrl(data.bannerUrl + "?t=" + Date.now()); if (compact) router.refresh(); }
       else setError(data.error || "Upload failed");
     } catch {
       setError("Upload failed — check your connection");
@@ -31,8 +33,44 @@ export default function BannerUpload({ currentUrl }) {
   async function remove() {
     setError("");
     const res = await fetch("/api/profile/banner", { method: "DELETE" }).catch(() => null);
-    if (res?.ok) setUrl("");
+    if (res?.ok) { setUrl(""); if (compact) router.refresh(); }
     else setError("Failed to remove banner");
+  }
+
+  if (compact) {
+    // Small overlay control for the TikTok-style account header: the banner
+    // image itself is rendered by the page, this just swaps/removes it.
+    return (
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+          className="btn btn-sm bg-black/50 text-white hover:bg-black/70 border border-white/20 backdrop-blur"
+        >
+          {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImageIcon size={14} />}
+          {url ? "Replace banner" : "Add banner"}
+        </button>
+        {url && !uploading && (
+          <button
+            type="button"
+            onClick={remove}
+            className="btn btn-sm bg-black/50 text-white hover:bg-black/70 border border-white/20"
+            aria-label="Remove banner"
+          >
+            <X size={14} />
+          </button>
+        )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => upload(e.target.files?.[0])}
+        />
+        {error && <span className="text-[11px] font-bold text-rose-300 drop-shadow">{error}</span>}
+      </div>
+    );
   }
 
   return (

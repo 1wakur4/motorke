@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import AccountTabs from "@/components/AccountTabs";
 import AvatarUpload from "@/components/AvatarUpload";
-import { Heart, MessageSquare, ShieldCheck, User as UserIcon, Calendar, ArrowRight } from "lucide-react";
+import BannerUpload from "@/components/BannerUpload";
+import { Heart, MessageSquare, ShieldCheck, MapPin, BadgeCheck } from "lucide-react";
 
 export const metadata = { title: "My Account | BIDGARI Digital Garage" };
 
@@ -70,83 +71,87 @@ export default async function AccountPage({ searchParams }) {
     <div className="min-h-screen bg-[var(--bg)]">
       <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-16 max-w-4xl">
         
-        {/* Header Section */}
-        <header className="mb-6 sm:mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 sm:gap-6 mb-4 sm:mb-8">
-            <div>
-              <p className="hidden sm:block text-[11px] uppercase font-black tracking-[0.15em] text-dim uppercase tracking-widest mb-1 sm:mb-2">Personal Workspace</p>
-              <h1 className="text-3xl sm:text-5xl font-bold text-text mb-0.5 sm:mb-1">Your Account</h1>
-              <p className="text-[10px] sm:text-[11px] uppercase font-black tracking-[0.10em] text-muted font-medium">Manage your profile, saved cars, and inquiries</p>
+        {/* TikTok-style profile header: full-bleed banner, avatar overlapping
+            its bottom edge, then the identity stack (name, handle, stats, bio,
+            contacts) with actions — the profile *is* the page title. */}
+        <header className="mb-6 sm:mb-8">
+          <div className="relative">
+            {/* Banner */}
+            <div className="h-32 sm:h-44 overflow-hidden rounded-xl border border-border bg-surface">
+              {profile?.bannerUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={profile.bannerUrl} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <div className="h-full w-full bg-[linear-gradient(120deg,var(--accent-wash),var(--bg)_55%,var(--surface-hover))]" />
+              )}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase font-black tracking-[0.10em] sm:tracking-[0.15em] text-muted">
-              <Calendar size={14} className="text-dim" />
-              Member since {new Date(user.createdAt || Date.now()).getFullYear()}
+            <div className="absolute right-2 top-2">
+              <BannerUpload currentUrl={profile?.bannerUrl || ""} compact />
+            </div>
+
+            {/* Avatar overlapping the banner edge, ringed in page background */}
+            <div className="absolute left-4 sm:left-6 -bottom-10 sm:-bottom-12 flex flex-col items-start gap-1">
+              <div className="rounded-full bg-[var(--bg)] p-1">
+                <AvatarUpload
+                  currentUrl={user.avatarUrl || ""}
+                  userName={user.name}
+                  size="lg"
+                  circle
+                  showRemove={false}
+                />
+              </div>
             </div>
           </div>
 
-          {/* User Profile Card */}
-          <div className="bg-surface p-4 sm:p-8 shadow-sm rounded-xl border border-border">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-              {/* Avatar */}
-              <div className="flex items-center gap-4 w-full sm:w-auto">
-                <div className="flex flex-col items-start gap-1">
-                  <AvatarUpload
-                    currentUrl={user.avatarUrl || ""}
-                    userName={user.name}
-                    size="md"
-                  />
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-dim">
-                    Tap photo to update
+          {/* Identity stack — pt leaves room for the overlapping avatar */}
+          <div className="pt-14 sm:pt-16 px-4 sm:px-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-text">{user.name}</h1>
+                {profile?.handle && (
+                  <span className="text-sm font-semibold text-muted">@{profile.handle}</span>
+                )}
+                {profile?.verificationStatus === "VERIFIED" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-wash border border-[var(--accent-dim)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                    <BadgeCheck size={13} /> Verified
                   </span>
-                </div>
-                
-                <div className="sm:hidden flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-bold text-text">{user.name}</h2>
-                  </div>
-                  <p className="text-[10px] uppercase font-black tracking-[0.10em] text-muted">{user.email}</p>
-                </div>
+                )}
               </div>
 
-              {/* User Info */}
-              <div className="flex-1 w-full min-w-0">
-                <div className="hidden sm:flex flex-row items-center gap-3 mb-2">
-                  <h2 className="text-2xl font-bold text-text">{user.name}</h2>
-                  {profile?.verificationStatus === "VERIFIED" && (
-                    <span className="inline-flex items-center gap-1 bg-accent-wash text-accent px-2.5 py-1 rounded-none text-[11px] font-bold uppercase tracking-wider border border-[var(--accent-dim)]">
-                      <ShieldCheck size={12} /> Verified
-                    </span>
-                  )}
-                </div>
-                <p className="hidden sm:block text-[11px] uppercase font-black tracking-[0.10em] text-muted mb-3">{user.email}</p>
-                
-                <div className="flex flex-wrap items-center gap-3 mt-2 sm:mt-0">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-surface-hover rounded-none text-[10px] sm:text-[11px] uppercase font-black tracking-[0.10em] sm:tracking-[0.15em] text-muted border border-border">
-                    <Heart size={14} className="text-red-500" />
-                    {savedCars.length} Saved
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-surface-hover rounded-none text-[10px] sm:text-[11px] uppercase font-black tracking-[0.10em] sm:tracking-[0.15em] text-muted border border-border">
-                    <MessageSquare size={14} className="text-[var(--accent)]" />
-                    {enquiries.length} Enquiries
-                  </div>
-                </div>
-              </div>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+                <span className="inline-flex items-center gap-1.5"><Heart size={13} className="text-rose-500" /><strong className="font-black text-text">{savedCars.length}</strong> Saved</span>
+                <span className="inline-flex items-center gap-1.5"><MessageSquare size={13} className="text-[var(--accent)]" /><strong className="font-black text-text">{enquiries.length}</strong> Enquiries</span>
+                <span>Member since {new Date(user.createdAt || Date.now()).getFullYear()}</span>
+              </p>
 
-              {/* Quick Link */}
-              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <Link href="/seller" className="btn btn-neutral w-full sm:w-auto">
-                  My listings
-                </Link>
-                <a href="/cars" className="btn btn-dark w-full sm:w-auto">
-                  Browse <ArrowRight size={16} className="hidden sm:block" />
-                </a>
-              </div>
+              {profile?.bio && (
+                <p className="mt-2 max-w-prose text-sm font-medium leading-snug text-text">{profile.bio}</p>
+              )}
+
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+                {profile?.locationLabel && (
+                  <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-dim" />{profile.locationLabel}</span>
+                )}
+                {profile?.whatsapp && (
+                  <span className="inline-flex items-center gap-1.5"><MessageSquare size={13} className="text-dim" />{profile.whatsapp}</span>
+                )}
+                <span className="inline-flex items-center gap-1.5">{user.email}</span>
+              </p>
+            </div>
+
+            <div className="flex flex-row sm:flex-col lg:flex-row gap-2 shrink-0">
+              <Link href="/seller" className="btn btn-neutral w-full sm:w-auto">
+                My listings
+              </Link>
+              <Link href="/cars" className="btn btn-dark w-full sm:w-auto">
+                Browse
+              </Link>
             </div>
           </div>
         </header>
 
-        {/* Tabbed Interface */}
-        <div className="bg-surface rounded-xl overflow-hidden min-h-[600px] shadow-sm border border-border">
+        {/* Tabbed Interface — no overflow-hidden here: the tab bar sticks */}
+        <div className="bg-surface rounded-xl min-h-[600px] shadow-sm border border-border">
           <AccountTabs
             tab={tab}
             user={{

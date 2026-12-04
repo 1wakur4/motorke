@@ -12,7 +12,6 @@ import { carListingPath } from "@/lib/car-listing-url";
 import { RECENT_COOKIE_KEY, readRecentCarsFromStorage, readJsonCookie } from "@/lib/personalization";
 import ProfileCompletenessPanel from "./ProfileCompletenessPanel";
 import PhoneVerificationControl from "./PhoneVerificationControl";
-import BannerUpload from "./BannerUpload";
 import ProfileVerificationCard from "./ProfileVerificationCard";
 import { suggestHandle } from "@/lib/handle";
 import { PHONE_VERIFICATION_ENABLED } from "@/lib/feature-flags";
@@ -137,15 +136,15 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
 
   return (
     <div className="flex flex-col h-full bg-surface">
-      {/* Tab bar */}
-      <div className="border-b border-border bg-surface px-6 pt-0 overflow-x-auto">
+      {/* Tab bar — sticks to the top while long tabs scroll (TikTok-style) */}
+      <div className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80 rounded-t-xl px-6 pt-0 overflow-x-auto">
         <div className="flex items-center gap-6 min-w-max">
           {tabs.map(({ id, label, icon }) => (
             <button
               key={id}
               onClick={() => setTab(id)}
               className={clsx(
-                "flex items-center gap-2 py-4 text-xs font-bold uppercase tracking-widest transition-all border-b-2",
+                "flex items-center gap-2 py-4 text-[13px] font-bold tracking-tight transition-all border-b-2",
                 tab === id
                   ? "text-text border-b-2 border-[var(--accent)]"
                   : "text-muted hover:text-secondary border-b-2 border-transparent"
@@ -161,7 +160,6 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
         {/* ── PROFILE ── */}
         {tab === "profile" && (
           <div className="space-y-8">
-            <BannerUpload currentUrl={user.bannerUrl || ""} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div className="space-y-6">
               <div>
@@ -406,21 +404,32 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
                       )}
                       
                       <div className="flex flex-wrap gap-2">
-                        {PUBLIC_SUPPORT_PHONE && telHrefFromMsisdn(PUBLIC_SUPPORT_PHONE) ? (
-                          <a href={telHrefFromMsisdn(PUBLIC_SUPPORT_PHONE)} className="btn btn-dark btn-sm">
-                            <Phone size={14} /> Call BIDGARI
-                          </a>
-                        ) : null}
-                        {PUBLIC_SUPPORT_WHATSAPP ? (
-                          <a
-                            href={whatsappLink(PUBLIC_SUPPORT_WHATSAPP, `${e.car.year} ${e.car.make} ${e.car.model}`, "BIDGARI")}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn btn-primary btn-sm"
-                          >
-                            <MessageSquare size={14} className="fill-white" /> WhatsApp
-                          </a>
-                        ) : null}
+                        {(() => {
+                          // Follow-up goes to the seller of this car, not the
+                          // BIDGARI office, whenever their row has a number.
+                          const sellerTel = e.dealer.phone || PUBLIC_SUPPORT_PHONE;
+                          const sellerWa = e.dealer.whatsapp || e.dealer.phone || PUBLIC_SUPPORT_WHATSAPP;
+                          const sellerName = e.dealer.phone || e.dealer.whatsapp ? e.dealer.name : "BIDGARI";
+                          return (
+                            <>
+                              {sellerTel && telHrefFromMsisdn(sellerTel) ? (
+                                <a href={telHrefFromMsisdn(sellerTel)} className="btn btn-dark btn-sm">
+                                  <Phone size={14} /> Call {sellerName}
+                                </a>
+                              ) : null}
+                              {sellerWa ? (
+                                <a
+                                  href={whatsappLink(sellerWa, `${e.car.year} ${e.car.make} ${e.car.model}`, sellerName)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="btn btn-primary btn-sm"
+                                >
+                                  <MessageSquare size={14} className="fill-white" /> WhatsApp
+                                </a>
+                              ) : null}
+                            </>
+                          );
+                        })()}
                         {!e.car.available && (
                           <span className="flex items-center gap-2 bg-rose-50 text-rose-500 border border-rose-100 px-4 py-2.5 rounded-2xl text-xs font-black">
                             Unit Sold
