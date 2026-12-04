@@ -27,6 +27,11 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
   const [saved, setSaved] = useState(savedCars);
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
+  // The email is shown masked — it is the login, not editable here, and should
+  // not sit in plaintext on a shared screen. The real value is re-attached on
+  // save whenever the field was left untouched.
+  const emailMasked = String(user.email || "").replace(/^(.).+(@.+)$/, (_m, a, b) => a + "•••••" + b);
+  const [emailShown, setEmailShown] = useState(false);
   const [phone, setPhone] = useState(user.phone || "");
   const [handle, setHandle] = useState(user.handle || "");
   const [bio, setBio] = useState(user.bio || "");
@@ -82,7 +87,7 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
     const res = await fetch("/api/account/profile", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        name, email, phone,
+        name, email: emailShown ? email : user.email, phone,
         handle: handle.trim() || null,
         bio: bio.trim() || null,
         whatsapp: whatsapp.trim() || null,
@@ -247,7 +252,18 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
                 </div>
                 <div className="mt-3">
                   <label className={labelCls}>Primary Email</label>
-                  <input value={email} onChange={e => setEmail(e.target.value)} type="email" required className={clsx(inputCls, "bg-surface-overlay text-dim cursor-not-allowed")} disabled />
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={emailShown ? email : emailMasked}
+                      onChange={e => { setEmailShown(true); setEmail(e.target.value); }}
+                      type={emailShown ? "email" : "text"}
+                      readOnly={!emailShown}
+                      className={clsx(inputCls, "bg-surface-overlay text-dim cursor-default")}
+                    />
+                    <button type="button" onClick={() => setEmailShown(v => !v)} className="text-[11px] font-bold text-[var(--accent)] hover:text-[var(--accent-hover)] shrink-0">
+                      {emailShown ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label className={labelCls}>Contact phone</label>
