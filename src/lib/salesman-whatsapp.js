@@ -31,3 +31,16 @@ export function pickSalesmanWhatsapp(numbers, seed) {
       : (seed ?? 0) % numbers.length;
   return numbers[index];
 }
+
+/**
+ * Normalize a stored contact to wa.me digits (country code, no +). Returns
+ * "" for anything that doesn't look like a full MSISDN, so callers can fall
+ * back. Kenyan-local forms (07…, 7…, 1…) are promoted to 254….
+ */
+export function toWaDigits(raw) {
+  const d = String(raw ?? "").replace(/\D/g, "");
+  if (d.startsWith("254") && d.length >= 11) return d;
+  if (d.startsWith("0") && (d.length === 9 || d.length === 10)) return `254${d.slice(1)}`;
+  if (d.length === 9 && /^[17]/.test(d)) return `254${d}`;
+  return "";
+}

@@ -8,7 +8,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { unstable_cache } from "next/cache";
 import { formatCarPrice, formatMileage, whatsappLink } from "@/lib/utils";
-import { getSalesmanWhatsappNumbers, pickSalesmanWhatsapp } from "@/lib/salesman-whatsapp";
+import { getSalesmanWhatsappNumbers, pickSalesmanWhatsapp, toWaDigits } from "@/lib/salesman-whatsapp";
 import { telHrefFromMsisdn } from "@/lib/phone-hints";
 import { getPreloadImageUrl } from "@/lib/image-transform";
 import { Check } from "lucide-react";
@@ -247,8 +247,14 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
     : [];
 
   const salesmanNumbers = await getSalesmanWhatsappNumbers();
-  const waDigits = pickSalesmanWhatsapp(salesmanNumbers, car.id);
-  const whatsappHref = whatsappLink(waDigits, title, "BIDGARI");
+  // Contact goes to whoever posted the car: the listing dealer's own WhatsApp
+  // (private sellers' mirror rows carry the person's number; dealership rows
+  // carry the yard's line; the in-house row carries the office line). The
+  // salesman rotation is only the fallback for rows with no usable number.
+  const sellerDigits = toWaDigits(dealer.whatsapp || dealer.phone);
+  const waDigits = sellerDigits || pickSalesmanWhatsapp(salesmanNumbers, car.id);
+  const contactName = sellerDigits ? dealer.name : "BIDGARI";
+  const whatsappHref = whatsappLink(waDigits, title, contactName);
   const callHref = telHrefFromMsisdn(waDigits);
   const prettyPhone = prettyKenyanPhone(waDigits);
   const locationLabel = car.location || dealer.location || dealer.county || "Kenya";

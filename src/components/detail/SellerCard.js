@@ -42,19 +42,24 @@ export default function SellerCard({
     }).catch(() => {});
   }
 
+  const sellerName = dealer?.name || "BIDGARI";
+  const sellerVerified = dealer?.verified || dealer?.verificationStatus === "VERIFIED";
+
   return (
     <div className="min-w-0">
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-bar)] text-[17px] font-bold text-white">
-          B
+          {sellerName[0]}
         </span>
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-[15px] font-semibold text-text">
-            BIDGARI
-            <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-label="Verified seller" />
+            {sellerName}
+            {sellerVerified ? (
+              <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-label="Verified seller" />
+            ) : null}
           </p>
           <p className="mt-1 text-[13px] leading-snug text-[var(--text-muted)]">
-            Every car inspected, priced, and sold directly by our team.
+            Listings are checked by BIDGARI; enquiries go straight to the seller.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--text-muted)]">
             {locationLabel ? (
