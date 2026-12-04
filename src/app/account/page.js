@@ -135,7 +135,6 @@ export default async function AccountPage({ searchParams }) {
                 {profile?.whatsapp && (
                   <span className="inline-flex items-center gap-1.5"><MessageSquare size={13} className="text-dim" />{profile.whatsapp}</span>
                 )}
-                <span className="inline-flex items-center gap-1.5">{user.email}</span>
               </p>
             </div>
 

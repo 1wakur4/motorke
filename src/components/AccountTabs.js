@@ -372,18 +372,18 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
                 {enquiries.map(e => (
                   <div key={e.id} className="bg-surface border border-border rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 shadow-sm group hover:border-[var(--accent-dim)] transition-colors">
                     <div className="w-14 h-14 rounded-2xl bg-accent-wash border border-[var(--accent-dim)] flex items-center justify-center font-black text-xl text-[var(--accent)] shrink-0">
-                      {e.dealer.name[0]}
+                      {e.dealer?.name?.[0] || "B"}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                         <div>
-                          <h3 className="font-black text-text text-lg tracking-tight leading-tight">{e.dealer.name}</h3>
+                          <h3 className="font-black text-text text-lg tracking-tight leading-tight">{e.dealer?.name || "BIDGARI"}</h3>
                           <Link href={carListingPath(e.car)} className="text-xs font-bold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors line-clamp-1 block mt-1">
                             Regarding:{" "}
                             <span className="font-sans font-semibold text-[var(--accent)]">
                               {e.car.year} {e.car.make} {e.car.model}
                             </span>{" "}
-                            — {fmt(e.car.price)}
+                            — {formatCarPrice(e.car.price)}
                           </Link>
                         </div>
                         <div className="flex items-center gap-3">
@@ -407,9 +407,9 @@ export default function AccountTabs({ tab: init, user, savedCars, enquiries }) {
                         {(() => {
                           // Follow-up goes to the seller of this car, not the
                           // BIDGARI office, whenever their row has a number.
-                          const sellerTel = e.dealer.phone || PUBLIC_SUPPORT_PHONE;
-                          const sellerWa = e.dealer.whatsapp || e.dealer.phone || PUBLIC_SUPPORT_WHATSAPP;
-                          const sellerName = e.dealer.phone || e.dealer.whatsapp ? e.dealer.name : "BIDGARI";
+                          const sellerTel = e.dealer?.phone || PUBLIC_SUPPORT_PHONE;
+                          const sellerWa = e.dealer?.whatsapp || e.dealer?.phone || PUBLIC_SUPPORT_WHATSAPP;
+                          const sellerName = e.dealer?.phone || e.dealer?.whatsapp ? e.dealer.name : "BIDGARI";
                           return (
                             <>
                               {sellerTel && telHrefFromMsisdn(sellerTel) ? (

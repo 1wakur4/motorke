@@ -78,7 +78,7 @@ export default async function UserPublicProfilePage({ params }) {
           lat: true, lng: true, openHours: true,
           // Shop branding. A dealership's own logo and yard photo take over the
           // profile header; a private seller has none, so their avatar stays.
-          logoUrl: true, bannerUrl: true, phone: true, whatsapp: true, email: true,
+          logoUrl: true, bannerUrl: true, phone: true, whatsapp: true,
           website: true, instagramUrl: true, facebookUrl: true, tiktokUrl: true,
           responseTime: true, description: true, verified: true,
         },
