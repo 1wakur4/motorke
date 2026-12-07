@@ -237,10 +237,10 @@ export default function Navbar({ user, navCounts }) {
   return (
     <>
       {/* ─── DESKTOP: utility row (logo · search · Kenya time · auth) ─── */}
-      <header className="hidden md:block sticky top-0 z-[100] bg-surface shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+      <header className="hidden md:block sticky top-0 z-[100] bg-surface">
         <div className="border-b border-border bg-surface">
           <div className="home-shell">
-            <div className="flex h-[88px] items-center justify-between gap-6 lg:h-[96px]">
+            <div className="flex h-[68px] items-center justify-between gap-6">
               <Link
                 href="/"
                 onClick={(e) => navigateTo("/", e)}
@@ -342,7 +342,7 @@ export default function Navbar({ user, navCounts }) {
                   <Link
                     href="/signup"
                     onClick={(e) => navigateTo("/signup", e)}
-                    className="inline-flex h-[32px] items-center justify-center bg-[var(--accent)] px-4 text-[12px] font-bold uppercase tracking-wide text-[var(--on-accent)] shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-colors hover:brightness-105"
+                    className="inline-flex h-[32px] items-center justify-center bg-[var(--accent)] px-4 text-[12px] font-bold uppercase tracking-wide text-[var(--on-accent)] transition-all duration-300 ease-in-out hover:brightness-110 hover:scale-[1.02]"
                   >
                     Register
                   </Link>
@@ -354,9 +354,9 @@ export default function Navbar({ user, navCounts }) {
       </div>
 
       {/* ─── DESKTOP: light nav band with hover menus ─── */}
-      <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
+      <div className="hidden md:block bg-[var(--surface)]">
         <div className="home-shell">
-          <div className="flex h-[34px] items-stretch text-[var(--text)]">
+          <div className="flex h-[38px] items-stretch text-[var(--text)]">
             {NAV_TABS.map((tab) => (
               <DesktopTab
                 key={tab.label}
@@ -393,7 +393,7 @@ export default function Navbar({ user, navCounts }) {
       </header>
 
       {/* ─── MOBILE header ─── */}
-      <nav className="md:hidden sticky top-0 z-[100] flex flex-col w-full border-b border-border bg-surface shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+      <nav className="md:hidden sticky top-0 z-[100] flex flex-col w-full bg-surface">
         <div className="w-full px-4">
           <div className="flex items-center justify-between gap-4 min-w-0 h-16">
             <Link
@@ -722,13 +722,21 @@ function DesktopTab({ label, href, triangle, active, onHover, onLeave, onClick, 
         href={href}
         onClick={onClick}
         className={clsx(
-          "relative flex w-full items-center justify-center gap-1.5 px-3 text-[14px] font-medium uppercase tracking-[0.04em] transition-all",
+          "relative flex w-full items-center justify-center gap-1.5 px-3 text-[13px] font-semibold uppercase tracking-[-0.01em] transition-all duration-300 ease-in-out",
           active
-            ? "bg-[var(--accent-wash)] text-[var(--accent)]"
-            : "hover:bg-[var(--surface-hover)] hover:text-[var(--accent)]"
+            ? "text-[var(--accent-text)]"
+            : "hover:text-[var(--accent-text)]"
         )}
       >
         {label}
+        {/* Underline bar lives on the band edge, not behind the label. */}
+        <span
+          aria-hidden
+          className={clsx(
+            "absolute inset-x-3 bottom-0 h-[2px] origin-left bg-[var(--accent)] transition-transform duration-300 ease-in-out",
+            active ? "scale-x-100" : "scale-x-0",
+          )}
+        />
         {triangle && (
           <span
             className="mb-[2px] inline-block h-0 w-0 border-x-[4px] border-t-[5px] border-x-transparent border-t-current"

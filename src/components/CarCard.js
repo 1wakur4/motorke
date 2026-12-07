@@ -139,7 +139,7 @@ export default function CarCard({
   if (layout === "compact") {
     return (
       <article
-        className="group flex items-stretch bg-surface border overflow-hidden transition-colors duration-300"
+        className="mk-card mk-card--framed group flex items-stretch overflow-hidden"
         style={{ borderColor, touchAction: "manipulation" }}
       >
         <Link
@@ -190,7 +190,7 @@ export default function CarCard({
   if (isList) {
     return (
       <article
-        className="group flex flex-col bg-surface border overflow-hidden transition-colors duration-300"
+        className="mk-card mk-card--framed group flex flex-col overflow-hidden"
         style={{ borderColor, touchAction: "manipulation" }}
         {...(boost.active
           ? {
@@ -483,7 +483,7 @@ function PremiumGridCard({
       : titleWords;
 
   return (
-    <article className="group relative flex flex-col">
+    <article className="mk-card group relative flex flex-col overflow-hidden pt-0 pb-2.5">
       <Link
         href={listingHref}
         onClick={() => onCarClick("card")}
@@ -523,24 +523,28 @@ function PremiumGridCard({
             </div>
           )}
 
-          {/* Days pill + price, on the image's bottom-left over a scrim —
-              C&B's bid-bar layout without the bid. */}
-          <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2.5 pb-2 pt-8">
+          {/* Time on market, anchored to the photo. The price used to live here
+              in white over a scrim, which made every card a price sticker; the
+              ledger line below is where it belongs. */}
+          <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-7">
             {daysOnMarket && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
                 <Clock className="h-3 w-3" aria-hidden />
                 {daysOnMarket}
               </span>
             )}
-            <span className={clsx("min-w-0 truncate font-bold tabular-nums tracking-tight text-white", feed ? "text-[15px]" : "text-[13.5px]")}>
-              {formatCarPrice(car)}
-            </span>
             {car.negotiable === true && (
               <span className="ml-auto shrink-0 text-[9.5px] font-bold uppercase tracking-[0.12em] text-white/75">
                 Negotiable
               </span>
             )}
           </div>
+
+          {/* Origin, bottom-left on the photo — the facet Kenyan buyers actually
+              ask about, and the one BIDGARI's copy keeps promising. */}
+          <span className="mk-flag mk-flag--muted">
+            {car.imported ? "Foreign import" : "Locally used"}
+          </span>
 
           {shownBadges.length > 0 && (
             <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
@@ -567,12 +571,22 @@ function PremiumGridCard({
         </div>
       </Link>
 
-      <div className="flex items-start justify-between gap-1.5 px-1 pt-2.5 pb-0.5">
+      <div className="flex items-start justify-between gap-1.5 px-3 pt-2.5 pb-0.5">
         <Link
           href={listingHref}
           onClick={() => onCarClick("card_text")}
           className="min-w-0 flex-1"
         >
+          {/* The ledger line: price above a hairline, in the accent, tabular.
+              Every card used to lead with the photo and shout the price in
+              white over it; a signed-document order (figure, rule, then the
+              thing it describes) is quieter and lines up down a column. */}
+          <p className="mk-price-rule mk-price mb-2 text-[17px] font-extrabold leading-none text-[var(--accent-text)]">
+            {formatCarPrice(car)}
+            {car.dutyPaid && (
+              <span className="mk-sup ml-1.5 align-middle">Duty paid</span>
+            )}
+          </p>
           <h3
             className={clsx(
               "line-clamp-2 font-bold leading-snug tracking-tight text-text",

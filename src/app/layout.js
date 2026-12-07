@@ -17,7 +17,7 @@ import PendingSwap from "@/components/PendingSwap";
 import CarDetailSkeleton from "@/components/CarDetailSkeleton";
 import { CarNavPendingProvider } from "@/components/CarNavPending";
 import { Suspense } from "react";
-import { Lato, Montserrat } from "next/font/google";
+import { Onest } from "next/font/google";
 
 import { BRAND_HEADER_LOGO, BRAND_OG_IMAGE, getSiteOrigin } from "@/lib/site-url";
 import { IMAGE_BASE_URL } from "@/lib/image-host";
@@ -28,17 +28,18 @@ const IMAGE_ORIGIN = IMAGE_BASE_URL
   ? IMAGE_BASE_URL.replace(/\/+$/, "").replace(/^(https?:\/\/[^/]+).*$/, "$1")
   : "";
 
-const lato = Lato({
+/* One grotesque for the whole site — the single loudest thing Peach Cars does,
+   and the reason its pages read as one voice instead of a stack of widgets.
+   Onest is the Google-hosted near-equivalent of Satoshi (which is Fontshare
+   only), and next/font self-hosts it at build time like the Lato/Montserrat
+   pair it replaces. --font-heading stays a separate variable so the
+   font-heading / font-display utilities keep resolving. */
+const onest = Onest({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["400", "700"],
-  display: "swap",
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["500", "600", "700"],
+  // Same family for headings; see the note above.
+  fallback: ["system-ui", "sans-serif"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -227,7 +228,7 @@ export default async function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }}
         />
       </head>
-      <body className={`${lato.variable} ${montserrat.variable} bg-background text-text min-h-screen antialiased flex flex-col font-sans`}>
+      <body className={`${onest.variable} bg-background text-text min-h-screen antialiased flex flex-col font-sans`}>
         <PWARegister />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
         <AuthModalProvider>

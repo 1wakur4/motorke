@@ -4,7 +4,9 @@
 @tailwind utilities;
 
 :root {
-  --font-heading: 'Montserrat', system-ui, -apple-system, sans-serif;
+  /* next/font self-hosts Onest under this exact family name (see layout.js);
+     --font-sans is the variable it injects. One voice for the whole site. */
+  --font-heading: 'Onest', system-ui, -apple-system, sans-serif;
   color-scheme: light;
   /* BIDGARI Light Theme — Clean Marketplace
      Light is the default and the reference design. Dark is opt-in via the
@@ -12,7 +14,9 @@
      by re-declaring these same variables — never by `dark:` classes on
      components. Anything that must look right in both themes has to consume a
      token: a hardcoded #hex or bg-zinc-* is a dark-mode bug waiting to happen. */
-  --bg:              #f6f6f4;
+  /* Cool enough that a borderless white card still reads as a card. Peach
+     uses #f3f4f6; this is the same trick with green in it instead of blue. */
+  --bg:              #edeeea;
   --bg-elevated:     #ffffff;
   --surface:         #ffffff;
   --surface-overlay: #f3f4f6;
@@ -77,18 +81,33 @@
 
   --text:            #18181b;
   --text-secondary:  #3f3f46;
-  --text-muted:      #71717a;
-  --text-dim:        #6b7280;
+  /* Both were tuned for the old #f6f6f4 canvas. The grey is darker now (that
+     is what lets a borderless card read as a card), and on it #71717a fell to
+     4.15:1 — these two tokens are used directly on the canvas in breadcrumbs,
+     spec lines and eyebrow labels, so they carry the difference. */
+  --text-muted:      #63636b;
+  --text-dim:        #5f6673;
   --text-ghost:      #d1d5db;
 
   --border:          rgba(17, 24, 39, 0.1);
   --border-strong:   rgba(17, 24, 39, 0.18);
   --border-subtle:   rgba(17, 24, 39, 0.05);
 
-  --radius-sm:  8px;
-  --radius:     8px;
-  --radius-lg:  8px;
-  --radius-xl:  8px;
+  /* "Handover Flat" corners: 10px on everything you can tap or read as a
+     unit, pills for anything you choose. Peach Cars uses one radius, not a
+     ladder, which is most of why it looks calm. */
+  --radius-sm:  6px;
+  --radius:     10px;
+  --radius-lg:  10px;
+  --radius-xl:  14px;
+  --radius-pill: 9999px;
+
+  /* Hairline that sits over a price (see .mk-price-rule) and divides a count
+     from its label inside a pill. Not a card border — cards have none. */
+  --rule:        rgba(17, 24, 39, 0.14);
+  /* The tinted band behind the search desk. Reads as "counter", not "panel". */
+  --tint:        rgba(6, 105, 28, 0.05);
+  --tint-border: rgba(6, 105, 28, 0.14);
 
   /* Aliases kept so existing call sites resolve; they must not drift. */
   --mk-primary:      var(--accent);
@@ -118,6 +137,9 @@
   --card-bg-hover:   #242424;
   --card-border:     rgba(255, 255, 255, 0.06);
   --card-border-hover: rgba(255, 255, 255, 0.12);
+  --rule:            rgba(255, 255, 255, 0.14);
+  --tint:            rgba(34, 197, 94, 0.08);
+  --tint-border:     rgba(34, 197, 94, 0.22);
 
   --brand:           #f7f6f3;
   --brand-muted:     #a1a1aa;
@@ -244,7 +266,7 @@ html { overscroll-behavior-y: contain; }
 .no-scrollbar, .no-scrollbar > * { -webkit-overflow-scrolling: touch; }
 
 body {
-  font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -256,6 +278,7 @@ body {
 /* ─── Typography ─── */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
+  /* Tight, not tracked-out: the whole site is one grotesque now. */
   letter-spacing: -0.02em;
   color: var(--text);
   font-weight: 800;
@@ -634,19 +657,162 @@ h1, h2, h3, h4, h5, h6 {
 }
 } /* end @layer components — buttons */
 
-/* ─── Cards ─── */
+/* ─── Cards ────────────────────────────────────────────────────────────
+   "Handover Flat": a listing card has no border and no shadow. On a cool
+   grey canvas a white rectangle is already an edge, and hairlines around
+   every card turn the grid into a spreadsheet. Separation comes from the
+   canvas; feedback on hover comes from the image and a left accent bar —
+   the card itself never lifts, because a lifted card is a card asking you
+   to click it twice. */
 .mk-card {
+  position: relative;
   background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  transition: background 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: manipulation;
 }
-.mk-card:hover {
-  border-color: var(--card-border-hover);
-  background: var(--card-bg-hover);
-  transform: translateY(-2px);
+.mk-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
 }
+.mk-card:hover {
+  background: var(--card-bg);
+  transform: none;
+}
+.mk-card:hover::before { opacity: 1; }
+/* Cards that sit inside another white surface (dashboards, sidebars) still
+   need an edge — they opt back in rather than everything else opting out. */
+.mk-card--framed {
+  border: 1px solid var(--card-border);
+}
+.mk-card--framed:hover { border-color: var(--card-border-hover); }
+
+/* ─── Choices: pills ─────────────────────────────────────────────────
+   Anything you tap to narrow a list is a pill; anything that navigates is a
+   10px rectangle. Peach runs its whole browse UI on this rule and it is the
+   single biggest reason it reads as calm. */
+.mk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: all 0.3s ease-in-out;
+}
+.mk-pill:hover { border-color: var(--accent); color: var(--accent-text); }
+.mk-pill[aria-pressed="true"],
+.mk-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+/* Count behind a hairline, inside the pill: "All cars | 1,087". */
+.mk-pill .mk-count {
+  padding-left: 0.625rem;
+  border-left: 1px solid currentColor;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+/* A row of mutually exclusive pills shares one tinted track. */
+.mk-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-overlay);
+}
+.mk-seg .mk-pill { border-color: transparent; background: transparent; }
+.mk-seg .mk-pill:hover { background: var(--surface); }
+.mk-seg .mk-pill[aria-pressed="true"],
+.mk-seg .mk-pill.is-active { background: var(--accent); }
+
+/* ─── Prices and figures ─────────────────────────────────────────────
+   Tabular numerals so a column of KES figures lines up, and a rule over the
+   price on the card: BIDGARI's promise is the handover paperwork, so the
+   card should look like a signed document rather than a market sticker. */
+.mk-num,
+.mk-price {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.mk-price-rule {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.5rem;
+}
+/* Status flag anchored to the photo, not floated over the text block. */
+.mk-flag {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.mk-flag--muted { background: var(--brand-ink); color: #fff; }
+/* Superscript tag on a nav item or pill (Peach's "New"). */
+.mk-sup {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  vertical-align: 0.28em;
+}
+
+/* ─── Search desk ────────────────────────────────────────────────────
+   The finder is a counter you lean on: a tinted band, a borderless input cut
+   into it, and a solid square action button at the end of the row. */
+.mk-desk {
+  background: var(--tint);
+  border: 1px solid var(--tint-border);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+}
+.mk-desk-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.3s ease-in-out;
+}
+.mk-desk-input:focus { outline: none; border-color: var(--accent); }
+.mk-desk-input::placeholder { color: var(--text-dim); }
 
 /* ─── Public overflow scrollers ─── */
 .scroll-touch { -webkit-overflow-scrolling: touch; }

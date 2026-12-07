@@ -92,7 +92,7 @@ function buildChips(query, values) {
   return chips;
 }
 
-export default function CarsListingView({ query, initialCars, initialTotal, allColors = [] }) {
+export default function CarsListingView({ query, initialCars, initialTotal, allColors = [], priceBands }) {
   const sp = new URLSearchParams(query || "");
 
   const search = sp.get("search") || "";
@@ -214,7 +214,7 @@ export default function CarsListingView({ query, initialCars, initialTotal, allC
         </div>
       )}
 
-      <CarsBudgetFilter />
+      <CarsBudgetFilter priceBands={priceBands} total={initialTotal} />
 
       <CarsAdvancedFilters colors={allColors} />
 

@@ -53,6 +53,12 @@ module.exports = {
         // Translucent white (light theme) / near-black (dark theme) glass.
         // Supports Tailwind alpha modifiers: bg-glass/60.
         glass: "rgb(var(--glass-rgb) / <alpha-value>)",
+        // "Handover Flat": the tinted counter band, the hairline over a price,
+        // and the label colour that sits on an accent fill.
+        tint: "var(--tint)",
+        rule: "var(--rule)",
+        "on-accent": "var(--on-accent)",
+        "accent-text": "var(--accent-text)",
         slate: {
           950: "#020617",
           900: "#0f172a",
@@ -80,15 +86,19 @@ module.exports = {
         'sm':  ['0.875rem', { lineHeight: '1.5rem' }],
         'base': ['1rem', { lineHeight: '1.75rem' }],
       },
+      /* "Handover Flat" geometry: one 10px corner for cards, inputs and CTAs,
+         pills for anything you choose from a set. The previous map pinned every
+         step to 4px, which is why nothing on the site looked like a unit. */
       borderRadius: {
-        'sm':   '4px',
-        'DEFAULT': '4px',
-        'md':   '4px',
-        'lg':   '4px',
-        'xl':   '4px',
-        '2xl': '4px',
-        '3xl': '4px',
-        '4xl': '4px',
+        'sm':   '6px',
+        'DEFAULT': '8px',
+        'md':   '8px',
+        'lg':   '10px',
+        'xl':   '10px',
+        '2xl':  '10px',
+        '3xl':  '12px',
+        '4xl':  '16px',
+        'pill': '9999px',
         'full': '9999px',
       },
       boxShadow: {

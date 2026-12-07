@@ -143,7 +143,7 @@ export default async function CarsPage() {
     ...(PUBLIC_ONLY_VERIFIED_DEALERS && { dealer: { verified: true } }),
   };
 
-  const [{ cars: initialCars, total }, , allColors] = await Promise.all([
+  const [{ cars: initialCars, total }, counts, allColors] = await Promise.all([
     getCachedCarsPage(JSON.stringify(where), "newest"),
     getBrowseInventoryCounts(),
     getAllColors(),
@@ -157,7 +157,12 @@ export default async function CarsPage() {
             footer only appears when you scroll hard enough. No sidebar,
             no breadcrumb strip. */}
         <div className="min-w-0">
-          <CarsListingRoot initialCars={initialCars} initialTotal={total} allColors={allColors} />
+          <CarsListingRoot
+            initialCars={initialCars}
+            initialTotal={total}
+            allColors={allColors}
+            priceBands={counts.priceBands}
+          />
         </div>
       </div>
     </div>

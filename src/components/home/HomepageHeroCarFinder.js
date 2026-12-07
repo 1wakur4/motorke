@@ -6,8 +6,10 @@ import { Search } from "lucide-react";
 import { BRANDS } from "@/lib/browse-catalog";
 import { trackUiEvent } from "@/lib/analytics";
 
+/* Borderless white controls cut into the tinted desk band — the desk supplies
+   the edge, so each field doesn't need its own hairline. */
 const selectCls =
-  "w-full appearance-none border border-border bg-surface px-3 py-2.5 pr-8 text-[12px] font-semibold text-text outline-none focus:border-[var(--accent)] rounded-lg bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%223%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')] bg-no-repeat bg-[right_0.6rem_center]";
+  "mk-desk-input !h-auto w-full appearance-none border-0 px-3 py-2.5 pr-8 text-[12px] font-semibold text-text outline-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%223%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')] bg-no-repeat bg-[right_0.6rem_center]";
 
 const labelCls = "text-[9px] font-black uppercase tracking-[0.16em] text-dim";
 
@@ -67,10 +69,9 @@ export default function HomepageHeroCarFinder({ embedded = false, className = ""
     <div
       className={
         embedded
-          ? `h-full w-full rounded-xl border border-border bg-surface p-3 sm:p-4 shadow-sm ${className}`.trim()
-          : `mt-8 sm:mt-10 lg:mt-12 w-full max-w-4xl mx-auto rounded-2xl border border-border bg-surface p-4 sm:p-5 md:p-6 shadow-sm ${className}`.trim()
+          ? `mk-desk !p-3 sm:!p-4 h-full w-full ${className}`.trim()
+          : `mk-desk mt-8 sm:mt-10 lg:mt-12 w-full max-w-4xl mx-auto ${className}`.trim()
       }
-      style={{ borderRadius: "var(--radius)" }}
     >
       <p
         className={`text-[10px] font-black uppercase tracking-[0.2em] text-[var(--accent)] mb-1 ${
