@@ -75,7 +75,7 @@ function AdvancedInner({ colors = [] }) {
           <SlidersHorizontal className="h-4 w-4 text-dim" />
           Advanced filters
           {activeCount > 0 && (
-            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--on-accent)]">
               {activeCount}
             </span>
           )}

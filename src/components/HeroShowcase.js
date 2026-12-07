@@ -52,7 +52,7 @@ export default function HeroShowcase({ items }) {
                 priority={!saveData}
               />
               <div className="absolute top-3 left-3">
-                <span className="bg-[var(--accent)] text-white text-[8px] font-bold px-2 py-1 uppercase tracking-widest" style={{ borderRadius: '1px' }}>
+                <span className="bg-[var(--accent)] text-[var(--on-accent)] text-[8px] font-bold px-2 py-1 uppercase tracking-widest" style={{ borderRadius: '1px' }}>
                   Featured Listing
                 </span>
               </div>

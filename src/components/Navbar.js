@@ -11,6 +11,7 @@ import { clsx } from "clsx";
 import useDebouncedSearch from "@/hooks/useDebouncedSearch";
 import SearchSuggestions from "@/components/SearchSuggestions";
 import NotificationsBell from "@/components/NotificationsBell";
+import ThemeToggle from "@/components/ThemeToggle";
 
 import { trackUiEvent } from "@/lib/analytics";
 import BrandLogo from "@/components/BrandLogo";
@@ -273,6 +274,7 @@ export default function Navbar({ user, navCounts }) {
             </div>
 
             <div className="flex shrink-0 items-center gap-3 lg:gap-4">
+              <ThemeToggle className="hidden sm:inline-flex" />
               <Link
                 href="/contact"
                 onClick={(e) => navigateTo("/contact", e)}
@@ -292,7 +294,7 @@ export default function Navbar({ user, navCounts }) {
                       {user.avatarUrl ? (
                         <img src={user.avatarUrl} alt="" className="h-5 w-5 rounded-full object-cover ring-2 ring-border" />
                       ) : (
-                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[9px] font-bold uppercase text-white">
+                        <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[9px] font-bold uppercase text-[var(--on-accent)]">
                           {user.name?.[0]}
                         </div>
                       )}
@@ -340,7 +342,7 @@ export default function Navbar({ user, navCounts }) {
                   <Link
                     href="/signup"
                     onClick={(e) => navigateTo("/signup", e)}
-                    className="inline-flex h-[32px] items-center justify-center bg-[var(--accent)] px-4 text-[12px] font-bold uppercase tracking-wide text-white shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-colors hover:brightness-105"
+                    className="inline-flex h-[32px] items-center justify-center bg-[var(--accent)] px-4 text-[12px] font-bold uppercase tracking-wide text-[var(--on-accent)] shadow-[0_1px_2px_rgba(0,0,0,0.2)] transition-colors hover:brightness-105"
                   >
                     Register
                   </Link>
@@ -405,6 +407,7 @@ export default function Navbar({ user, navCounts }) {
             </Link>
 
             <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setMobileSearch(true)}
@@ -536,7 +539,7 @@ export default function Navbar({ user, navCounts }) {
                       className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-border"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold uppercase text-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-sm font-bold uppercase text-[var(--on-accent)]">
                       {user.name?.[0] ?? "?"}
                     </div>
                   )}

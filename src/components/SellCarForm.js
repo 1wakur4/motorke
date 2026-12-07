@@ -128,7 +128,7 @@ export default function SellCarForm() {
                 ×
               </button>
               {i === 0 && (
-                <span className="absolute bottom-1 left-1 text-[9px] font-black uppercase tracking-widest bg-[var(--accent)] text-black px-1.5 py-0.5 rounded">
+                <span className="absolute bottom-1 left-1 text-[9px] font-black uppercase tracking-widest bg-[var(--accent)] text-[var(--on-accent)] px-1.5 py-0.5 rounded">
                   Cover
                 </span>
               )}
@@ -138,7 +138,7 @@ export default function SellCarForm() {
                 </span>
               )}
               {p.status === "done" && (
-                <span className="absolute inset-x-0 bottom-0 bg-[var(--accent)] text-black text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5">
+                <span className="absolute inset-x-0 bottom-0 bg-[var(--accent)] text-[var(--on-accent)] text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5">
                   Sent
                 </span>
               )}

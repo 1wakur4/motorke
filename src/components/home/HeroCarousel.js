@@ -133,7 +133,7 @@ export default function HeroCarousel({ cars = [] }) {
             </span>
             <Link
               href={carListingPath(featured)}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-white transition hover:bg-accent-hover"
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-[var(--on-accent)] transition hover:bg-accent-hover"
             >
               View listing
               <ArrowUpRight className="h-4 w-4" />

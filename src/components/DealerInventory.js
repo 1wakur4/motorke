@@ -76,7 +76,7 @@ export default function DealerInventory({ cars, dealerSlug }) {
                onClick={() => setActiveFilter(make)}
                className={`px-4 py-2.5 shrink-0 text-[10px] font-bold uppercase tracking-widest transition-all border rounded-xl ${
                  activeFilter === make
-                   ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                   ? "bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]"
                     : "bg-surface text-muted border-border hover:border-strong"
                }`}
              >
@@ -161,7 +161,7 @@ export default function DealerInventory({ cars, dealerSlug }) {
                         onClick={() => setPage(p)}
                         className={`w-9 h-9 text-[11px] font-black rounded-xl ${
                           p === page
-                            ? "bg-[var(--accent)] text-white"
+                            ? "bg-[var(--accent)] text-[var(--on-accent)]"
                             : "bg-surface-overlay text-muted"
                         }`}
                       >

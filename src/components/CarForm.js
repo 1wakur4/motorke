@@ -955,7 +955,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
         </a>
         <button type="button" disabled={publishBlocked}
           onClick={() => { if (publishBlocked) return; formRef.current?.requestSubmit(); }}
-          className="flex-[1.35] inline-flex items-center justify-center gap-1.5 px-3 py-3 bg-[var(--accent)] disabled:opacity-45 text-white font-black rounded-md text-[10px] uppercase tracking-wider"
+          className="flex-[1.35] inline-flex items-center justify-center gap-1.5 px-3 py-3 bg-[var(--accent)] disabled:opacity-45 text-[var(--on-accent)] font-black rounded-md text-[10px] uppercase tracking-wider"
         >
           {submitting ? "Saving…" : isEdit ? "Save" : "Publish"}
           {!submitting && <Check size={14} aria-hidden />}
@@ -1382,7 +1382,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
           </a>
           <button type="submit" disabled={publishBlocked}
             title={publishBlocked && !submitting && !uploading ? "Complete required fields" : undefined}
-            className="px-6 py-2.5 bg-[var(--accent)] hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed text-white font-black rounded-md text-[11px] uppercase tracking-wider inline-flex items-center gap-2"
+            className="px-6 py-2.5 bg-[var(--accent)] hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed text-[var(--on-accent)] font-black rounded-md text-[11px] uppercase tracking-wider inline-flex items-center gap-2"
           >
             {submitting ? "Saving..." : isEdit ? "Save" : "Publish"}
             {!submitting && <Check size={15} />}

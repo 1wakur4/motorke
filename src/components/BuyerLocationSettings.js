@@ -125,7 +125,7 @@ export default function BuyerLocationSettings({ initialLat, initialLng }) {
         <button
           onClick={handleUseCurrentLocation}
           disabled={loading}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent)] text-white font-bold text-sm hover:bg-[var(--accent-hover)] disabled:opacity-50 transition rounded-xl"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent)] text-[var(--on-accent)] font-bold text-sm hover:bg-[var(--accent-hover)] disabled:opacity-50 transition rounded-xl"
         >
           {loading ? (
             <>

@@ -77,7 +77,7 @@ export default function InventorySharePrompt({ car, whatsappHrefByTemplate }) {
             onClick={() => setTemplate(item.key)}
             className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] transition-colors ${
               template === item.key
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                 : "border-[#ddd4c8] bg-surface text-muted hover:text-text"
             }`}
           >

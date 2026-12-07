@@ -80,7 +80,7 @@ export default async function LuxuryPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero */}
-      <section className="relative h-[85vh] min-h-[600px] max-h-[900px] overflow-hidden bg-[var(--brand-navy)]">
+      <section className="relative h-[85vh] min-h-[600px] max-h-[900px] overflow-hidden bg-[var(--hero-scrim)]">
         {/* Background image */}
         {heroImage ? (
           <Image
@@ -92,7 +92,7 @@ export default async function LuxuryPage() {
             sizes="100vw"
           />
         ) : (
-          <div className="absolute inset-0 bg-[var(--brand-navy)]" />
+          <div className="absolute inset-0 bg-[var(--hero-scrim)]" />
         )}
 
         {/* Overlays */}

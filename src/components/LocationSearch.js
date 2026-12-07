@@ -148,7 +148,7 @@ export default function LocationSearch() {
 
           <button 
             type="submit" 
-            className="h-11 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white px-5 sm:px-8 rounded-2xl font-black text-sm transition-all duration-300 w-full sm:w-auto"
+            className="h-11 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] px-5 sm:px-8 rounded-2xl font-black text-sm transition-all duration-300 w-full sm:w-auto"
           >
             Search
           </button>

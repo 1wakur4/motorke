@@ -68,7 +68,7 @@ export default function CompareSpecsMatrix({
                     onClick={() => setActiveMobileSlot(idx)}
                     className={`shrink-0 px-3 py-2.5 text-[10px] font-bold uppercase tracking-widest border transition-colors shadow-sm ${
                       activeMobileSlot === idx
-                        ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                        ? "bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]"
                         : "bg-surface border-border text-muted"
                     }`}
                     style={{ borderRadius: "var(--radius)" }}
@@ -213,7 +213,7 @@ export default function CompareSpecsMatrix({
                           {car.make} {car.model}
                         </h3>
                         {overallWinner?.id === car.id && (
-                          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--accent)] text-white text-[8px] font-black uppercase tracking-[0.2em] px-3 py-1 shadow-xl z-20 border border-white/20" style={{ borderRadius: '20px' }}>
+                          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--accent)] text-[var(--on-accent)] text-[8px] font-black uppercase tracking-[0.2em] px-3 py-1 shadow-xl z-20 border border-white/20" style={{ borderRadius: '20px' }}>
                             Top Pick
                           </div>
                         )}

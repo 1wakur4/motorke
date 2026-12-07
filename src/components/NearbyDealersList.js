@@ -71,7 +71,7 @@ export default function NearbyDealersList() {
 
   const btnBase =
     "inline-flex items-center justify-center gap-1.5 rounded-md border text-[10px] font-bold uppercase tracking-[0.1em] transition disabled:opacity-50";
-  const btnPrimary = `${btnBase} border-[var(--accent)] bg-[var(--accent)] text-white hover:opacity-90`;
+  const btnPrimary = `${btnBase} border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] hover:opacity-90`;
   const btnSecondary = `${btnBase} border-border bg-surface text-secondary hover:bg-surface-overlay`;
 
   return (

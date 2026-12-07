@@ -147,8 +147,8 @@ export default function NotificationsBell({ variant = "portal" }) {
           <span className={clsx(
             "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[11px] font-bold flex items-center justify-center",
             isAdmin || isNavbar
-              ? "bg-[var(--accent)] text-white border-2 border-white"
-              : "bg-[var(--accent)] text-white border-2 border-subtle"
+              ? "bg-[var(--accent)] text-[var(--on-accent)] border-2 border-white"
+              : "bg-[var(--accent)] text-[var(--on-accent)] border-2 border-subtle"
           )}>
             {Math.min(unreadCount, 99)}
           </span>

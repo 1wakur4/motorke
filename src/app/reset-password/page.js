@@ -101,12 +101,12 @@ export default function ResetPasswordPage() {
           </div>
 
           {!isValidRequest && (
-            <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+            <p className="mb-4 rounded-xl border border-[var(--accent-red-dim)] bg-[var(--accent-red-dim)] px-4 py-3 text-sm font-semibold text-[var(--accent-red)]">
               This reset link is invalid. Please request another password reset.
             </p>
           )}
 
-          {error && <p className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">{error}</p>}
+          {error && <p className="mb-4 rounded-xl border border-[var(--accent-red-dim)] bg-[var(--accent-red-dim)] px-4 py-3 text-sm font-semibold text-[var(--accent-red)]">{error}</p>}
           {success && <p className="mb-4 rounded-xl border border-accent-dim bg-accent-wash px-4 py-3 text-sm font-semibold text-[var(--accent)]">{success}</p>}
 
           <form onSubmit={handleSubmit} className="space-y-4">

@@ -38,7 +38,7 @@ function BudgetFilterInner() {
       onClick={onClick}
       className={`inline-flex min-h-8 items-center px-3 text-[12px] font-bold transition-colors ${
         isActive
-          ? "bg-accent text-white"
+          ? "bg-accent text-[var(--on-accent)]"
           : "border border-[var(--accent-dim)] bg-accent-wash text-accent hover:bg-accent-dim"
       }`}
       style={{ borderRadius: "999px" }}

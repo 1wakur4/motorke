@@ -140,7 +140,7 @@ export default function PushOptIn({ variant = "banner" }) {
             className={`shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold transition-colors ${
               subscribed
                 ? "bg-surface-overlay text-muted hover:bg-surface-overlay"
-                : "bg-accent text-white hover:bg-accent-hover"
+                : "bg-accent text-[var(--on-accent)] hover:bg-accent-hover"
             } disabled:opacity-50`}
           >
             {loading ? "..." : subscribed ? "Disable" : "Enable"}

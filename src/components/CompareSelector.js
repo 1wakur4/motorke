@@ -182,7 +182,7 @@ export function CompareButton({ car, className = "" }) {
       onClick={handleToggle}
       className={`relative h-11 sm:h-10 w-full sm:w-auto text-[10px] font-bold uppercase tracking-widest transition-all duration-500 overflow-hidden group rounded-xl ${
         selected
-          ? "bg-[var(--accent)] text-black px-6"
+          ? "bg-[var(--accent)] text-[var(--on-accent)] px-6"
           : cantAdd
             ? "bg-surface-hover border border-border text-muted px-4"
             : "bg-surface border border-border text-muted hover:text-text hover:border-border px-6 active:scale-95"

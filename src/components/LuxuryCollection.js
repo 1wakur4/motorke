@@ -46,7 +46,7 @@ export default function LuxuryCollection({ cars }) {
               onClick={() => setActive(f.value)}
               className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all duration-300 border ${
                 isActive
-                  ? "bg-[var(--accent)] text-white border-[var(--accent)]"
+                  ? "bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]"
                   : "bg-transparent text-secondary border-border hover:border-border-strong hover:text-text"
               }`}
             >

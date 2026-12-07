@@ -110,7 +110,7 @@ export default function LeadManager({ leads: initialLeads, countMap, currentStat
             <Link key={key} href={`/portal/leads?status=${key}&search=${currentSearch}`}
               className={`px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1 sm:gap-2 whitespace-nowrap flex-shrink-0 ${
                 currentStatus === key 
-                  ? "bg-accent text-white shadow-sm" 
+                  ? "bg-accent text-[var(--on-accent)] shadow-sm" 
                   : "text-zinc-400 hover:text-white hover:bg-glass/[0.03]"
               }`}>
               {label}
@@ -146,7 +146,7 @@ export default function LeadManager({ leads: initialLeads, countMap, currentStat
            </div>
            <p className="text-lg sm:text-xl font-bold text-white mb-2">No enquiries match your criteria</p>
            <p className="text-sm text-zinc-400 mb-6 max-w-xs mx-auto">Enquiries will appear here when customers express interest in your vehicles.</p>
-          <Link href="/portal/inventory" className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-[var(--accent)] text-white text-sm font-semibold rounded-xl transition-colors">
+          <Link href="/portal/inventory" className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-[var(--accent)] text-[var(--on-accent)] text-sm font-semibold rounded-xl transition-colors">
               View Inventory →
            </Link>
         </div>
@@ -237,11 +237,11 @@ export default function LeadManager({ leads: initialLeads, countMap, currentStat
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                          <a href={`tel:${lead.phone}`} className="flex items-center justify-center gap-2 bg-accent text-white text-xs font-semibold px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl hover:bg-[var(--accent)] transition-all shadow-sm">
+                          <a href={`tel:${lead.phone}`} className="flex items-center justify-center gap-2 bg-accent text-[var(--on-accent)] text-xs font-semibold px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl hover:bg-[var(--accent)] transition-all shadow-sm">
                             <Phone size={14} /> Call
                           </a>
                           {lead.phone && (
-                            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-accent text-white text-xs font-semibold px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl hover:bg-[var(--accent)] transition-all shadow-sm">
+                            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-accent text-[var(--on-accent)] text-xs font-semibold px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl hover:bg-[var(--accent)] transition-all shadow-sm">
                               <MessageCircle size={14} /> WhatsApp
                             </a>
                           )}
@@ -286,7 +286,7 @@ export default function LeadManager({ leads: initialLeads, countMap, currentStat
                             onKeyDown={e => e.key === "Enter" && addNote(lead.id)}
                           />
                           <button onClick={() => addNote(lead.id)} disabled={saving[`note_${lead.id}`] || !noteInputs[lead.id]?.trim()}
-                            className="absolute right-2 px-2 sm:px-3 py-1.5 bg-accent disabled:bg-glass/[0.03] text-white disabled:text-white rounded-xl text-xs font-semibold transition-all shadow-sm hover:bg-[var(--accent)]">
+                            className="absolute right-2 px-2 sm:px-3 py-1.5 bg-accent disabled:bg-glass/[0.03] text-[var(--on-accent)] disabled:text-[var(--on-accent)] rounded-xl text-xs font-semibold transition-all shadow-sm hover:bg-[var(--accent)]">
                             {saving[`note_${lead.id}`] ? "…" : "Save"}
                           </button>
                         </div>

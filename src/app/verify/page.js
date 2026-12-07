@@ -157,7 +157,7 @@ function VerifyForm() {
       {/* Success Message */}
       {successMsg && (
         <div className="mb-6 p-4 bg-accent-wash rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2 shadow-sm">
-          <div className="w-5 h-5 bg-[var(--accent)] rounded-full flex items-center justify-center text-white shrink-0 mt-0.5">
+          <div className="w-5 h-5 bg-[var(--accent)] rounded-full flex items-center justify-center text-[var(--on-accent)] shrink-0 mt-0.5">
             <Check size={14} strokeWidth={3} />
           </div>
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">{successMsg}</p>

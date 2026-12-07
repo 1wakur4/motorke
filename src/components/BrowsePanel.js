@@ -220,7 +220,7 @@ export default function BrowsePanel({ layout = "full", inventoryCounts = null })
         <button
           type="submit"
           aria-busy={loadingLoc}
-          className="absolute right-2 top-2 bottom-2 px-6 rounded-lg font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center min-w-[100px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
+          className="absolute right-2 top-2 bottom-2 px-6 rounded-lg font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center min-w-[100px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)]"
         >
           Search
         </button>

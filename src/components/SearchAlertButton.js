@@ -84,7 +84,7 @@ export default function SearchAlertButton({ filters = {} }) {
             style={{ borderRadius: "24px" }}
           >
             {/* Header */}
-            <div className="relative p-6 bg-[var(--accent)] text-white">
+            <div className="relative p-6 bg-[var(--accent)] text-[var(--on-accent)]">
               <button 
                 onClick={() => setIsOpen(false)}
                 className="absolute top-4 right-4 p-2 hover:bg-black/10 rounded-md transition-colors"

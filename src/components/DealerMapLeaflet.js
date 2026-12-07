@@ -78,7 +78,7 @@ export default function DealerMapLeaflet({ dealers, userLocation }) {
               : ''
           }
           ${dealer.verified ? '<p class="text-xs text-[var(--accent)] font-semibold">✓ Verified Dealer</p>' : ''}
-          <a href="/dealers/${dealer.slug}" class="inline-block mt-2 text-xs font-bold text-white bg-[var(--accent)] hover:brightness-110 px-3 py-1.5 rounded transition">
+          <a href="/dealers/${dealer.slug}" class="inline-block mt-2 text-xs font-bold text-[var(--on-accent)] bg-[var(--accent)] hover:brightness-110 px-3 py-1.5 rounded transition">
             View Profile
           </a>
         </div>

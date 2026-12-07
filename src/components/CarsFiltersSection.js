@@ -25,7 +25,7 @@ export default function CarsFiltersSection({ activeFilters, allMakes, hasActive 
           <SlidersHorizontal className="h-4 w-4 text-dim" aria-hidden />
           Filters
           {activeCount > 0 && (
-            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--on-accent)]">
               {activeCount}
             </span>
           )}

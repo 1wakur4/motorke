@@ -158,7 +158,7 @@ export default function HowToBuyPage() {
       <section className="px-4 sm:px-6 py-10 sm:py-14">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300">
               <Calculator className="h-6 w-6" />
             </div>
             <div>

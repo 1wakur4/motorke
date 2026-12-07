@@ -326,7 +326,7 @@ export default function CarsInfiniteGrid({
             aria-pressed={view === "grid"}
             className={
               view === "grid"
-                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-white transition-colors"
+                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)] transition-colors"
                 : "flex h-7 w-7 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:border-border"
             }
           >
@@ -339,7 +339,7 @@ export default function CarsInfiniteGrid({
             aria-pressed={view === "list"}
             className={
               view === "list"
-                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-white transition-colors"
+                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)] transition-colors"
                 : "flex h-7 w-7 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:border-border"
             }
           >
@@ -352,7 +352,7 @@ export default function CarsInfiniteGrid({
             aria-pressed={view === "compact"}
             className={
               view === "compact"
-                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-white transition-colors"
+                ? "flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)] transition-colors"
                 : "flex h-7 w-7 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:border-border"
             }
           >
@@ -423,7 +423,7 @@ export default function CarsInfiniteGrid({
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
               {cars.map((car, index) => (
                 <CarCard key={car.id} car={car} priority={index < 2} />
               ))}

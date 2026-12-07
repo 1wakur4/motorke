@@ -4,6 +4,11 @@ import { usePathname } from "next/navigation";
 import { Mail, MapPin, MessageCircle } from "lucide-react";
 import PushOptIn from "@/components/PushOptIn";
 import BrandLogo from "@/components/BrandLogo";
+import {
+  HOMEPAGE_BUDGET_LINKS,
+  HOMEPAGE_BODY_LINKS,
+  HOMEPAGE_POPULAR_SUV_LINKS,
+} from "@/lib/homepage-discovery-links";
 import { PUBLIC_SUPPORT_EMAIL, getSupportWhatsAppHref } from "@/lib/site-contact";
 
 const COLUMNS = [
@@ -125,6 +130,64 @@ export default function GlobalFooter() {
               </div>
             ))}
           </nav>
+        </div>
+
+        {/* Facet hubs. These links used to live in the homepage's budget-pill
+            and quick-chip blocks; the footer is on every page, so they are
+            crawled from more places than before, not fewer. */}
+        <div className="grid gap-x-8 gap-y-6 border-t border-border py-8 sm:grid-cols-3">
+          {[
+            { title: "Browse by budget", links: HOMEPAGE_BUDGET_LINKS },
+            { title: "Browse by body type", links: HOMEPAGE_BODY_LINKS },
+            { title: "Popular SUV searches", links: HOMEPAGE_POPULAR_SUV_LINKS },
+          ].map((group) => (
+            <div key={group.title} className="min-w-0">
+              <h4 className="mb-3 text-[10px] font-black uppercase tracking-[0.22em] text-dim">
+                {group.title}
+              </h4>
+              <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                {group.links.map((link) => (
+                  <li key={link.href} className="min-w-0">
+                    <Link
+                      href={link.href}
+                      className="text-[12px] font-medium leading-snug text-muted transition-colors hover:text-[var(--accent)]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Safety — the homepage used to carry this as its own section. It is
+            one promise and two links, so it lives where the trust links
+            already are. */}
+        <div className="border-t border-border py-8 sm:py-10">
+          <h3 className="text-[10px] font-black uppercase tracking-[0.22em] text-dim">
+            Don&rsquo;t get scammed
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[13px] leading-relaxed text-muted">
+            Car fraud in Kenya runs on deposits and ghost brokers. BIDGARI is built so
+            neither can touch you: every listing is physically inspected before it goes
+            live, money only moves at handover, and the same BIDGARI desk carries your
+            enquiry from first message to final paperwork.
+          </p>
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href="/safety"
+              className="text-[12px] font-black uppercase tracking-[0.14em] text-[var(--accent)] underline-offset-4 hover:underline"
+            >
+              Read the safety guide
+            </Link>
+            <Link
+              href="/report"
+              className="text-[12px] font-black uppercase tracking-[0.14em] text-muted transition-colors hover:text-[var(--accent-red)]"
+            >
+              Report a scam
+            </Link>
+          </div>
         </div>
 
         {/* Bottom bar */}

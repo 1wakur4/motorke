@@ -157,7 +157,7 @@ export default function SafetyPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {RED_FLAGS.map((flag, i) => (
               <div key={i} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-5 py-4">
-                <span className="text-[10px] font-black text-rose-600 mt-0.5 shrink-0">FLAG</span>
+                <span className="text-[10px] font-black text-rose-600 dark:text-rose-400 mt-0.5 shrink-0">FLAG</span>
                 <p className="text-xs sm:text-sm text-muted font-medium leading-relaxed">{flag}</p>
               </div>
             ))}

@@ -95,7 +95,7 @@ export default function DealerReviewForm({ dealerSlug, onReviewSubmitted }) {
         <button
           type="submit"
           disabled={loading || !rating}
-          className="w-full bg-[var(--accent)] text-white font-bold py-3 rounded-2xl hover:bg-[var(--accent-hover)] disabled:bg-surface-overlay transition-colors"
+          className="w-full bg-[var(--accent)] text-[var(--on-accent)] font-bold py-3 rounded-2xl hover:bg-[var(--accent-hover)] disabled:bg-surface-overlay transition-colors"
         >
           {loading ? "Submitting..." : "Submit Review"}
         </button>

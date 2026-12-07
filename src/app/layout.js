@@ -3,6 +3,7 @@ import "./globals.css";
 import { CompareProvider } from "@/components/CompareContext";
 import { AuthModalProvider } from "@/components/AuthModalProvider";
 import SiteChrome from "@/components/SiteChrome";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import ScrollToTop from "@/components/ScrollToTop";
 import { PWARegister } from "@/components/PWARegister";
 import AnalyticsBootstrap from "@/components/AnalyticsBootstrap";
@@ -228,6 +229,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body className={`${lato.variable} ${montserrat.variable} bg-background text-text min-h-screen antialiased flex flex-col font-sans`}>
         <PWARegister />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
         <AuthModalProvider>
         <SaveDataProvider>
         <SavedCarsProvider>
@@ -253,6 +255,7 @@ export default async function RootLayout({ children }) {
           <CookieConsent />
           <MobileTabBar />
           </AuthModalProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

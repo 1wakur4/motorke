@@ -270,7 +270,7 @@ export default function CarCard({
           <Link
             href={carListingPath(car)}
             onClick={() => onCarClick("card_detail")}
-            className="flex flex-1 items-center justify-center bg-[var(--accent)] px-3 py-2.5 text-[11px] font-black uppercase tracking-widest text-white transition-colors hover:bg-[var(--accent-hover)]"
+            className="flex flex-1 items-center justify-center bg-[var(--accent)] px-3 py-2.5 text-[11px] font-black uppercase tracking-widest text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             View Details
           </Link>
@@ -371,7 +371,7 @@ function PremiumGridCard({
     badges.push({ key: "feat", label: "Featured", cls: "bg-glass/90 text-text tracking-[0.14em]" });
   else if (boost.hot) badges.push({ key: "hot", label: "Hot", cls: "bg-red-600/95 text-white" });
   if (listedDays != null && listedDays <= 7)
-    badges.push({ key: "new", label: "New", cls: "bg-[var(--accent)] text-white" });
+    badges.push({ key: "new", label: "New", cls: "bg-[var(--accent)] text-[var(--on-accent)]" });
   if (car.condition === "NEW")
     badges.push({ key: "brand", label: "Brand new", cls: "bg-glass/85 text-text" });
   const shownBadges = badges.slice(0, 2);

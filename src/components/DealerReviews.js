@@ -142,7 +142,7 @@ export default function DealerReviews({
         {!viewer && (
           <div className="space-y-3">
             <p className="text-sm text-muted font-semibold">Sign in to rate this dealership and help other buyers choose confidently.</p>
-            <Link href="/login" className="inline-flex items-center bg-[var(--accent)] px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-white hover:bg-[var(--accent-hover)] transition-colors rounded-xl">
+            <Link href="/login" className="inline-flex items-center bg-[var(--accent)] px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors rounded-xl">
               Log In to Review
             </Link>
           </div>
@@ -187,7 +187,7 @@ export default function DealerReviews({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center bg-[var(--accent)] px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-white hover:bg-[var(--accent-hover)] disabled:bg-surface-overlay disabled:cursor-not-allowed transition-colors rounded-xl"
+              className="inline-flex items-center justify-center bg-[var(--accent)] px-4 py-2.5 text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:bg-surface-overlay disabled:cursor-not-allowed transition-colors rounded-xl"
             >
               {submitting ? "Saving..." : viewerReview ? "Update Review" : "Post Review"}
             </button>

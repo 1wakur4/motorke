@@ -84,7 +84,7 @@ export default function PartnerDealershipsSection({ dealers }) {
               >
                 {isFeatured && (
                   <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">
-                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-white shadow-md">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-3 py-1 text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--on-accent)] shadow-md">
                       <span className="text-amber-300" aria-hidden>
                         ★
                       </span>
@@ -178,7 +178,7 @@ export default function PartnerDealershipsSection({ dealers }) {
             href="/contact"
             eventName="homepage_partner_cta_click"
             eventPayload={{ area: "become_partner" }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[var(--accent)] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-sm transition-colors hover:bg-emerald-500"
+            className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-[var(--accent)] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-[var(--on-accent)] shadow-sm transition-colors hover:bg-emerald-500"
             style={{ borderRadius }}
           >
             Become a partner

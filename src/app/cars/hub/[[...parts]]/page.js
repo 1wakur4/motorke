@@ -568,7 +568,7 @@ export default async function CarHubPage({ params, searchParams }) {
             const active = isPriceActive(v);
             return (
               <Link key={v.label} href={toggleHref("price", v)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-border bg-surface text-muted hover:border-strong"}`}>
+                className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]" : "border-border bg-surface text-muted hover:border-strong"}`}>
                 {v.label}
               </Link>
             );
@@ -578,7 +578,7 @@ export default async function CarHubPage({ params, searchParams }) {
             const active = sp.fuelType === f;
             return (
               <Link key={f} href={toggleHref("fuelType", f)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-semibold capitalize transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-border bg-surface text-muted hover:border-strong"}`}>
+                className={`rounded-full border px-3 py-1 text-[11px] font-semibold capitalize transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]" : "border-border bg-surface text-muted hover:border-strong"}`}>
                 {f.toLowerCase()}
               </Link>
             );
@@ -588,7 +588,7 @@ export default async function CarHubPage({ params, searchParams }) {
             const active = sp.transmission === t;
             return (
               <Link key={t} href={toggleHref("transmission", t)}
-                className={`rounded-full border px-3 py-1 text-[11px] font-semibold capitalize transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-border bg-surface text-muted hover:border-strong"}`}>
+                className={`rounded-full border px-3 py-1 text-[11px] font-semibold capitalize transition-colors ${active ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]" : "border-border bg-surface text-muted hover:border-strong"}`}>
                 {t.toLowerCase()}
               </Link>
             );
@@ -686,7 +686,7 @@ export default async function CarHubPage({ params, searchParams }) {
             <p className="text-muted mb-6">Try the main inventory search. Stock changes daily.</p>
             <Link
               href="/cars"
-              className="inline-flex bg-[var(--accent)] text-white px-8 py-3 text-xs font-bold uppercase tracking-widest"
+              className="inline-flex bg-[var(--accent)] text-[var(--on-accent)] px-8 py-3 text-xs font-bold uppercase tracking-widest"
               style={{ borderRadius: "var(--radius)" }}
             >
               Browse all cars

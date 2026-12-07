@@ -97,11 +97,11 @@ export default function NikkyoStockCard({ car, priority = false, fill = false, s
           <p className="line-clamp-1 text-[14px] font-bold italic leading-tight tracking-tight text-[var(--brand-navy)]">
             {make}
           </p>
-          <p className="line-clamp-1 text-[14px] font-semibold leading-tight tracking-tight text-[#0066ff] underline-offset-2 group-hover:underline">
+          <p className="line-clamp-1 text-[14px] font-semibold leading-tight tracking-tight text-[var(--accent-text)] underline-offset-2 group-hover:underline">
             {model}
           </p>
           {car.marketAnalysis && (
-            <span className="mt-0.5 inline-flex w-max items-center rounded bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
+            <span className="mt-0.5 inline-flex w-max items-center rounded bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-[var(--on-accent)]">
               {car.marketAnalysis.label}
             </span>
           )}

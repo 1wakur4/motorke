@@ -137,12 +137,12 @@ export default function DealerBillingPlans({
                 ].join(" ")}
               >
                 {isPopular && (
-                  <span className="absolute -top-2.5 left-4 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-white">
+                  <span className="absolute -top-2.5 left-4 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[var(--on-accent)]">
                     Popular
                   </span>
                 )}
                 {isSuggested && !isPopular && (
-                  <span className="absolute -top-2.5 left-4 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-white">
+                  <span className="absolute -top-2.5 left-4 bg-[var(--accent)] px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-[var(--on-accent)]">
                     Fits your stock
                   </span>
                 )}

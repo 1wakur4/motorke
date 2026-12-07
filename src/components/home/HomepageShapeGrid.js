@@ -23,7 +23,7 @@ export default function HomepageShapeGrid({ heading = "Search by Shape" }) {
         </h2>
         <Link
           href="/cars"
-          className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white transition-colors hover:bg-[var(--accent-hover)]"
+          className="inline-flex shrink-0 items-center gap-1 rounded bg-[var(--accent)] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           More
         </Link>

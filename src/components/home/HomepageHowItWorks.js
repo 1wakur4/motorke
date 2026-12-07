@@ -60,7 +60,7 @@ export default function HomepageHowItWorks() {
               onClick={() => setTab("buyer")}
               className={`px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${
                 tab === "buyer"
-                  ? "bg-[var(--accent)] text-white"
+                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
                   : "text-muted hover:text-text"
               }`}
             >
@@ -70,7 +70,7 @@ export default function HomepageHowItWorks() {
               onClick={() => setTab("seller")}
               className={`px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${
                 tab === "seller"
-                  ? "bg-[var(--accent)] text-white"
+                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
                   : "text-muted hover:text-text"
               }`}
             >
@@ -90,7 +90,7 @@ export default function HomepageHowItWorks() {
 
               <div className="relative mx-auto w-16 h-16 rounded-2xl bg-surface-hover border border-border flex items-center justify-center mb-5 group-hover:border-accent-glow group-hover:bg-accent-wash transition-all duration-300">
                 <step.icon className="w-7 h-7 text-[var(--accent)]" strokeWidth={1.5} />
-                <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[var(--accent)] text-white text-[10px] font-black flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-black flex items-center justify-center">
                   {i + 1}
                 </span>
               </div>

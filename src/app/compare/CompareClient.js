@@ -372,7 +372,7 @@ export default function CompareClient({ initialCars }) {
             <div data-tour="filters" className={`flex flex-wrap items-center justify-between gap-4 p-2 bg-surface border border-border rounded-xl shadow-sm ${currentTutorialKey === "filters" ? "ring-2 ring-[var(--accent)]" : ""}`}>
                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1">
                   {PRESETS.map((p) => (
-                    <button key={p.id} onClick={() => setPreset(p.id)} className={`shrink-0 px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all rounded-lg ${preset === p.id ? "bg-[var(--accent)] text-black" : "bg-surface-hover border border-border text-muted hover:text-text hover:border-border"}`}>{p.label}</button>
+                    <button key={p.id} onClick={() => setPreset(p.id)} className={`shrink-0 px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all rounded-lg ${preset === p.id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-surface-hover border border-border text-muted hover:text-text hover:border-border"}`}>{p.label}</button>
                   ))}
                </div>
                <div className="flex items-center gap-4 px-3">

@@ -427,7 +427,7 @@ export default function BuyerRequestForm() {
                 onClick={() => toggleFeature(feature)}
                 className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide border transition-colors rounded-xl ${
                   active
-                    ? "bg-accent border-accent text-white"
+                    ? "bg-accent border-accent text-[var(--on-accent)]"
                     : "bg-surface-hover border-border text-muted"
                 }`}
               >
@@ -474,7 +474,7 @@ export default function BuyerRequestForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover disabled:opacity-60 text-white px-8 py-3.5 text-xs font-black uppercase tracking-widest transition-colors rounded-xl"
+        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover disabled:opacity-60 text-[var(--on-accent)] px-8 py-3.5 text-xs font-black uppercase tracking-widest transition-colors rounded-xl"
       >
         {loading ? (
           <>

@@ -87,7 +87,7 @@ export default function PdfBlobDownloadButton({
         onClick={handleDownload}
         className={
           buttonClassName ||
-          "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-white text-[10px] font-black uppercase tracking-[0.14em] hover:opacity-90 hover:bg-[#276749] transition-colors disabled:opacity-60"
+          "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-black uppercase tracking-[0.14em] hover:opacity-90 hover:bg-[#276749] transition-colors disabled:opacity-60"
         }
       >
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <FileDown size={14} aria-hidden />}

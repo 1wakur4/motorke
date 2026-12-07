@@ -7,11 +7,11 @@
   --font-heading: 'Montserrat', system-ui, -apple-system, sans-serif;
   color-scheme: light;
   /* BIDGARI Light Theme — Clean Marketplace
-     The public site is light-only: there is no `.dark` variable swap and no
-     theme toggle any more. Anything that reads as dark must come from a token
-     below (--brand-ink for the ink button, --brand-navy for photo fallbacks)
-     or from a scrim over a photo — never from a page surface. The admin
-     console opts back into dark with `.admin-scope`. */
+     Light is the default and the reference design. Dark is opt-in via the
+     navbar toggle (next-themes swaps the `dark` class on <html>), and it works
+     by re-declaring these same variables — never by `dark:` classes on
+     components. Anything that must look right in both themes has to consume a
+     token: a hardcoded #hex or bg-zinc-* is a dark-mode bug waiting to happen. */
   --bg:              #f6f6f4;
   --bg-elevated:     #ffffff;
   --surface:         #ffffff;
@@ -42,6 +42,23 @@
   /* Full-bleed wash under hero bands and tinted panels — dim is too heavy at that area. */
   --accent-wash:     rgba(6, 105, 28, 0.06);
   --accent-glow:     rgba(6, 105, 28, 0.2);
+  /* Label colour for text sitting ON an accent fill. White works on the light
+     theme's deep green; on the dark theme's bright #22C55E it collapses to
+     2.3:1, so dark flips to near-black ink (5.9:1). Use it everywhere a
+     surface is painted with --accent — never a literal text-white. */
+  --on-accent:       #ffffff;
+  /* Photo-scrimp colour for hero panels that carry white overlay text.
+     Deliberately identical in both themes — a picture backdrop is not a UI
+     surface, so it must not flip with --brand-navy (which goes mint in dark). */
+  --hero-scrim:     #0d2a14;
+
+  /* Foreground for accent-tinted TEXT (links, dates, eyebrows). --accent works
+     as a fill colour, but the light theme's deep green is only 2.3:1 as text on
+     a dark surface and the dark theme's bright green is 2.3:1 as text on white,
+     so each theme picks the one that clears contrast in BOTH roles. */
+  --accent-text:     #06691C;
+  --accent-text-hover: #044d14;
+
   /* RGB triplet so Tailwind shadows/keyframes can build rgba() per theme. */
   --accent-rgb:      6, 105, 28;
   /* RGB triplet for the `glass` token (bg-white/NN replacements). */
@@ -85,6 +102,79 @@
   --font-sans: 'Lato', system-ui, -apple-system, sans-serif;
 }
 
+/* ─── Dark theme (opt-in: navbar toggle → next-themes sets `dark` on <html>) ───
+   A pure variable swap, so every token-driven component re-themes with zero
+   `dark:` classes. Values are tuned for dark surfaces: the brand green goes
+   bright (#22C55E, 7.9:1 on --bg) because the light-theme #06691C only manages
+   2.3:1 there, and deep-green labels (--brand-navy) flip to a light mint. */
+.dark {
+  color-scheme: dark;
+  --bg:              #141414;
+  --bg-elevated:     #1a1a1a;
+  --surface:         #1e1e1e;
+  --surface-overlay: #262626;
+  --surface-hover:   #242424;
+  --card-bg:         #1c1c1c;
+  --card-bg-hover:   #242424;
+  --card-border:     rgba(255, 255, 255, 0.06);
+  --card-border-hover: rgba(255, 255, 255, 0.12);
+
+  --brand:           #f7f6f3;
+  --brand-muted:     #a1a1aa;
+  --brand-dim:       #71717a;
+
+  --brand-green:      #00C010;
+  --brand-green-dim:  rgba(0, 192, 16, 0.18);
+  --brand-ink:        #0b0f0c;
+
+  --accent:          #22C55E;
+  --accent-hover:    #16A34A;
+  --accent-dim:      rgba(34, 197, 94, 0.15);
+  --accent-wash:     rgba(34, 197, 94, 0.08);
+  --accent-glow:     rgba(34, 197, 94, 0.25);
+  --accent-rgb:      34, 197, 94;
+  --accent-text:     #86EFAC;
+  /* Registry-era blues: #0b57d0 is 6.9:1 on white but only 2.4:1 here. */
+  --brand-blue:      #60A5FA;
+  --brand-blue-bright: #93C5FD;
+  --accent-text-hover: #B0F5CB;
+  --on-accent:       #0b0f0c;
+  --accent-text:     #86EFAC;
+  --accent-text-hover: #B0F5CB;
+
+  --glass-rgb:       38 38 38;
+
+  --sidebar-bar:       #111713;
+  --sidebar-bar-hover: #1c251f;
+  --brand-navy:        #6EE7A0;
+
+  --accent-red:      #EF4444;
+  --accent-red-hover:#dc2626;
+  --accent-red-dim:  rgba(239, 68, 68, 0.15);
+  --accent-orange:   #F97316;
+  --accent-blue:     #3B82F6;
+
+  --text:            #f7f6f3;
+  --text-secondary:  #d4d4d8;
+  --text-muted:      #a1a1aa;
+  /* Micro-labels (.meta-label, 10px uppercase) use --text-dim; #71717a only
+     reached 3.45:1 on the dark surfaces, so it lifts to clear AA. */
+  --text-dim:        #9ca3af;
+  --text-ghost:      #52525b;
+
+  --border:          rgba(255, 255, 255, 0.08);
+  --border-strong:   rgba(255, 255, 255, 0.14);
+  --border-subtle:   rgba(255, 255, 255, 0.04);
+
+  --mk-primary:      var(--accent);
+  --mk-primary-hover:var(--accent-hover);
+  --mk-primary-600:  var(--accent);
+
+  --brand-primary:   var(--accent);
+  --brand-faint:     rgba(255, 255, 255, 0.08);
+  --text-main:       #f7f6f3;
+}
+
 /* Admin/portal keeps the dark theme even though the public site is light. */
 .admin-scope {
   color-scheme: dark;
@@ -108,6 +198,7 @@
   --accent-wash:     rgba(34, 197, 94, 0.08);
   --accent-glow:     rgba(34, 197, 94, 0.25);
   --accent-rgb:      34, 197, 94;
+  --on-accent:       #0b0f0c;
 
   --accent-red:      #EF4444;
   --accent-red-hover:#dc2626;
@@ -124,7 +215,9 @@
   --text:            #f7f6f3;
   --text-secondary:  #d4d4d8;
   --text-muted:      #a1a1aa;
-  --text-dim:        #71717a;
+  /* Micro-labels (.meta-label, 10px uppercase) use --text-dim; #71717a only
+     reached 3.45:1 on the dark surfaces, so it lifts to clear AA. */
+  --text-dim:        #9ca3af;
   --text-ghost:      #52525b;
 
   --border:          rgba(255, 255, 255, 0.08);
@@ -373,7 +466,7 @@ h1, h2, h3, h4, h5, h6 {
 .btn-success {
   background: var(--accent);
   border-color: var(--accent-hover);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-primary:hover,
 .btn-accent:hover,
@@ -385,7 +478,7 @@ h1, h2, h3, h4, h5, h6 {
 .btn-danger {
   background: var(--accent-red);
   border-color: var(--accent-red-hover);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-danger:hover {
   background: var(--accent-red-hover);
@@ -581,7 +674,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ─── Semantic Colors ─── */
-.mk-primary-bg { background-color: var(--accent); color: #fff; }
+.mk-primary-bg { background-color: var(--accent); color: var(--on-accent); }
 .mk-primary-bg:hover { background-color: var(--accent-hover); }
 .mk-primary-text { color: var(--accent); }
 
@@ -739,7 +832,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent-red);
   padding: 3px 10px;
   border-radius: 100px;
@@ -754,7 +847,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   padding: 3px 10px;
   border-radius: 100px;
@@ -778,7 +871,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .text-accent-red { color: var(--accent-red); }
-.bg-accent-red { background-color: var(--accent-red); color: #fff; }
+.bg-accent-red { background-color: var(--accent-red); color: var(--on-accent); }
 .border-accent-red { border-color: var(--accent-red); }
 
 
@@ -916,7 +1009,7 @@ h1, h2, h3, h4, h5, h6 {
 /* ─── Selection ─── */
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* ─── Focus Visible ─── */
@@ -1118,7 +1211,7 @@ button, summary, li, th, td, strong, em, time, details) {
   transition: background 0.15s ease, color 0.15s ease;
 }
 .duty-pill:hover:not(:disabled) { background: var(--duty-fill-strong); color: var(--text); }
-.duty-pill[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.duty-pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .duty-pill:disabled { opacity: 0.5; cursor: default; }
 
 /* Disclosure rows (manual entry, FAQ): a line and a chevron, nothing else. */
