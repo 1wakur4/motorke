@@ -80,6 +80,7 @@ jobs:
             NEXT_PUBLIC_MAIL_SUPPORT=${{ vars.NEXT_PUBLIC_MAIL_SUPPORT }}
             NEXT_PUBLIC_SUPPORT_PHONE=${{ vars.NEXT_PUBLIC_SUPPORT_PHONE }}
             NEXT_PUBLIC_SUPPORT_WHATSAPP=${{ vars.NEXT_PUBLIC_SUPPORT_WHATSAPP }}
+            NEXT_PUBLIC_R2_PUBLIC_URL=${{ vars.NEXT_PUBLIC_R2_PUBLIC_URL }}
           secrets: |
             database_url=${{ secrets.BUILD_DATABASE_URL }}
             direct_url=${{ secrets.BUILD_DIRECT_URL }}
