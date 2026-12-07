@@ -13,7 +13,7 @@ export default async function CarMarketRange({ car }) {
     carPrice < benchmark.low
       ? { text: "Below market range", cls: "text-emerald-600", icon: "↓" }
       : carPrice > benchmark.high
-        ? { text: "Above market range", cls: "text-amber-600", icon: "↑" }
+        ? { text: "Above market range", cls: "text-[var(--warning-text)]", icon: "↑" }
         : { text: "Within market range", cls: "text-muted", icon: "–" };
   const pricePosition = benchmark
     ? Math.min(100, Math.max(0, ((carPrice - benchmark.low) / (benchmark.high - benchmark.low)) * 100))

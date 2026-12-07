@@ -27,7 +27,7 @@ export default function DutyImportEligibilityBanner({ eligibility, compact = fal
       <div className="flex gap-2.5 text-[0.9375rem]" role="status">
         <AlertTriangle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-amber-500" aria-hidden />
         <p className="max-w-2xl leading-relaxed">
-          <span className="font-medium text-amber-600">At the 8-year import limit.</span>{" "}
+          <span className="font-medium text-[var(--warning-text)]">At the 8-year import limit.</span>{" "}
           <span className="text-muted">{message}</span>
         </p>
       </div>
