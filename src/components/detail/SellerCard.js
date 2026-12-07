@@ -48,7 +48,7 @@ export default function SellerCard({
   return (
     <div className="min-w-0">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sidebar-bar)] text-[17px] font-bold text-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface-overlay)] text-[17px] font-bold text-text">
           {sellerName[0]}
         </span>
         <div className="min-w-0">

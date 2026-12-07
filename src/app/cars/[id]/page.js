@@ -621,13 +621,13 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
               <Link href={`/cars/${slugifyCarSegment(car.make)}`} className="text-[var(--accent)] hover:underline">
                 All {car.make}
               </Link>
-              <span className="text-[var(--text-ghost)]">·</span>
+              <span className="text-[var(--text-dim)]">·</span>
               <Link href={`/cars/${slugifyCarSegment(car.make)}/${slugifyCarSegment(car.model)}`} className="text-[var(--accent)] hover:underline">
                 {car.make} {car.model}
               </Link>
               {car.fuelType ? (
                 <>
-                  <span className="text-[var(--text-ghost)]">·</span>
+                  <span className="text-[var(--text-dim)]">·</span>
                   <Link href={`/cars/${slugifyCarSegment(car.make)}/${facetPathSegment("fuel", car.fuelType)}`} className="text-[var(--accent)] hover:underline">
                     {FUEL_LABELS[car.fuelType] || car.fuelType}
                   </Link>

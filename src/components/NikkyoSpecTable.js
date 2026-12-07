@@ -165,8 +165,8 @@ export default function NikkyoSpecTable({ car, title = null }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
       {title && (
-        <div className="bg-[var(--sidebar-bar)] px-4 py-2.5">
-          <h2 className="text-[12px] font-black uppercase tracking-widest text-white">{title}</h2>
+        <div className="bg-[var(--surface-overlay)] px-4 py-2.5">
+          <h2 className="text-[12px] font-black uppercase tracking-widest text-text">{title}</h2>
         </div>
       )}
       {visibleRows.map((row, i) => (

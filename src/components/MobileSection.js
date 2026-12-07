@@ -22,7 +22,7 @@ export default function MobileSection({ summary = "More about this car", childre
 
   return (
     <details className="group overflow-hidden rounded-xl border border-border bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[var(--sidebar-bar)] px-4 py-3 text-[12px] font-black uppercase tracking-widest text-white">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[var(--surface-overlay)] px-4 py-3 text-[12px] font-black uppercase tracking-widest text-text">
         <span>{summary}</span>
         <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>

@@ -27,7 +27,7 @@ export default function ListingRemovedNotice({ notice, alternatives }) {
   return (
     <div className="min-h-[70vh] bg-[var(--bg)] px-4 py-14 sm:py-20">
       <div className="mx-auto max-w-[680px]">
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-overlay px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-muted)]">
           <ShieldX size={13} className="text-[var(--accent)]" aria-hidden />
           Listing removed
         </div>
@@ -42,7 +42,7 @@ export default function ListingRemovedNotice({ notice, alternatives }) {
           available here.
         </p>
 
-        <div className="mt-8 border-t border-white/[0.08] pt-6">
+        <div className="mt-8 border-t border-border pt-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--text-dim)]">
             What happens next
           </p>
@@ -81,7 +81,7 @@ export default function ListingRemovedNotice({ notice, alternatives }) {
         </div>
 
         {alternatives?.length ? (
-          <section className="mt-14 border-t border-white/[0.08] pt-8">
+          <section className="mt-14 border-t border-border pt-8">
             <div className="flex items-end justify-between gap-4">
               <h2 className="text-[19px] font-black tracking-tight text-text">
                 Other {car.make} cars on BIDGARI
@@ -98,7 +98,7 @@ export default function ListingRemovedNotice({ notice, alternatives }) {
               {alternatives.map((alt) => (
                 <li key={alt.id}>
                   <Link href={`/cars/${alt.publicSlug || alt.id}`} className="group block">
-                    <div className="aspect-[4/3] overflow-hidden rounded-lg bg-white/[0.04]">
+                    <div className="aspect-[4/3] overflow-hidden rounded-lg bg-surface-overlay">
                       {alt.images?.[0]?.url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img

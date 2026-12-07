@@ -18,9 +18,9 @@ export default function LuxuryVehicleCard({ car, priority = false }) {
 
   return (
     <Link href={href} className="group block">
-      <article className="relative overflow-hidden rounded-lg bg-zinc-900 border border-zinc-800/60 transition-[border-color,box-shadow] duration-300 hover:border-zinc-700/80 hover:shadow-2xl hover:shadow-black/40">
+      <article className="relative overflow-hidden rounded-lg bg-surface border border-border transition-[border-color,box-shadow,transform] duration-300 hover:border-border-strong hover:shadow-[0_12px_32px_rgba(17,24,39,0.12)]">
         {/* Image */}
-        <div className="relative aspect-[16/10] overflow-hidden bg-zinc-950">
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface-overlay">
           <Image
             src={imgSrc}
             alt={`${car.year} ${car.make} ${car.model}`}
@@ -39,31 +39,31 @@ export default function LuxuryVehicleCard({ car, priority = false }) {
 
         {/* Content */}
         <div className="p-5 sm:p-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted mb-1.5">
             {car.make}
           </p>
-          <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-tight mb-3">
+          <h3 className="text-lg sm:text-xl font-bold text-text tracking-tight leading-tight mb-3">
             {car.model}
             {car.variant ? ` ${car.variant}` : ""}
           </h3>
 
           <div className="flex items-baseline justify-between gap-4">
-            <p className="text-base sm:text-lg font-bold text-white tabular-nums">
+            <p className="text-base sm:text-lg font-bold text-[var(--accent)] tabular-nums">
               {formatCarPrice(car)}
             </p>
             {car.mileage ? (
-              <p className="text-xs text-zinc-500 font-medium tabular-nums shrink-0">
+              <p className="text-xs text-muted font-medium tabular-nums shrink-0">
                 {formatMileage(car.mileage)}
               </p>
             ) : null}
           </div>
 
           {/* CTA */}
-          <div className="mt-4 pt-4 border-t border-zinc-800/60 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-widest text-zinc-500 group-hover:text-white transition-colors duration-300">
+          <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-widest text-muted group-hover:text-[var(--accent)] transition-colors duration-300">
               View Vehicle
             </span>
-            <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="w-4 h-4 text-ghost group-hover:text-[var(--accent)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </div>
       </article>

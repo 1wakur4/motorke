@@ -351,10 +351,10 @@ export default function Navbar({ user, navCounts }) {
         </div>
       </div>
 
-      {/* ─── DESKTOP: dark nav band with hover menus ─── */}
-      <div className="hidden md:block bg-[var(--brand-ink)] shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
+      {/* ─── DESKTOP: light nav band with hover menus ─── */}
+      <div className="hidden md:block border-y border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(17,24,39,0.04)]">
         <div className="home-shell">
-          <div className="flex h-[30px] items-stretch text-white">
+          <div className="flex h-[34px] items-stretch text-[var(--text)]">
             {NAV_TABS.map((tab) => (
               <DesktopTab
                 key={tab.label}
@@ -721,8 +721,8 @@ function DesktopTab({ label, href, triangle, active, onHover, onLeave, onClick, 
         className={clsx(
           "relative flex w-full items-center justify-center gap-1.5 px-3 text-[14px] font-medium uppercase tracking-[0.04em] transition-all",
           active
-            ? "bg-[var(--sidebar-bar-hover)] text-[var(--brand-green)]"
-            : "hover:bg-[var(--sidebar-bar-hover)] hover:text-[var(--brand-green)]"
+            ? "bg-[var(--accent-wash)] text-[var(--accent)]"
+            : "hover:bg-[var(--surface-hover)] hover:text-[var(--accent)]"
         )}
       >
         {label}

@@ -157,7 +157,7 @@ export default function SafetyPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {RED_FLAGS.map((flag, i) => (
               <div key={i} className="flex items-start gap-3 rounded-xl border border-border bg-surface px-5 py-4">
-                <span className="text-[10px] font-black text-rose-500 mt-0.5 shrink-0">FLAG</span>
+                <span className="text-[10px] font-black text-rose-600 mt-0.5 shrink-0">FLAG</span>
                 <p className="text-xs sm:text-sm text-muted font-medium leading-relaxed">{flag}</p>
               </div>
             ))}
@@ -184,8 +184,8 @@ export default function SafetyPage() {
         </section>
 
         {/* What BIDGARI does */}
-        <section className="rounded-2xl bg-slate-900 p-8 sm:p-12 mb-16 sm:mb-24">
-          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-6">
+        <section className="rounded-2xl border border-border bg-surface p-8 sm:p-12 mb-16 sm:mb-24">
+          <h2 className="text-xl sm:text-2xl font-bold text-text tracking-tight mb-6">
             What BIDGARI does to keep you safe
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -195,8 +195,8 @@ export default function SafetyPage() {
               "Money moves only at handover, with paperwork signed. We never ask for deposits on WhatsApp.",
             ].map((point, i) => (
               <div key={i} className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                <p className="text-sm text-ghost leading-relaxed font-medium">{point}</p>
+                <CheckCircle2 className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
+                <p className="text-sm text-secondary leading-relaxed font-medium">{point}</p>
               </div>
             ))}
           </div>

@@ -121,7 +121,7 @@ export default function HeroCarousel({ cars = [] }) {
                 {details.map((d, i) => (
                   <span key={d} className="inline-flex items-center gap-x-2">
                     {d}
-                    {i < details.length - 1 && <span className="text-ghost">•</span>}
+                    {i < details.length - 1 && <span className="text-dim">•</span>}
                   </span>
                 ))}
               </p>

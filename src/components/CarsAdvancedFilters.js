@@ -170,7 +170,7 @@ function AdvancedInner({ colors = [] }) {
                   onBlur={() => navigate({ minYOM: minYVal })}
                   className={`${selectCls} w-full`}
                 />
-                <span className="text-ghost">–</span>
+                <span className="text-dim">–</span>
                 <input
                   id="adv-year-max"
                   type="number"

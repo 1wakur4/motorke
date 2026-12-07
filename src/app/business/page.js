@@ -162,7 +162,7 @@ export default async function BusinessDetailsPage({ searchParams }) {
           />
         </div>
 
-        <div className="mt-12 border-t border-white/[0.08] pt-8">
+        <div className="mt-12 border-t border-border pt-8">
           <BusinessHoursForm
             dealer={{
               name: dealer.name,
@@ -184,7 +184,7 @@ function Requirement({ ok, Icon, title, done, detail }) {
   return (
     <div
       className={`rounded-xl border p-4 ${
-        ok ? "border-[var(--accent-dim)] bg-[var(--accent)]/[0.04]" : "border-white/[0.08] bg-white/[0.02]"
+        ok ? "border-[var(--accent-dim)] bg-[var(--accent)]/[0.04]" : "border-border bg-surface"
       }`}
     >
       <div className="flex items-center gap-2">

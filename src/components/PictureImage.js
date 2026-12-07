@@ -57,7 +57,7 @@ export default function PictureImage({
   if (!isUsableSrc(src) || errored) {
     if (fallback) return fallback;
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-zinc-900 text-zinc-600">
+      <div className="absolute inset-0 flex items-center justify-center bg-surface-overlay text-border-strong">
         <ImageOff className="w-8 h-8" aria-hidden />
         <span className="sr-only">Image unavailable</span>
       </div>

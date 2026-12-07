@@ -244,9 +244,9 @@ function collectFormValues(form) {
 function InfieldGroup({ label, required, className = "", children }) {
   return (
     <div className={`space-y-1 ${className}`}>
-      <label className="text-[10px] font-black uppercase tracking-[0.16em] text-zinc-400">
+      <label className="text-[10px] font-black uppercase tracking-[0.16em] text-muted">
         {label}
-        {required ? <span className="text-zinc-600"> *</span> : null}
+        {required ? <span className="text-dim"> *</span> : null}
       </label>
       {children}
     </div>
@@ -433,10 +433,10 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
   const uploadedLocalMapRef = useRef(new Map());
   const pendingUploadIdsRef = useRef(new Set());
   const latestUploaderSelectionRef = useRef([]);
-  const inputCls = "w-full border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm font-semibold text-white bg-[#1c1c1c] placeholder:text-zinc-500 outline-none focus:border-[var(--accent)] transition-all";
+  const inputCls = "w-full border border-border rounded-xl px-3 py-2.5 text-sm font-semibold text-text bg-surface placeholder:text-[var(--text-dim)] outline-none focus:border-[var(--accent)] transition-all";
   const selectCls = `${inputCls} appearance-none`;
   const inField =
-    "block w-full border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm font-semibold text-white bg-[#1c1c1c] outline-none focus:border-[var(--accent)] transition-all placeholder:text-zinc-500";
+    "block w-full border border-border rounded-xl px-3 py-2.5 text-sm font-semibold text-text bg-surface outline-none focus:border-[var(--accent)] transition-all placeholder:text-[var(--text-dim)]";
   const inFieldSelect = `${inField} appearance-none cursor-pointer`;
   const previewTitle = `${liveDraft.year || selectedYear || ""} ${liveDraft.make || selectedMake || ""} ${liveDraft.model || selectedModel || ""}`.trim() || "Your listing preview";
   const previewVariant = liveDraft.variant || "";
@@ -942,14 +942,14 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
   const mobileDock = useMobileDock ? (
     <div
-      className="lg:hidden fixed left-0 right-0 z-[9999] border-t border-white/[0.06] bg-[#1c1c1c] px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.3)]"
+      className="lg:hidden fixed left-0 right-0 z-[9999] border-t border-border bg-surface px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(17,24,39,0.12)]"
       style={{ bottom: 0 }}
       role="region"
       aria-label="Listing actions"
     >
       <div className="flex items-stretch gap-2 max-w-7xl mx-auto">
         <a href={mobileCancelHref}
-          className="flex-1 inline-flex items-center justify-center px-3 py-3 bg-zinc-800 text-zinc-300 font-bold rounded-md text-[10px] uppercase tracking-wider"
+          className="flex-1 inline-flex items-center justify-center px-3 py-3 bg-surface-overlay text-secondary font-bold rounded-md text-[10px] uppercase tracking-wider"
         >
           Cancel
         </a>
@@ -970,15 +970,15 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
   return (
     <>
-    <div className="mb-4 border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
+    <div className="mb-4 border border-border rounded-xl p-4 sm:p-5 bg-surface">
       <button type="button" onClick={() => setSmartFillOpen((o) => !o)}
-        className="flex items-center justify-between w-full text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 hover:text-zinc-200 transition-colors"
+        className="flex items-center justify-between w-full text-[11px] font-black uppercase tracking-[0.18em] text-muted hover:text-text transition-colors"
       >
         <span className="inline-flex items-center gap-2">
           <Sparkles size={14} className="text-purple-400" />
           Smart Fill — paste dealer text
         </span>
-        <ChevronRight size={14} className={`transition-transform ${smartFillOpen ? "rotate-90" : ""} text-zinc-500`} />
+        <ChevronRight size={14} className={`transition-transform ${smartFillOpen ? "rotate-90" : ""} text-dim`} />
       </button>
       {smartFillOpen && (
         <div className="mt-3 space-y-3">
@@ -987,7 +987,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
             defaultValue=""
             rows={3}
             placeholder={"Paste the car's description here — e.g.\n2019 Toyota Axio NKT 1.5L, KES 2,800,000, 78,000 km, petrol, automatic, white, Nairobi"}
-            className="w-full border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm text-white bg-[#222222] outline-none focus:border-purple-500/50 transition-all resize-y min-h-[4rem] placeholder:text-zinc-600"
+            className="w-full border border-border rounded-xl px-3 py-2.5 text-sm text-text bg-surface outline-none focus:border-purple-500/50 transition-all resize-y min-h-[4rem] placeholder:text-dim"
           />
           <div className="flex items-center gap-3">
             <button type="button" onClick={handleSmartFill} disabled={parsing}
@@ -1001,7 +1001,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
               {parsing ? "Parsing..." : "Parse & Fill"}
             </button>
             {parseResult && parseResult.data && (
-              <span className="text-[10px] font-semibold text-zinc-500">
+              <span className="text-[10px] font-semibold text-dim">
                 Found: {Object.entries(parseResult.data.confidence)
                   .filter(([, v]) => v >= 0.4)
                   .map(([k]) => k)
@@ -1046,7 +1046,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
       {useMobileDock ? (
           <div
-            className="lg:hidden sticky top-0 z-[15] -mx-3 mb-2 flex gap-1.5 overflow-x-auto border-b border-white/[0.06] bg-[#1c1c1c]/95 px-3 py-2.5 backdrop-blur-sm [scrollbar-width:none]"
+            className="lg:hidden sticky top-0 z-[15] -mx-3 mb-2 flex gap-1.5 overflow-x-auto border-b border-border bg-surface/95 px-3 py-2.5 backdrop-blur-sm [scrollbar-width:none]"
             aria-label="Jump to section"
           >
             {[
@@ -1060,7 +1060,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
               { id: "portal-car-preview", label: "Preview" },
             ].map(({ id, label }) => (
               <button key={id} type="button" onClick={() => scrollToSection(id)}
-                className="shrink-0 rounded bg-zinc-800 px-2.5 py-1.5 text-[9px] font-black uppercase tracking-wider text-zinc-300"
+                className="shrink-0 rounded bg-surface-overlay px-2.5 py-1.5 text-[9px] font-black uppercase tracking-wider text-secondary"
               >
                 {label}
               </button>
@@ -1072,13 +1072,13 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
         {/* Photos */}
         <div id="portal-car-photos" className="scroll-mt-28 md:scroll-mt-8">
-          <div className="border border-dashed border-white/[0.06] rounded-xl p-4 sm:p-6 bg-[#1c1c1c]">
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Photos</p>
+          <div className="border border-dashed border-border rounded-xl p-4 sm:p-6 bg-surface">
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Photos</p>
             {uploading && (
               <div className="mb-6 text-center">
                 <div className="w-8 h-8 border-3 border-[var(--accent)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                <p className="text-sm font-bold text-white">Uploading...</p>
-                <p className="text-xs text-zinc-500 mt-1">{uploadProgress.done} of {uploadProgress.total}</p>
+                <p className="text-sm font-bold text-text">Uploading...</p>
+                <p className="text-xs text-dim mt-1">{uploadProgress.done} of {uploadProgress.total}</p>
               </div>
             )}
             <div>
@@ -1089,8 +1089,8 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
         {/* Identity */}
         <div id="portal-car-listing" className="scroll-mt-28 md:scroll-mt-8">
-          <div className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Listing</p>
+          <div className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Listing</p>
             <div className="flex gap-2 mb-4">
               {Object.entries(VEHICLE_TYPE_LABELS).map(([value, label]) => (
                 <button
@@ -1100,7 +1100,7 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
                   className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-md border transition-all ${
                     vehicleType === value
                       ? "border-[var(--accent)] bg-accent-wash text-[var(--accent)]"
-                      : "border-white/[0.06] text-zinc-400"
+                      : "border-border text-muted"
                   }`}
                 >
                   {label}
@@ -1176,8 +1176,8 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
         </div>
 
         {/* Pricing */}
-        <div id="car-pricing" className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Pricing</p>
+        <div id="car-pricing" className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Pricing</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <InfieldGroup label="Price (KES)">
               <input key={`price-${car?.id ?? "new"}-${formInstanceKey}`} name="price" type="text" inputMode="text"
@@ -1203,8 +1203,8 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
         </div>
 
         {/* Engine & Drivetrain */}
-        <div id="car-engine" className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Engine &amp; Drivetrain</p>
+        <div id="car-engine" className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Engine &amp; Drivetrain</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <InfieldGroup label="Fuel" required>
               <select name="fuelType" defaultValue={formSeed.fuelType} required className={inFieldSelect}>
@@ -1235,15 +1235,15 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
             <div className="flex items-end pb-2 gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" name="turbo" defaultChecked={!!formSeed.turbo} className="w-4 h-4 accent-[var(--accent)]" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Turbo</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Turbo</span>
               </label>
             </div>
           </div>
         </div>
 
         {/* Body & Dimensions */}
-        <div id="car-body" className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Body &amp; Dimensions</p>
+        <div id="car-body" className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Body &amp; Dimensions</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <InfieldGroup label="Body type" required>
               <select name="bodyType" defaultValue={formSeed.bodyType} required className={inFieldSelect}>
@@ -1270,19 +1270,19 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
             <div className="flex items-end pb-2 gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" name="sunroof" defaultChecked={!!formSeed.sunroof} className="w-4 h-4 accent-[var(--accent)]" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Sunroof</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Sunroof</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" name="isLuxury" defaultChecked={!!formSeed.isLuxury} className="w-4 h-4 accent-[var(--accent)]" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">BIDGARI Luxury</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">BIDGARI Luxury</span>
               </label>
             </div>
           </div>
         </div>
 
         {/* Usage & Registration */}
-        <div id="car-usage" className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-3">Usage &amp; Registration</p>
+        <div id="car-usage" className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-3">Usage &amp; Registration</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <InfieldGroup label="Kenya reg" required>
               <select name="registered" defaultValue={formSeed.registered == null ? "" : formSeed.registered ? "true" : "false"} required className={inFieldSelect}>
@@ -1324,27 +1324,27 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
         </div>
 
         {/* Description */}
-        <div id="car-description" className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c] space-y-4">
+        <div id="car-description" className="border border-border rounded-xl p-4 sm:p-5 bg-surface space-y-4">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">Description</p>
+            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-muted mb-2">Description</p>
             <textarea name="description" rows={4} defaultValue={formSeed.description}
               placeholder="Condition, service history, tyres, known issues…"
-              className="w-full border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm text-white bg-[#222222] outline-none focus:border-accent-glow transition-all resize-y min-h-[6rem] placeholder:text-zinc-600"
+              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm text-text bg-surface outline-none focus:border-accent-glow transition-all resize-y min-h-[6rem] placeholder:text-dim"
             />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-zinc-400 mb-2">Features</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted mb-2">Features</p>
             <textarea ref={featuresTextareaRef} data-field="features"
               key={`features-${car?.id ?? "new"}-${formInstanceKey}`}
               defaultValue={initialFeaturesDisplay} onInput={bumpFeaturesInput} rows={2}
               placeholder="Leather seats, Sunroof, Reverse camera…"
-              className="w-full border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm text-white bg-[#222222] outline-none focus:border-accent-glow transition-all resize-y min-h-[3.5rem] placeholder:text-zinc-600"
+              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm text-text bg-surface outline-none focus:border-accent-glow transition-all resize-y min-h-[3.5rem] placeholder:text-dim"
             />
-            <p className="mt-1.5 text-[10px] text-zinc-500">{parsedFeatures.length} feature{parsedFeatures.length === 1 ? "" : "s"} — comma-separated</p>
+            <p className="mt-1.5 text-[10px] text-dim">{parsedFeatures.length} feature{parsedFeatures.length === 1 ? "" : "s"} — comma-separated</p>
             {parsedFeatures.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {parsedFeatures.map((f, i) => (
-                  <span key={i} className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] bg-[#222222] px-2 py-1 text-[10px] font-semibold text-zinc-300">
+                  <span key={i} className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[10px] font-semibold text-secondary">
                     {f}
                   </span>
                 ))}
@@ -1355,29 +1355,29 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
 
         {/* Preview */}
         <div id="portal-car-preview" className="scroll-mt-28 md:scroll-mt-8">
-          <div className="border border-white/[0.06] rounded-xl p-4 sm:p-5 bg-[#1c1c1c]">
-            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">Preview</p>
+          <div className="border border-border rounded-xl p-4 sm:p-5 bg-surface">
+            <p className="text-[10px] font-black uppercase tracking-widest text-muted mb-2">Preview</p>
             <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-              <div className="flex h-20 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-800 sm:h-24 sm:w-36">
+              <div className="flex h-20 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-overlay sm:h-24 sm:w-36">
                 {previewCoverSrc ? (
                   <img src={previewCoverSrc} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[10px] text-zinc-500 font-semibold">No photo</span>
+                  <span className="text-[10px] text-dim font-semibold">No photo</span>
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-black text-white truncate">{previewTitle}</p>
-                {previewVariant && <p className="text-xs font-semibold text-zinc-500 truncate">{previewVariant}</p>}
+                <p className="text-sm font-black text-text truncate">{previewTitle}</p>
+                {previewVariant && <p className="text-xs font-semibold text-dim truncate">{previewVariant}</p>}
                 <p className="text-sm font-bold text-[var(--accent)] mt-1">{previewPrice ? `KES ${Number(previewPrice).toLocaleString("en-KE")}` : "Contact for price"}</p>
-                <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{previewDescription || "—"}</p>
+                <p className="text-xs text-dim mt-1 line-clamp-2">{previewDescription || "—"}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Desktop publish bar */}
-        <div className="hidden lg:flex items-center justify-between gap-3 pt-4 border-t border-white/[0.06]">
-          <a href={mobileCancelHref} className="px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-zinc-500 hover:text-white transition-colors">
+        <div className="hidden lg:flex items-center justify-between gap-3 pt-4 border-t border-border">
+          <a href={mobileCancelHref} className="px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-dim hover:text-text transition-colors">
             Cancel
           </a>
           <button type="submit" disabled={publishBlocked}

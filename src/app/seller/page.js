@@ -75,7 +75,7 @@ export default async function MyListingsPage({ searchParams }) {
                       <p className="text-sm font-black text-text truncate">
                         {car.year} {car.make} {car.model}
                       </p>
-                      <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${live ? st.cls : sold ? "text-zinc-400 bg-zinc-500/10 border-zinc-500/20" : st.cls}`}>
+                      <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border ${live ? st.cls : sold ? "text-muted bg-surface-overlay border-border" : st.cls}`}>
                         {live ? "Live" : sold ? "Sold" : st.label}
                       </span>
                     </div>

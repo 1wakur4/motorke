@@ -113,7 +113,7 @@ export default function BusinessHoursForm({ dealer }) {
   }
 
   const input =
-    "w-full rounded-lg border border-white/[0.1] bg-[#141414] px-3 py-2.5 text-[14px] text-text placeholder:text-[var(--text-dim)] focus:border-[var(--accent)] focus:outline-none";
+    "w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-[14px] text-text placeholder:text-[var(--text-dim)] focus:border-[var(--accent)] focus:outline-none";
 
   return (
     <div>
@@ -187,7 +187,7 @@ export default function BusinessHoursForm({ dealer }) {
             type="button"
             onClick={useMyLocation}
             disabled={locating}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/[0.1] px-3 py-2 text-[11px] font-black uppercase tracking-widest text-text hover:bg-white/[0.04] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-[11px] font-black uppercase tracking-widest text-text hover:bg-white/[0.04] disabled:opacity-50"
           >
             {locating ? <Loader2 size={13} className="animate-spin" /> : <Crosshair size={13} />}
             Use my current location
@@ -230,7 +230,7 @@ export default function BusinessHoursForm({ dealer }) {
           </button>
         </div>
 
-        <ul className="mt-3 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08]">
+        <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
           {hours.map((row) => (
             <li key={row.day} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
               <span className="w-20 shrink-0 text-[12.5px] font-bold text-text">
@@ -259,14 +259,14 @@ export default function BusinessHoursForm({ dealer }) {
                     type="time"
                     value={row.open || ""}
                     onChange={(e) => setDay(row.day, { open: e.target.value })}
-                    className="rounded-md border border-white/[0.1] bg-[#141414] px-2 py-1.5 text-[12.5px] text-text focus:border-[var(--accent)] focus:outline-none"
+                    className="rounded-md border border-border bg-surface px-2 py-1.5 text-[12.5px] text-text focus:border-[var(--accent)] focus:outline-none"
                   />
                   <span className="text-[var(--text-dim)]">to</span>
                   <input
                     type="time"
                     value={row.close || ""}
                     onChange={(e) => setDay(row.day, { close: e.target.value })}
-                    className="rounded-md border border-white/[0.1] bg-[#141414] px-2 py-1.5 text-[12.5px] text-text focus:border-[var(--accent)] focus:outline-none"
+                    className="rounded-md border border-border bg-surface px-2 py-1.5 text-[12.5px] text-text focus:border-[var(--accent)] focus:outline-none"
                   />
                 </>
               )}

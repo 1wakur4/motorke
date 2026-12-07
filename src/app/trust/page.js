@@ -126,7 +126,7 @@ export default function TrustPage() {
                 )}
                 <div className="relative mx-auto w-16 h-16 rounded-2xl bg-surface border border-border flex items-center justify-center mb-5">
                   <step.icon className="w-7 h-7 text-[var(--accent)]" strokeWidth={1.5} />
-                  <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[var(--accent)] text-black text-[10px] font-black flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-[var(--accent)] text-white text-[10px] font-black flex items-center justify-center">
                     {i + 1}
                   </span>
                 </div>

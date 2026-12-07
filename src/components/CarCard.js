@@ -371,7 +371,7 @@ function PremiumGridCard({
     badges.push({ key: "feat", label: "Featured", cls: "bg-glass/90 text-text tracking-[0.14em]" });
   else if (boost.hot) badges.push({ key: "hot", label: "Hot", cls: "bg-red-600/95 text-white" });
   if (listedDays != null && listedDays <= 7)
-    badges.push({ key: "new", label: "New", cls: "bg-emerald-600/95 text-white" });
+    badges.push({ key: "new", label: "New", cls: "bg-[var(--accent)] text-white" });
   if (car.condition === "NEW")
     badges.push({ key: "brand", label: "Brand new", cls: "bg-glass/85 text-text" });
   const shownBadges = badges.slice(0, 2);

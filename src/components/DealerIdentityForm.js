@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Check, Image as ImageIcon, Upload, Star } from "lucide-react";
 
 const input =
-  "w-full rounded-lg border border-white/[0.1] bg-[#141414] px-3 py-2.5 text-[14px] text-text placeholder:text-[var(--text-dim)] focus:border-[var(--accent)] focus:outline-none";
+  "w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-[14px] text-text placeholder:text-[var(--text-dim)] focus:border-[var(--accent)] focus:outline-none";
 const labelCls = "text-[11px] font-bold uppercase tracking-wider text-[var(--text-dim)]";
 
 export default function DealerIdentityForm({ dealer }) {
@@ -113,7 +113,7 @@ export default function DealerIdentityForm({ dealer }) {
             type="button"
             onClick={() => logoInput.current?.click()}
             disabled={uploading === "logo"}
-            className="mt-1.5 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.1] bg-[#141414] hover:border-[var(--accent)] disabled:opacity-60"
+            className="mt-1.5 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-overlay hover:border-[var(--accent)] disabled:opacity-60"
           >
             {uploading === "logo" ? (
               <Loader2 size={20} className="animate-spin text-[var(--text-dim)]" />
@@ -138,7 +138,7 @@ export default function DealerIdentityForm({ dealer }) {
             type="button"
             onClick={() => bannerInput.current?.click()}
             disabled={uploading === "banner"}
-            className="mt-1.5 flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.1] bg-[#141414] hover:border-[var(--accent)] disabled:opacity-60"
+            className="mt-1.5 flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-surface-overlay hover:border-[var(--accent)] disabled:opacity-60"
           >
             {uploading === "banner" ? (
               <Loader2 size={20} className="animate-spin text-[var(--text-dim)]" />

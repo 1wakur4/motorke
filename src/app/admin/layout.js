@@ -151,7 +151,7 @@ export default function AdminLayout({ children }) {
   const isMonday = typeof window !== "undefined" ? new Date().getDay() === 1 : false;
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)] text-text selection:bg-emerald-500/20">
+    <div className="admin-scope flex min-h-screen bg-[var(--bg)] text-text selection:bg-emerald-500/20">
       {sidebarOpen ? (
         <button
           type="button"

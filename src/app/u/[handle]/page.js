@@ -117,9 +117,9 @@ export default async function UserPublicProfilePage({ params }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={bannerImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-900 to-black" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[var(--surface-overlay)] via-[var(--surface-hover)] to-[var(--border-strong)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
       </div>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
@@ -129,11 +129,11 @@ export default async function UserPublicProfilePage({ params }) {
             className={`relative shrink-0 w-24 h-24 sm:w-32 sm:h-32 p-[3px] ${
               verified
                 ? "bg-gradient-to-br from-[#22c55e] via-[#16a34a] to-emerald-700 shadow-[0_0_28px_-8px_rgba(34,197,94,0.6)]"
-                : "bg-white/10"
+                : "bg-[var(--border-strong)]"
             }`}
             style={{ borderRadius: "20px" }}
           >
-            <div className="w-full h-full bg-[#141414] rounded-[17px] overflow-hidden flex items-center justify-center">
+            <div className="w-full h-full bg-surface rounded-[17px] overflow-hidden flex items-center justify-center">
               {avatarImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -144,7 +144,7 @@ export default async function UserPublicProfilePage({ params }) {
                   className={business?.logoUrl ? "w-full h-full object-contain p-2" : "w-full h-full object-cover"}
                 />
               ) : (
-                <UserIcon className="w-12 h-12 text-zinc-500" />
+                <UserIcon className="w-12 h-12 text-[var(--text-dim)]" />
               )}
             </div>
           </div>
@@ -152,18 +152,18 @@ export default async function UserPublicProfilePage({ params }) {
 
         <div className="pt-4 pb-16">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{displayName}</h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-text tracking-tight">{displayName}</h1>
             {verified && (
               <span className="inline-flex items-center gap-1 bg-[#22c55e]/15 text-[var(--accent)] border border-[#22c55e]/40 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em]" style={{ borderRadius: "999px" }}>
                 <ShieldCheck className="w-3 h-3" /> Verified
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-white/50">
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-muted">
             @{user.handle}
           </p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-[0.1em] text-white/70">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-[0.1em] text-secondary">
             {user.locationLabel && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-[var(--accent)]" /> {user.locationLabel}
@@ -181,7 +181,7 @@ export default async function UserPublicProfilePage({ params }) {
           </div>
 
           {(business?.description || user.bio) && (
-            <p className="mt-5 text-[15px] leading-relaxed text-white/85 max-w-prose">
+            <p className="mt-5 text-[15px] leading-relaxed text-secondary max-w-prose">
               {business?.description || user.bio}
             </p>
           )}
@@ -205,7 +205,7 @@ export default async function UserPublicProfilePage({ params }) {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[12px] font-bold text-white/70 hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-[12px] font-bold text-secondary hover:text-text"
                 >
                   <Icon size={13} className="text-[var(--accent)]" /> {label}
                 </a>
@@ -215,14 +215,14 @@ export default async function UserPublicProfilePage({ params }) {
 
           {/* Where the cars are and when someone is there. */}
           {business ? (
-            <div className="mt-7 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="mt-7 rounded-xl border border-border bg-surface p-4">
               <BusinessHoursBlock dealer={business} />
             </div>
           ) : null}
 
           {/* Listings */}
-          <div className="mt-10 border-t border-white/10 pt-6">
-            <h2 className="text-xs font-black uppercase tracking-[0.14em] text-white/60">
+          <div className="mt-10 border-t border-border pt-6">
+            <h2 className="text-xs font-black uppercase tracking-[0.14em] text-muted">
               {cars.length > 0 ? `Cars for sale (${cars.length})` : "Listings"}
             </h2>
             {cars.length > 0 ? (
@@ -232,7 +232,7 @@ export default async function UserPublicProfilePage({ params }) {
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-white/45">
+              <p className="mt-2 text-sm text-muted">
                 No public listings yet. Selling your car through BIDGARI is coming soon —{" "}
                 <Link href="/sell" className="text-[var(--accent)] hover:underline">
                   tell us what you have

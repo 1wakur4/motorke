@@ -3,7 +3,6 @@ import "./globals.css";
 import { CompareProvider } from "@/components/CompareContext";
 import { AuthModalProvider } from "@/components/AuthModalProvider";
 import SiteChrome from "@/components/SiteChrome";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import ScrollToTop from "@/components/ScrollToTop";
 import { PWARegister } from "@/components/PWARegister";
 import AnalyticsBootstrap from "@/components/AnalyticsBootstrap";
@@ -229,10 +228,9 @@ export default async function RootLayout({ children }) {
       </head>
       <body className={`${lato.variable} ${montserrat.variable} bg-background text-text min-h-screen antialiased flex flex-col font-sans`}>
         <PWARegister />
-        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
-          <AuthModalProvider>
-          <SaveDataProvider>
-          <SavedCarsProvider>
+        <AuthModalProvider>
+        <SaveDataProvider>
+        <SavedCarsProvider>
             {/* useSearchParams inside a statically-prerendered page needs a
                 Suspense boundary, else the whole page bails to CSR at build. */}
             <Suspense fallback={null}>
@@ -255,7 +253,6 @@ export default async function RootLayout({ children }) {
           <CookieConsent />
           <MobileTabBar />
           </AuthModalProvider>
-        </ThemeProvider>
       </body>
     </html>
   );

@@ -573,7 +573,7 @@ export default async function CarHubPage({ params, searchParams }) {
               </Link>
             );
           })}
-          <span className="mx-1 text-ghost" aria-hidden>|</span>
+          <span className="mx-1 text-dim" aria-hidden>|</span>
           {["PETROL", "DIESEL", "HYBRID", "ELECTRIC"].map((f) => {
             const active = sp.fuelType === f;
             return (
@@ -583,7 +583,7 @@ export default async function CarHubPage({ params, searchParams }) {
               </Link>
             );
           })}
-          <span className="mx-1 text-ghost" aria-hidden>|</span>
+          <span className="mx-1 text-dim" aria-hidden>|</span>
           {["AUTOMATIC", "MANUAL"].map((t) => {
             const active = sp.transmission === t;
             return (

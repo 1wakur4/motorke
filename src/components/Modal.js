@@ -7,7 +7,7 @@ import { Info, CheckCircle, AlertTriangle, Trash2 } from "lucide-react";
 const ModalContext = createContext(null);
 
 const VARIANTS = {
-  info:    { bg: "#1A1A1A", Icon: Info,          confirmBg: "#ea580c", confirmColor: "white" },
+  info:    { bg: "#0d2a14", Icon: Info,          confirmBg: "#ea580c", confirmColor: "white" },
   success: { bg: "#10B981", Icon: CheckCircle,   confirmBg: "#10B981", confirmColor: "white"   },
   warning: { bg: "#F59E0B", Icon: AlertTriangle, confirmBg: "#F59E0B", confirmColor: "white" },
   danger:  { bg: "#EF4444", Icon: Trash2,        confirmBg: "#EF4444", confirmColor: "white"   },
@@ -19,7 +19,7 @@ function ModalDialog({ modal, onClose }) {
 
   return (
     <div
-      style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(0,0,0,0.8)", backdropFilter:"blur(8px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"1rem", animation:"mkFadeIn 0.15s ease" }}
+      style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(17,24,39,0.55)", backdropFilter:"blur(8px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"1rem", animation:"mkFadeIn 0.15s ease" }}
       onClick={() => onClose(false)}
     >
       <style>{`
@@ -27,21 +27,21 @@ function ModalDialog({ modal, onClose }) {
         @keyframes mkSlideUp { from { transform:translateY(16px);opacity:0 } to { transform:translateY(0);opacity:1 } }
       `}</style>
       <div
-        style={{ background:"#111", border:"1px solid rgba(255,255,255,0.05)", borderRadius:4, overflow:"hidden", width:"100%", maxWidth:420, boxShadow:"0 24px 60px rgba(0,0,0,0.8)", animation:"mkSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}
+        style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:4, overflow:"hidden", width:"100%", maxWidth:420, boxShadow:"0 24px 60px rgba(17,24,39,0.25)", animation:"mkSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}
         onClick={e => e.stopPropagation()}
       >
         {/* Colored header */}
-        <div style={{ background:v.bg, padding:"24px 24px 20px", display:"flex", alignItems:"center", gap:12, borderBottom:"1px solid rgba(255,255,255,0.05)" }}>
+        <div style={{ background:v.bg, padding:"24px 24px 20px", display:"flex", alignItems:"center", gap:12, borderBottom:"1px solid rgba(255,255,255,0.14)" }}>
           <v.Icon size={22} color="white" />
           <h2 style={{ fontWeight:900, fontSize:"1.1rem", color:"white", lineHeight:1.2, letterSpacing:"-0.02em" }}>{modal.title}</h2>
         </div>
 
         {/* Body */}
         <div style={{ padding:"24px" }}>
-          <p style={{ fontSize:14, color:"rgba(255,255,255,0.6)", lineHeight:1.6, marginBottom:28 }}>{modal.message}</p>
+          <p style={{ fontSize:14, color:"var(--text-secondary)", lineHeight:1.6, marginBottom:28 }}>{modal.message}</p>
           <div style={{ display:"flex", gap:12, justifyContent:"flex-end" }}>
             {isConfirm && (
-              <button onClick={() => onClose(false)} style={{ padding:"10px 24px", borderRadius:4, border:"1px solid rgba(255,255,255,0.1)", background:"transparent", color:"rgba(255,255,255,0.7)", fontWeight:700, fontSize:13, cursor:"pointer", fontFamily:"inherit", transition:"all 0.2s" }}>
+              <button onClick={() => onClose(false)} style={{ padding:"10px 24px", borderRadius:4, border:"1px solid var(--border-strong)", background:"transparent", color:"var(--text-secondary)", fontWeight:700, fontSize:13, cursor:"pointer", fontFamily:"inherit", transition:"all 0.2s" }}>
                 {modal.cancelLabel || "Cancel"}
               </button>
             )}
