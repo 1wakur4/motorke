@@ -32,7 +32,7 @@ function Stars({ rating }) {
   return (
     <span className="inline-flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((index) => (
-        <span key={index} className={index <= rating ? "text-amber-500" : "text-ghost"}>
+        <span key={index} className={index <= rating ? "text-[var(--star)]" : "text-ghost"}>
           ★
         </span>
       ))}
