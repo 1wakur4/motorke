@@ -117,7 +117,7 @@ export const metadata = {
   },
 };
 
-// Layout utilizes standard Helvetica stack for sans-serif
+// Typography is provided by the Onest font loaded above (--font-sans).
 
 export const viewport = {
   width: "device-width",

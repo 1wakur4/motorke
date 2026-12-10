@@ -110,7 +110,13 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
 
   const handleFiles = useCallback(
     (newFiles) => {
-      const fileArray = Array.from(newFiles).filter((f) => f.type.startsWith("image/"));
+      const looksLikeImage = (f) => {
+        if (String(f?.type || "").toLowerCase().startsWith("image/")) return true;
+        // iOS can provide photos with an empty MIME type (common for HEIC).
+        const name = String(f?.name || "").toLowerCase();
+        return /\.(jpe?g|png|webp|heic|heif|avif|gif)$/i.test(name);
+      };
+      const fileArray = Array.from(newFiles).filter(looksLikeImage);
       const incoming = fileArray.map((f) =>
         Object.assign(f, {
           id: Math.random().toString(36).substr(2, 9),
@@ -334,7 +340,7 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[#2F855A]/20 via-transparent to-transparent rounded-full animate-spin-slow" />
         </div>
 
-        <input ref={inputRef} type="file" multiple accept="image/*" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
+        <input ref={inputRef} type="file" multiple accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.avif" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
 
         <div className="relative z-10 flex flex-col items-center pointer-events-none">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-accent shadow-lg transition-transform duration-500 group-hover:scale-110 max-md:border-0 bg-[#1e1e1e] md:border md:border-subtle md:border-slate-800">

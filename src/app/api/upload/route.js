@@ -8,9 +8,23 @@ import { applyListingWatermark } from "@/lib/watermark";
 import { getSessionFromRequest } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
-const MAX_SIZE_MB = 4;
+const MAX_SIZE_MB = 10;
 const MAX_DIMENSION = 2000;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"];
+
+function inferImageType(file) {
+  const explicit = String(file?.type || "").toLowerCase().trim();
+  if (explicit === "image/jpg") return "image/jpeg";
+  if (explicit) return explicit;
+  const name = String(file?.name || "").toLowerCase();
+  if (/\.(jpe?g)$/i.test(name)) return "image/jpeg";
+  if (/\.png$/i.test(name)) return "image/png";
+  if (/\.webp$/i.test(name)) return "image/webp";
+  if (/\.heic$/i.test(name)) return "image/heic";
+  if (/\.heif$/i.test(name)) return "image/heif";
+  if (/\.avif$/i.test(name)) return "image/avif";
+  return "";
+}
 
 export async function POST(request) {
   // Must be logged in
@@ -27,8 +41,9 @@ export async function POST(request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    // Validate type
-    if (!ALLOWED_TYPES.includes(file.type)) {
+    // Validate type (iOS may omit MIME type for camera-roll HEIC photos).
+    const detectedType = inferImageType(file);
+    if (!ALLOWED_TYPES.includes(detectedType)) {
       return NextResponse.json(
         { error: "Only JPG, PNG, WEBP, HEIC, and AVIF images are allowed" },
         { status: 400 }
@@ -44,11 +59,10 @@ export async function POST(request) {
       );
     }
 
-    // Normalise HEIC/HEIF/AVIF to JPEG — sharp's libvips build on Vercel
-    // may not include libheif, so we convert early to a format sharp can
-    // always decode and re-encode.
-    const isHeic = ["image/heic", "image/heif", "image/avif"].includes(file.type);
-    const effectiveType = isHeic ? "image/jpeg" : file.type;
+    // Normalise HEIC/HEIF/AVIF to JPEG — sharp's libvips build may not
+    // include libheif, so we convert early when possible.
+    const isHeic = ["image/heic", "image/heif", "image/avif"].includes(detectedType);
+    const effectiveType = isHeic ? "image/jpeg" : detectedType;
 
     // Resize to cap the longest dimension so phones aren't downloading
     // 4000px originals. Failure is non-fatal — fall back to raw buffer.
@@ -63,8 +77,11 @@ export async function POST(request) {
       console.error("Image resize failed:", resizeError);
       if (isHeic) {
         return NextResponse.json(
-          { error: "HEIC/HEIF images aren't supported on this server. Please convert to JPEG or PNG first." },
-          { status: 400 }
+          {
+            error:
+              "This photo couldn't be processed (HEIC/HEIF). On iPhone, use Camera Settings > Formats > Most Compatible, or pick a JPEG/PNG photo.",
+          },
+          { status: 422 }
         );
       }
       processedBuffer = buffer;

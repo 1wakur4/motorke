@@ -18,13 +18,51 @@ const QUALITY = 0.82;
  * rotated shots land upright, and turns anything decodable into JPEG.
  */
 async function compressToJpeg(file) {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
+  let source;
+  let width;
+  let height;
+  let cleanup = () => {};
+
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      source = bitmap;
+      width = bitmap.width;
+      height = bitmap.height;
+      cleanup = () => bitmap.close?.();
+    } catch {
+      // Fall back to <img> decoding below (helps on some iOS HEIC cases).
+    }
+  }
+
+  if (!source) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("decode failed"));
+        el.src = url;
+      });
+      source = img;
+      width = img.naturalWidth || img.width;
+      height = img.naturalHeight || img.height;
+    } finally {
+      // URL is revoked after draw below via cleanup wrapper.
+      const prev = cleanup;
+      cleanup = () => {
+        prev();
+        URL.revokeObjectURL(url);
+      };
+    }
+  }
+
+  const scale = Math.min(1, MAX_DIM / Math.max(width, height));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  cleanup();
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));
   if (!blob) throw new Error("encode failed");
   return { blob, width: canvas.width, height: canvas.height };
@@ -52,7 +90,9 @@ export default function SellCarForm() {
         setPhotos((prev) => prev.map((p) => (p.id === id ? { ...p, blob } : p)));
       } catch {
         setPhotos((prev) => prev.filter((p) => p.id !== id));
-        setError("Couldn't read one of those images. Try a photo instead of a RAW/HEIC file.");
+        setError(
+          "Couldn't read one of those photos. If you're on iPhone, try Camera Settings > Formats > Most Compatible, or pick a JPEG/PNG photo."
+        );
       }
     }
     if (fileRef.current) fileRef.current.value = "";
@@ -163,7 +203,7 @@ export default function SellCarForm() {
         <input
           ref={fileRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic"
+          accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp"
           multiple
           className="hidden"
           onChange={(e) => addFiles(e.target.files)}

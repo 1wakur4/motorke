@@ -4,8 +4,8 @@
 @tailwind utilities;
 
 :root {
-  /* next/font self-hosts Onest under this exact family name (see layout.js);
-     --font-sans is the variable it injects. One voice for the whole site. */
+  /* next/font injects --font-sans (Onest) on <body> via layout.js.
+     Keep heading aligned with the same family/fallback stack. */
   --font-heading: 'Onest', system-ui, -apple-system, sans-serif;
   color-scheme: light;
   /* BIDGARI Light Theme — Clean Marketplace
@@ -127,8 +127,6 @@
   --brand-primary:   var(--accent);
   --brand-faint:     #e2e8f0;
   --text-main:       #18181b;
-
-  --font-sans: 'Lato', system-ui, -apple-system, sans-serif;
 }
 
 /* ─── Dark theme (opt-in: navbar toggle → next-themes sets `dark` on <html>) ───
@@ -168,13 +166,11 @@
   --accent-glow:     rgba(34, 197, 94, 0.25);
   --accent-rgb:      34, 197, 94;
   --accent-text:     #86EFAC;
+  --accent-text-hover: #B0F5CB;
   /* Registry-era blues: #0b57d0 is 6.9:1 on white but only 2.4:1 here. */
   --brand-blue:      #60A5FA;
   --brand-blue-bright: #93C5FD;
-  --accent-text-hover: #B0F5CB;
   --on-accent:       #0b0f0c;
-  --accent-text:     #86EFAC;
-  --accent-text-hover: #B0F5CB;
 
   --glass-rgb:       38 38 38;
 

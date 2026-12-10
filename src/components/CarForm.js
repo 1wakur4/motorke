@@ -692,12 +692,18 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
   }
 
   async function compressIfNeeded(file) {
-    const isHeic = ["image/heic", "image/heif", "image/avif"].includes(file.type);
+    const name = String(file?.name || "").toLowerCase();
+    const type = String(file?.type || "").toLowerCase();
+    const isHeic =
+      ["image/heic", "image/heif", "image/avif"].includes(type) ||
+      /\.(heic|heif|avif)$/i.test(name);
     if (file.size <= 3.5 * 1024 * 1024 && !isHeic) return file;
     const compressTo = (fmt, ext, quality) =>
       new Promise((resolve) => {
         const img = new Image();
+        const url = URL.createObjectURL(file);
         img.onload = () => {
+          URL.revokeObjectURL(url);
           let { width, height } = img;
           const MAX = 1600;
           if (width > MAX || height > MAX) {
@@ -718,13 +724,20 @@ export default function CarForm({ dealers = [], car = null, action, method = "PO
             quality
           );
         };
-        img.onerror = () => resolve(null);
-        const url = URL.createObjectURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(null);
+        };
         img.src = url;
       });
     let result = await compressTo("image/webp", "webp", 0.8);
     if (!result) result = await compressTo("image/jpeg", "jpg", 0.9);
     if (!result) result = await compressTo("image/png", "png", 0.9);
+    if (!result && isHeic) {
+      throw new Error(
+        "This photo format couldn't be converted on this device. Please choose a JPEG/PNG photo, or set iPhone Camera to Most Compatible."
+      );
+    }
     return result || file;
   }
 
