@@ -6,8 +6,9 @@ import { Search } from "lucide-react";
 import { BRANDS } from "@/lib/browse-catalog";
 import { trackUiEvent } from "@/lib/analytics";
 
-/* Borderless white controls cut into the tinted desk band — the desk supplies
-   the edge, so each field doesn't need its own hairline. */
+/* The finder sits directly on the page canvas — no tinted card. The white
+   field surfaces carry the form; a green wash behind them only muddied the
+   accent. */
 const selectCls =
   "mk-desk-input !h-auto w-full appearance-none border-0 px-3 py-2.5 pr-8 text-[12px] font-semibold text-text outline-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2394a3b8%22 stroke-width=%223%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')] bg-no-repeat bg-[right_0.6rem_center]";
 
@@ -69,8 +70,8 @@ export default function HomepageHeroCarFinder({ embedded = false, className = ""
     <div
       className={
         embedded
-          ? `mk-desk !p-3 sm:!p-4 h-full w-full ${className}`.trim()
-          : `mk-desk mt-8 sm:mt-10 lg:mt-12 w-full max-w-4xl mx-auto ${className}`.trim()
+          ? `p-3 sm:p-4 h-full w-full ${className}`.trim()
+          : `mt-8 sm:mt-10 lg:mt-12 w-full max-w-4xl mx-auto ${className}`.trim()
       }
     >
       <p
@@ -160,7 +161,7 @@ export default function HomepageHeroCarFinder({ embedded = false, className = ""
           className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-hover)] px-4 text-[13px] font-bold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent)]"
         >
           <Search className="h-4 w-4" aria-hidden />
-          Search listings
+          Search
         </button>
       </form>
     </div>
