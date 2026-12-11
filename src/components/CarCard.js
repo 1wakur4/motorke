@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, ImageOff, X, Heart, Share2, Clock, Copy, Check, MoreHorizontal, MessageCircle } from "lucide-react";
+import { MapPin, ImageOff, X, Heart, Share2, Copy, Check, MoreHorizontal, MessageCircle } from "lucide-react";
 import PictureImage from "@/components/PictureImage";
 import CardMosaic from "@/components/card/CardMosaic";
 import { formatCarPrice, formatMileage } from "@/lib/utils";
@@ -358,14 +358,6 @@ function PremiumGridCard({
   const listedDays = car.createdAt
     ? (Date.now() - new Date(car.createdAt).getTime()) / 86_400_000
     : null;
-  // "2 Days" pill on the image, like C&B's countdown chip — ours reads as
-  // time on market (0 days shows "Today").
-  const daysOnMarket =
-    listedDays == null
-      ? null
-      : listedDays < 1
-        ? "Today"
-        : `${Math.floor(listedDays)} Day${Math.floor(listedDays) > 1 ? "s" : ""}`;
 
   // Top-right pills, C&B order of loudness. Max 2 — the strip owns the
   // bottom of the image, so the corner stays calm.
@@ -536,19 +528,11 @@ function PremiumGridCard({
             </div>
           )}
 
-          {/* C&B's floating bid pill, ours' inventory equivalent: time on
-              market + price in one dark translucent chip anchored
-              bottom-left of the photo. Duty status and origin moved to the
-              highlights line under the title; the full-bleed gradient strip
-              made every card a price sticker. */}
-          <div className="absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-lg bg-[rgba(24,24,27,0.85)] px-2 py-1 backdrop-blur-sm">
-            {daysOnMarket ? (
-              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-white">
-                <Clock className="h-3 w-3" aria-hidden />
-                {daysOnMarket}
-              </span>
-            ) : null}
-            {daysOnMarket ? <span className="shrink-0 text-white/35" aria-hidden>·</span> : null}
+          {/* One floating chip bottom-left of the photo, C&B's bid pill
+              shape — but ours carries the price only. Time on market is
+              noise on a concierge listing; the buyer's question is
+              always "how much". */}
+          <div className="absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center rounded-lg bg-[rgba(24,24,27,0.85)] px-2 py-1 backdrop-blur-sm">
             <span className="truncate text-[11.5px] font-bold tabular-nums text-white">
               {formatPriceForTitle(car.price) || "Price on request"}
             </span>
