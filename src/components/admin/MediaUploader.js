@@ -32,6 +32,9 @@ function reorderToIndex(files, draggedId, toIndex) {
 
 export default function MediaUploader({ initialImages = [], onFilesSelected, maxFiles = 15 }) {
   const [dragActive, setDragActive] = useState(false);
+  // Names anything the picker dropped (wrong format) so the uploader never
+  // looks like it silently ignored the tap.
+  const [skippedNote, setSkippedNote] = useState("");
   const [files, setFiles] = useState(() =>
     normalizeListingFlags(
       initialImages.map((img) => ({
@@ -117,6 +120,12 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
         return /\.(jpe?g|png|webp|heic|heif|avif|gif)$/i.test(name);
       };
       const fileArray = Array.from(newFiles).filter(looksLikeImage);
+      const skipped = Array.from(newFiles).length - fileArray.length;
+      setSkippedNote(
+        skipped > 0
+          ? `${skipped} file${skipped > 1 ? "s" : ""} skipped — not recognized as a photo. JPG, PNG, WEBP and iPhone HEIC all work.`
+          : ""
+      );
       const incoming = fileArray.map((f) =>
         Object.assign(f, {
           id: Math.random().toString(36).substr(2, 9),
@@ -269,14 +278,14 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
         animate={{ opacity: 1, scale: isLifted ? 1.04 : 1 }}
         exit={{ opacity: 0, scale: 0.8 }}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className={`relative select-none rounded-2xl overflow-hidden bg-surface-overlay bg-[#1e1e1e] border transition-all duration-200 touch-manipulation ${
+        className={`relative select-none rounded-2xl overflow-hidden bg-surface-overlay border transition-all duration-200 touch-manipulation ${
           isHero ? "aspect-[2/1] max-h-52 md:max-h-60 w-full" : "aspect-square"
         } ${
           isLifted
             ? "z-50 border-emerald-500 shadow-2xl ring-2 ring-emerald-500/40"
             : !included
               ? "border-strong ring-2 ring-slate-400/40 opacity-90"
-              : "max-md:border-0 max-md:ring-1 max-md:ring-border/80 md:border-border max-md:ring-border md:border-slate-800 active:scale-[0.99]"
+              : "max-md:border-0 max-md:ring-1 max-md:ring-border/80 md:border-border max-md:ring-border md:border-border active:scale-[0.99]"
         }`}
         style={{ cursor: isLifted ? "grabbing" : "grab" }}
       >
@@ -291,7 +300,7 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
         )}
 
         <label
-          className="absolute top-2 right-2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border-2 border-white bg-surface shadow-md backdrop-blur-sm bg-[#1e1e1e]"
+          className="absolute top-2 right-2 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border-2 border-white bg-surface shadow-md backdrop-blur-sm"
           title={included ? "Untick to skip upload" : "Tick to include in listing"}
           onPointerDown={(ev) => ev.stopPropagation()}
           onClick={(ev) => ev.stopPropagation()}
@@ -303,7 +312,7 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
               ev.stopPropagation();
               setFileIncluded(file.id, ev.target.checked);
             }}
-            className="h-5 w-5 rounded-[3px] border-2 border-strong accent-[#2F855A] focus:ring-2 focus:ring-[#2F855A]/40 focus:ring-offset-1 focus:ring-offset-white border-strong focus:ring-offset-[#1e1e1e]"
+            className="h-5 w-5 rounded-[3px] border-2 border-strong accent-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-dim)] focus:ring-offset-1 focus:ring-offset-[var(--surface)] border-strong"
             aria-label="Include this photo in the listing upload"
           />
         </label>
@@ -327,8 +336,8 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
       <div
         className={`relative flex h-36 w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl p-3 transition-all duration-500 group max-md:border max-md:border-dashed max-md:border-border max-md:bg-surface-hover sm:h-48 sm:rounded-2xl sm:border-2 max-md:border-border max-md:bg-glass/40 ${
           dragActive
-            ? "border-[#2F855A] bg-accent/5 scale-[1.01]"
-            : "max-md:border-border md:border-border md:border-dashed md:bg-surface max-md:border-border md:border-slate-800 md:bg-[#222222] md:hover:border-border md:hover:border-slate-700"
+            ? "border-[var(--accent)] bg-accent/5 scale-[1.01]"
+            : "max-md:border-border md:border-border md:border-dashed md:bg-surface max-md:border-border md:hover:border-border"
         }`}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
@@ -337,23 +346,27 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
         onClick={() => inputRef.current?.click()}
       >
         <div className="absolute inset-0 opacity-20 pointer-events-none overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-[#2F855A]/20 via-transparent to-transparent rounded-full animate-spin-slow" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-accent/20 via-transparent to-transparent rounded-full animate-spin-slow" />
         </div>
 
-        <input ref={inputRef} type="file" multiple accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.avif" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
+        <input ref={inputRef} type="file" multiple accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp,.avif" className="hidden" onChange={(e) => { handleFiles(e.target.files); e.target.value = ""; }} />
 
         <div className="relative z-10 flex flex-col items-center pointer-events-none">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-accent shadow-lg transition-transform duration-500 group-hover:scale-110 max-md:border-0 bg-[#1e1e1e] md:border md:border-subtle md:border-slate-800">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-accent shadow-lg transition-transform duration-500 group-hover:scale-110 max-md:border-0 md:border md:border-border">
             <UploadCloud size={24} />
           </div>
           <p className="text-base font-black text-text text-text tracking-tight">Drop listing photos</p>
           <p className="text-[10px] font-bold text-muted uppercase tracking-[0.16em] mt-2 block">Tap or drag to add</p>
-          <p className="text-[9px] text-dim mt-1">Max 3MB per file</p>
+          {skippedNote ? (
+            <p className="mx-auto mt-2 max-w-[280px] text-center text-[10px] font-semibold text-[var(--accent-red)]">{skippedNote}</p>
+          ) : (
+            <p className="text-[9px] text-dim mt-1">HEIC and large iPhone photos are converted automatically</p>
+          )}
         </div>
 
         {dragActive && (
           <div className="absolute inset-0 z-50 bg-accent/10 backdrop-blur-md flex items-center justify-center">
-            <div className="bg-surface bg-[#1e1e1e] px-10 py-5 rounded-full shadow-2xl border border-[#2F855A]">
+            <div className="bg-surface px-10 py-5 rounded-full shadow-2xl border border-[var(--accent)]">
               <p className="text-sm font-black text-accent uppercase tracking-widest flex items-center gap-3">
                 <CheckCircle2 size={24} /> Drop to Attach
               </p>
@@ -363,14 +376,14 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
       </div>
 
       {files.length > 0 && (
-        <div className="max-md:p-0 max-md:shadow-none rounded-2xl bg-surface p-4 shadow-sm max-md:border-0 max-md:bg-transparent bg-[#222222] md:border md:border-border md:border-slate-800">
+        <div className="max-md:p-0 max-md:shadow-none rounded-2xl bg-surface p-4 shadow-sm max-md:border-0 max-md:bg-transparent md:border md:border-border">
           <div className="flex items-center justify-between mb-4 gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-2 h-2 rounded-full bg-accent shrink-0" />
               <h3 className="text-[11px] font-black text-text text-text uppercase tracking-[0.2em] truncate">Photos</h3>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
-              <div className="px-4 py-1.5 bg-surface-overlay bg-[#1e1e1e] rounded-full">
+              <div className="px-4 py-1.5 bg-surface-overlay rounded-full">
                 <p className="text-[10px] font-bold text-muted uppercase tracking-widest">
                   {files.length} / {maxFiles}
                 </p>
@@ -407,7 +420,7 @@ export default function MediaUploader({ initialImages = [], onFilesSelected, max
             <p className="text-[11px] font-semibold text-muted mt-3">Add more shots so buyers see the full vehicle.</p>
           )}
 
-          <div className="mt-4 flex items-center gap-3 max-md:border-t-0 max-md:pt-2 md:border-t md:border-subtle md:pt-4 md:border-slate-800/50">
+          <div className="mt-4 flex items-center gap-3 max-md:border-t-0 max-md:pt-2 md:border-t md:border-border md:pt-4">
             <Info size={14} className="text-accent shrink-0" />
             <p className="text-[11px] font-bold text-muted uppercase tracking-wider leading-snug">
               New photos are ticked by default (upload). Untick any you do not want on the listing. Long-press, then drag to reorder — first checked photo becomes cover.

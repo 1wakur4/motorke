@@ -181,7 +181,7 @@ export default function TrustPage() {
               Ready to buy or sell with confidence?
             </h2>
             <p className="text-sm text-muted mb-8 max-w-lg mx-auto font-medium">
-              Browse verified inventory, or sell your car with the BIDGARI team handling the paperwork.
+              Browse verified inventory, or partner with BIDGARI to sell through a handled process.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/cars" className="btn btn-primary btn-lg">
@@ -189,7 +189,7 @@ export default function TrustPage() {
                 <ArrowRight />
               </Link>
               <Link href="/sell" className="btn btn-neutral btn-lg">
-                Sell your car
+                Sell with BIDGARI
               </Link>
             </div>
           </div>

@@ -1,39 +1,49 @@
-import { ShieldCheck, Scale, PhoneCall } from "lucide-react";
+import { ShieldCheck, FileCheck2, HandCoins, MessageCircle } from "lucide-react";
 
-const BADGES = [
+// A quiet strip of what BIDGARI actually does per car — one line per item, no
+// cards. Every claim here is a service step the team performs, not a number we
+// cannot verify.
+const ITEMS = [
   {
     icon: ShieldCheck,
-    title: "Every car verified by BIDGARI",
-    desc: "We inspect, verify, and price every car ourselves. You deal with one team — BIDGARI — never anonymous sellers.",
+    label: "Every car verified",
+    desc: "Physically inspected before it goes live",
   },
   {
-    icon: Scale,
-    title: "Transparent pricing",
-    desc: "See the car's market range, duty estimate, and total ownership cost before you reach out.",
+    icon: FileCheck2,
+    label: "Document checks",
+    desc: "Logbook, customs and ownership reviewed",
   },
   {
-    icon: PhoneCall,
-    title: "One team, one contact",
-    desc: "Call or WhatsApp the BIDGARI team from any listing. No forms, no commissions, no delays.",
+    icon: HandCoins,
+    label: "Guided viewing & purchase",
+    desc: "A BIDGARI agent is with you end to end",
+  },
+  {
+    icon: MessageCircle,
+    label: "Fast WhatsApp reply",
+    desc: "One desk, one team, during working hours",
   },
 ];
 
 export default function HomepageTrustBadges() {
   return (
-    <section className="py-8 sm:py-10">
-      <div className="home-shell">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
-          {BADGES.map((badge, i) => (
-            <div key={i} className="flex items-start gap-4">
-              <badge.icon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" strokeWidth={1.8} />
-              <div>
-                <h3 className="text-sm font-bold text-text mb-1">{badge.title}</h3>
-                <p className="text-xs text-muted leading-relaxed font-medium">{badge.desc}</p>
-              </div>
+    <section aria-label="How BIDGARI protects buyers" className="mt-6">
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-1">
+        {ITEMS.map((item) => (
+          <li key={item.label} className="flex items-start gap-3">
+            <item.icon
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+              strokeWidth={1.8}
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="text-[12.5px] font-bold text-text">{item.label}</p>
+              <p className="text-[11.5px] font-medium leading-snug text-muted">{item.desc}</p>
             </div>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

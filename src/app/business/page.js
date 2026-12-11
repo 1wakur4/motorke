@@ -23,9 +23,9 @@ export default async function BusinessDetailsPage({ searchParams }) {
           <h1 className="text-2xl font-black text-text">No business account here</h1>
           <p className="mt-3 text-sm text-[var(--text-muted)] leading-relaxed">
             This login is not attached to a dealer account, so there is no yard to publish. If you
-            are selling your own car, list it from{" "}
+            want to sell through BIDGARI, start from{" "}
             <Link href="/sell" className="text-[var(--accent)] hover:underline">
-              Sell your car
+              Sell with BIDGARI
             </Link>
             .
           </p>

@@ -21,6 +21,11 @@ export const PUBLIC_SUPPORT_EMAIL =
 export const PUBLIC_SUPPORT_PHONE =
   process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim() || "";
 
+/** Business location line shown in the footer (real, configured address —
+ * defaults only to the city we can state as true). */
+export const PUBLIC_BUSINESS_ADDRESS =
+  process.env.NEXT_PUBLIC_BUSINESS_ADDRESS?.trim() || "Nairobi, Kenya";
+
 /** WhatsApp MSISDN for buyer support (digits only in wa.me). Falls back to phone. */
 export const PUBLIC_SUPPORT_WHATSAPP =
   process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.trim() ||

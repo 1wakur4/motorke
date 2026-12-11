@@ -8,9 +8,9 @@ import { buildPageTitle, buildCanonicalMetadata } from "@/lib/seo-metadata";
 import { getSupportWhatsAppHref } from "@/lib/site-contact";
 
 export const metadata = {
-  title: { absolute: buildPageTitle("Sell your car in Kenya") },
+  title: { absolute: buildPageTitle("Sell With BIDGARI") },
   description:
-    "Sell your car with BIDGARI — free listing, fair market valuation, and a sale handled end to end. Our team verifies, lists, and handles the paperwork for you.",
+    "Sell with BIDGARI's curated concierge service — we value it, verify the documents, and run the whole sale: enquiries, viewings, paperwork. No upfront fees; we only earn when the car sells.",
   ...buildCanonicalMetadata("/sell"),
 };
 
@@ -40,8 +40,8 @@ const STEPS = [
 const PERKS = [
   {
     icon: Car,
-    title: "Free listing",
-    desc: "Listing your car costs nothing. No commission on the sale either.",
+    title: "No upfront fees",
+    desc: "Listing and handling cost nothing to start — BIDGARI earns a commission only when the car actually sells.",
   },
   {
     icon: BadgeCheck,
@@ -72,8 +72,8 @@ const PERKS = [
 
 const FAQS = [
   {
-    q: "Is listing really free?",
-    a: "Yes. Listing and selling through BIDGARI costs you nothing — no listing fees, no commission on the sale.",
+    q: "What does it cost to sell with BIDGARI?",
+    a: "Nothing upfront. We agree the terms with you before your car goes live — BIDGARI earns its commission only when the sale completes.",
   },
   {
     q: "How is my car valued?",
@@ -100,15 +100,15 @@ export default function SellPage() {
         <section className="text-center mb-16 sm:mb-20">
           <p className="meta-label text-[var(--accent)] mb-4">For sellers</p>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-text tracking-tight mb-6 max-w-3xl mx-auto leading-[1.1]">
-            Sell your car.{" "}
+            Sell with BIDGARI.{" "}
             <span className="text-[var(--accent)]">We handle the rest.</span>
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto font-medium mb-8">
-            Free to list, fairly valued, and handled by the BIDGARI team. Tell us about your car and we&apos;ll do the rest.
+            Tell us about your car. If it fits our curated inventory, we value it, verify it, and run the whole sale — so you deal with one team, not strangers.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href={sellHref} className="btn btn-primary btn-lg">
-              Sell your car
+              Apply to sell
               <ArrowRight />
             </Link>
             <Link href="/cars" className="btn btn-neutral btn-lg">
@@ -116,13 +116,14 @@ export default function SellPage() {
             </Link>
           </div>
 
-          {/* Self-service path for verified accounts */}
+          {/* Self-service exists but stays behind the curated door: only
+              approved business accounts reach /sell/new, and the page leads
+              with the WhatsApp application, not the form. */}
           <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-surface px-5 py-3">
-            <span className="text-sm text-muted font-medium">In a hurry? List it yourself —</span>
+            <span className="text-sm text-muted font-medium">Already selling with BIDGARI?</span>
             <Link href="/sell/new" className="text-sm font-black text-[var(--accent)] hover:underline">
-              self-service listing
+              List a car from your account
             </Link>
-            <span className="text-xs text-dim">(for verified accounts; a human reviews it before it goes live)</span>
           </div>
         </section>
 
@@ -158,7 +159,7 @@ export default function SellPage() {
           <div className="text-center mb-10 sm:mb-14">
             <p className="meta-label text-[var(--accent)] mb-3">Why BIDGARI</p>
             <h2 className="text-2xl sm:text-4xl font-bold text-text tracking-tight">
-              Everything you get for free
+              What you get
             </h2>
           </div>
 
@@ -186,8 +187,8 @@ export default function SellPage() {
             </div>
             <div className="divide-y divide-border">
               {[
-                { feature: "Listing cost", bidgari: "Free", other: "Varies" },
-                { feature: "Commission on sale", bidgari: "Zero", other: "5–15%" },
+                { feature: "Upfront cost", bidgari: "Zero", other: "Varies" },
+                { feature: "Commission", bidgari: "Only on a completed sale", other: "5–15% + hidden fees" },
                 { feature: "Buyer enquiries", bidgari: "BIDGARI team handles", other: "You chase leads" },
                 { feature: "Valuation", bidgari: "Real market data", other: "Lowball offers" },
                 { feature: "Paperwork", bidgari: "Handled by BIDGARI", other: "You handle it" },
@@ -222,13 +223,13 @@ export default function SellPage() {
         <section className="text-center">
           <div className="rounded-xl border border-accent-dim bg-accent-wash p-8 sm:p-12">
             <h2 className="text-xl sm:text-3xl font-bold text-text mb-4">
-              Ready to sell your car?
+              Ready to sell with us?
             </h2>
             <p className="text-sm text-muted mb-8 max-w-lg mx-auto font-medium">
-              Tell us about it and we&apos;ll come back with a valuation within 48 hours.
+              Tell us about the car on WhatsApp and we&apos;ll come back with next steps — usually the same working day.
             </p>
             <Link href={sellHref} className="btn btn-primary btn-lg">
-              Sell your car
+              Apply to sell
               <ArrowRight />
             </Link>
           </div>

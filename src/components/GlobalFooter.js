@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import PushOptIn from "@/components/PushOptIn";
 import BrandLogo from "@/components/BrandLogo";
 import {
@@ -9,7 +9,8 @@ import {
   HOMEPAGE_BODY_LINKS,
   HOMEPAGE_POPULAR_SUV_LINKS,
 } from "@/lib/homepage-discovery-links";
-import { PUBLIC_SUPPORT_EMAIL, getSupportWhatsAppHref } from "@/lib/site-contact";
+import { PUBLIC_SUPPORT_EMAIL, PUBLIC_SUPPORT_PHONE, PUBLIC_BUSINESS_ADDRESS, getSupportWhatsAppHref } from "@/lib/site-contact";
+import { telHrefFromMsisdn } from "@/lib/phone-hints";
 
 const COLUMNS = [
   {
@@ -26,7 +27,7 @@ const COLUMNS = [
   {
     title: "Selling",
     links: [
-      { label: "Sell your car", href: "/sell" },
+      { label: "Sell with BIDGARI", href: "/sell" },
       { label: "Dealers", href: "/dealers" },
       { label: "Showrooms", href: "/showrooms" },
       { label: "How it works", href: "/how-to-buy" },
@@ -75,9 +76,9 @@ export default function GlobalFooter() {
               <BrandLogo />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-              Kenya&rsquo;s verified car marketplace. Every listing inspected, every
-              payment made at handover — one trusted team from first message to
-              final paperwork.
+              Verified cars in Kenya. Every listing inspected, every payment made
+              at handover — BIDGARI handles the buying process from first message
+              to final paperwork.
             </p>
             <div className="mt-5 space-y-2.5 text-[13px] font-medium text-muted">
               <a
@@ -86,6 +87,14 @@ export default function GlobalFooter() {
               >
                 <Mail size={14} className="shrink-0 text-dim" /> {PUBLIC_SUPPORT_EMAIL}
               </a>
+              {PUBLIC_SUPPORT_PHONE && telHrefFromMsisdn(PUBLIC_SUPPORT_PHONE) ? (
+                <a
+                  href={telHrefFromMsisdn(PUBLIC_SUPPORT_PHONE)}
+                  className="flex items-center gap-2.5 transition-colors hover:text-[var(--accent)]"
+                >
+                  <Phone size={14} className="shrink-0 text-dim" /> {PUBLIC_SUPPORT_PHONE}
+                </a>
+              ) : null}
               {whatsappHref && (
                 <a
                   href={whatsappHref}
@@ -93,11 +102,11 @@ export default function GlobalFooter() {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 transition-colors hover:text-[var(--accent)]"
                 >
-                  <MessageCircle size={14} className="shrink-0 text-dim" /> WhatsApp support
+                  <MessageCircle size={14} className="shrink-0 text-dim" /> WhatsApp the BIDGARI desk
                 </a>
               )}
               <p className="flex items-center gap-2.5">
-                <MapPin size={14} className="shrink-0 text-dim" /> Nairobi, Kenya
+                <MapPin size={14} className="shrink-0 text-dim" /> {PUBLIC_BUSINESS_ADDRESS}
               </p>
             </div>
             <div className="mt-5">

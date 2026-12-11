@@ -678,7 +678,7 @@ export default async function CarHubPage({ params, searchParams }) {
 
         {cars.length === 0 ? (
           <div
-            className="py-20 text-center border border-[#EDF2F7] bg-[#F7FAFC]"
+            className="py-20 text-center border border-border bg-surface"
             style={{ borderRadius: "var(--radius)" }}
           >
             <Search className="w-11 h-11 text-ghost mx-auto mb-4" />
@@ -692,11 +692,11 @@ export default async function CarHubPage({ params, searchParams }) {
               Browse all cars
             </Link>
             <Link
-              href="/newad"
+              href="/request-car"
               className="ml-3 inline-flex border border-border px-8 py-3 text-xs font-bold uppercase tracking-widest text-secondary hover:border-strong"
               style={{ borderRadius: "var(--radius)" }}
             >
-              List your car
+              Request a car
             </Link>
           </div>
         ) : (

@@ -4,10 +4,13 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isAuthRoute } from "@/lib/auth-routes";
-import { Home, Search, Calculator, Heart, PlusCircle } from "lucide-react";
+import { Home, Search, Calculator, Heart, Inbox } from "lucide-react";
 
 // Mobile-only bottom tab bar. Every tab points at a route that exists and
-// works unauthenticated (Saved/Sell bounce to login, which is expected UX).
+// works unauthenticated (Saved bounces to login, which is expected UX).
+// The old "Sell" tab went to a dead /newad route and advertised open
+// self-onboarding; the concierge flow puts "Request" first — the buyer tells
+// us what they want and BIDGARI sources it.
 const TABS = [
   {
     href: "/",
@@ -34,10 +37,10 @@ const TABS = [
     active: (p) => p.startsWith("/account"),
   },
   {
-    href: "/newad",
-    label: "Sell",
-    icon: PlusCircle,
-    active: (p) => p.startsWith("/newad") || p.startsWith("/dashboard"),
+    href: "/request-car",
+    label: "Request",
+    icon: Inbox,
+    active: (p) => p.startsWith("/request-car") || p.startsWith("/requests"),
   },
 ];
 

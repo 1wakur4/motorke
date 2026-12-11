@@ -23,7 +23,7 @@ const NAV_TABS = [
   { key: "search", label: "Buy Cars", href: "/cars" },
   { key: "duty", label: "Duty Calculator", href: "/duty" },
   { key: null, label: "Compare", href: "/compare", plain: true },
-  { key: "member", label: "Sell Your Car", href: "/sell" },
+  { key: "member", label: "Sell With BIDGARI", href: "/sell" },
   { key: "about", label: "About Us", href: "/mission" },
   { key: null, label: "Testimonials", href: "/testimonials", plain: true },
 ];

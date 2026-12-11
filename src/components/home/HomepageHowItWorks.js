@@ -25,7 +25,7 @@ const SELLER_STEPS = [
   {
     icon: Car,
     title: "Tell us about your car",
-    desc: "Share photos and details online. We review your car and confirm ownership — no fees, no commission.",
+    desc: "Share photos and details online. We review your car and confirm ownership — no upfront fees.",
   },
   {
     icon: BadgeCheck,
@@ -49,7 +49,7 @@ export default function HomepageHowItWorks() {
         <div className="text-center mb-8 sm:mb-10">
           <p className="meta-label text-[var(--accent)] mb-3">How it works</p>
           <h2 className="text-2xl sm:text-4xl font-bold text-text tracking-tight">
-            {tab === "buyer" ? "Find your next car in 3 steps" : "Sell your car in 3 steps"}
+            {tab === "buyer" ? "Find your next car in 3 steps" : "Sell with BIDGARI in 3 steps"}
           </h2>
         </div>
 
@@ -108,7 +108,7 @@ export default function HomepageHowItWorks() {
             href={tab === "buyer" ? "/cars" : "/sell"}
             className="btn-accent"
           >
-            {tab === "buyer" ? "Browse inventory" : "Sell your car"}
+            {tab === "buyer" ? "Browse inventory" : "Sell with BIDGARI"}
           </Link>
         </div>
       </div>

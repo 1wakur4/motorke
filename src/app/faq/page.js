@@ -51,7 +51,7 @@ const faqs = {
   "For Sellers": [
     {
       q: "How much does it cost to sell through BIDGARI?",
-      a: "Nothing. Listing and selling through BIDGARI is free — no listing fees, no commission on the sale.",
+      a: "There are no upfront fees. BIDGARI only earns when the car sells — the terms are agreed with you before listing.",
     },
     {
       q: "Why sell through BIDGARI instead of on my own?",
@@ -59,7 +59,7 @@ const faqs = {
     },
     {
       q: "How do I get my car listed quickly?",
-      a: "Send photos and details online. Our team verifies and values your car, and most listings go live within 48 hours.",
+      a: "Send photos and details online. Our team reviews and values your car, then confirms the next steps with you.",
     },
     {
       q: "Will BIDGARI negotiate with buyers for me?",
@@ -67,7 +67,7 @@ const faqs = {
     },
     {
       q: "Can I track how my car is doing?",
-      a: "Yes! We keep you updated on views and enquiries for your listing, and share buyer feedback so you know what's working.",
+      a: "Yes. We keep you updated on views and enquiries for your listing, and share buyer feedback so you know what's working.",
     },
     {
       q: "What if my car sells elsewhere?",
@@ -83,7 +83,7 @@ const faqs = {
     },
     {
       q: "What's the arrangement between BIDGARI and me as a seller?",
-      a: "You agree the asking price with us and keep 100% of the sale. BIDGARI doesn't take a cut — we handle the sale end to end.",
+      a: "You agree the asking price and sale terms with us before the car goes live. BIDGARI handles the sale end to end and earns only when the car sells.",
     },
     {
       q: "Does BIDGARI help with the paperwork?",

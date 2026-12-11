@@ -54,7 +54,7 @@ const STEPS = [
   {
     icon: <Car className="h-5 w-5" />,
     title: "Compare & enquire",
-    desc: "Compare two cars side by side and message the BIDGARI team on WhatsApp. No middlemen, no commissions.",
+    desc: "Compare two cars side by side and message the BIDGARI team on WhatsApp. One team handles the whole process.",
   },
   {
     icon: <Ship className="h-5 w-5" />,

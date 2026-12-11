@@ -21,29 +21,46 @@ export default function ListingSummaryBar({
   negotiable = false,
   facts = [],
   whatsappHref,
+  viewingHref,
+  callHref,
   prettyPhone,
   soldGrace = false,
 }) {
-  function onWhatsApp() {
-    recordLeadIntent({
-      carId,
-      dealerId,
-      name: "WhatsApp tap",
-      message: `Buyer tapped WhatsApp for: ${carTitle}`,
-      channel: "whatsapp",
-    });
-    trackUiEvent("open_whatsapp", {
+  // Shared tracker: lead record + UI event (with placement) + per-car counter.
+  function trackTap(eventName, channel, message) {
+    recordLeadIntent({ carId, dealerId, name: `${channel} tap`, message, channel });
+    trackUiEvent(eventName, {
       car_id: carId,
       dealer_id: dealerId,
-      channel: "whatsapp",
+      channel,
       context: "summary_bar",
     });
     fetch(`/api/cars/${carId}/track-action`, {
       method: "POST",
-      body: JSON.stringify({ action: "whatsapp" }),
+      body: JSON.stringify({ action: channel === "call" ? "call" : "whatsapp" }),
       headers: { "Content-Type": "application/json" },
       keepalive: true,
     }).catch(() => {});
+  }
+
+  function onWhatsApp() {
+    trackTap(
+      "open_whatsapp",
+      "whatsapp",
+      `Buyer tapped WhatsApp for: ${carTitle}`
+    );
+  }
+
+  function onCall() {
+    trackTap("open_call", "call", `Buyer tapped the phone number for: ${carTitle}`);
+  }
+
+  function onViewing() {
+    trackTap(
+      "book_viewing",
+      "book_viewing",
+      `Buyer tapped Book a viewing for: ${carTitle}`
+    );
   }
 
   return (
@@ -91,13 +108,32 @@ export default function ListingSummaryBar({
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d={WHATSAPP_ICON_PATH} />
             </svg>
-            Message the seller
+            Ask BIDGARI
           </a>
-          {prettyPhone ? (
-            <p className="mt-1.5 text-[11px] text-[var(--text-dim)]">
-              Or call <span className="font-medium text-[var(--text-muted)]">{prettyPhone}</span>
-            </p>
-          ) : null}
+          <p className="mt-1.5 text-[11px] text-[var(--text-dim)]">
+            {callHref && prettyPhone ? (
+              <>
+                Or{" "}
+                <a href={callHref} onClick={onCall} className="font-medium text-[var(--text-muted)] hover:underline">
+                  call {prettyPhone}
+                </a>
+              </>
+            ) : null}
+            {viewingHref ? (
+              <>
+                {callHref && prettyPhone ? " · " : "Or "}
+                <a
+                  href={viewingHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onViewing}
+                  className="font-medium text-[var(--text-muted)] hover:underline"
+                >
+                  book a viewing
+                </a>
+              </>
+            ) : null}
+          </p>
         </div>
       ) : null}
     </div>

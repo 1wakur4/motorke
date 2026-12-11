@@ -59,7 +59,7 @@ export default function SellerCard({
             ) : null}
           </p>
           <p className="mt-1 text-[13px] leading-snug text-[var(--text-muted)]">
-            Listings are checked by BIDGARI; enquiries go straight to the seller.
+            Listings are checked by BIDGARI, and the BIDGARI desk carries your enquiry to the dealer.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--text-muted)]">
             {locationLabel ? (

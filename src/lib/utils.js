@@ -43,12 +43,22 @@ export function clamp(val, min, max) {
   return Math.min(Math.max(val, min), max);
 }
 
-/** Build WhatsApp link for a car enquiry (wa.me expects digits, country code, no +) */
-export function whatsappLink(whatsapp, carTitle, dealerName) {
+/**
+ * Build WhatsApp link for a car enquiry (wa.me expects digits, country code, no +).
+ * opts: { price, url, bookViewing } — price + URL in the prefill lets the desk
+ * answer without a round-trip of "which car?"; bookViewing opens the viewing
+ * conversation directly instead of the general enquiry.
+ */
+export function whatsappLink(whatsapp, carTitle, contactName, opts = {}) {
   const digits = String(whatsapp ?? "").replace(/\D/g, "");
   if (!digits) return "#";
-  const msg = encodeURIComponent(
-    `Hi ${dealerName}, I am interested in the ${carTitle}. Is it still available? Please share final price and viewing details.`
+  const lines = [`Hi ${contactName}, I am interested in the ${carTitle}.`];
+  if (opts.price) lines.push(`Listed at ${opts.price}.`);
+  lines.push(
+    opts.bookViewing
+      ? "I would like to book a viewing — what dates and times work?"
+      : "Is it still available? Please share final price and viewing details."
   );
-  return `https://wa.me/${digits}?text=${msg}`;
+  if (opts.url) lines.push(opts.url);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join(" "))}`;
 }

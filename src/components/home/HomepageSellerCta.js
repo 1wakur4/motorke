@@ -22,11 +22,11 @@ export default function HomepageSellerCta() {
             <div>
               <p className="meta-label text-[var(--accent)] mb-3">For sellers</p>
               <h2 className="text-2xl sm:text-4xl font-bold text-text tracking-tight mb-4 leading-tight">
-                Sell your car.<br />
+                Sell with BIDGARI.<br />
                 <span className="text-dim">We handle the rest.</span>
               </h2>
               <p className="text-sm sm:text-base text-muted leading-relaxed mb-6 font-medium max-w-lg">
-                Sell through BIDGARI. We verify, value, and list your car for free — and handle the sale to serious buyers across Kenya.
+                Partner with BIDGARI. We review, value, and list your car, then handle enquiries, viewings, and paperwork. No upfront fees.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
@@ -43,7 +43,7 @@ export default function HomepageSellerCta() {
                   href={whatsappHref || "/contact"}
                   className="btn-accent"
                 >
-                  Sell your car
+                  Partner with BIDGARI
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link

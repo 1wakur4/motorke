@@ -26,6 +26,23 @@ function inferImageType(file) {
   return "";
 }
 
+/**
+ * Last resort for iOS files that arrive with an empty MIME type AND no usable
+ * filename: read the magic bytes. Only formats already in ALLOWED_TYPES.
+ */
+function sniffImageType(buffer) {
+  if (!buffer || buffer.length < 12) return "";
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "image/jpeg";
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) return "image/png";
+  if (buffer.toString("ascii", 0, 4) === "RIFF" && buffer.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  if (buffer.toString("ascii", 4, 8) === "ftyp") {
+    const brand = buffer.toString("ascii", 8, 12).toLowerCase();
+    if (/^(heic|heix|heim|hevc|hevm|hevs|hevx|mif1|msf1)$/.test(brand)) return "image/heic";
+    if (/^(avif|avis)$/.test(brand)) return "image/avif";
+  }
+  return "";
+}
+
 export async function POST(request) {
   // Must be logged in
   const session = await getSessionFromRequest();
@@ -41,8 +58,11 @@ export async function POST(request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    // Validate type (iOS may omit MIME type for camera-roll HEIC photos).
-    const detectedType = inferImageType(file);
+    // Validate type (iOS may omit MIME type for camera-roll HEIC photos —
+    // fall back to filename, then to magic bytes of the actual content).
+    const buffer = Buffer.from(await file.arrayBuffer());
+    let detectedType = inferImageType(file);
+    if (!detectedType) detectedType = sniffImageType(buffer);
     if (!ALLOWED_TYPES.includes(detectedType)) {
       return NextResponse.json(
         { error: "Only JPG, PNG, WEBP, HEIC, and AVIF images are allowed" },
@@ -51,7 +71,6 @@ export async function POST(request) {
     }
 
     // Validate size
-    const buffer = Buffer.from(await file.arrayBuffer());
     if (buffer.byteLength > MAX_SIZE_MB * 1024 * 1024) {
       return NextResponse.json(
         { error: `Image must be under ${MAX_SIZE_MB}MB` },
@@ -68,6 +87,8 @@ export async function POST(request) {
     // 4000px originals. Failure is non-fatal — fall back to raw buffer.
     let processedBuffer = buffer;
     try {
+      // Re-check decodeability from content: a sniffed "image/jpeg" that sharp
+      // cannot read is treated like the HEIC case below, with a clear error.
       const pipeline = sharp(buffer, { failOn: "none" })
         .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true });
       processedBuffer = isHeic

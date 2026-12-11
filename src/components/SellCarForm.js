@@ -37,32 +37,45 @@ async function compressToJpeg(file) {
 
   if (!source) {
     const url = URL.createObjectURL(file);
+    let img;
     try {
-      const img = await new Promise((resolve, reject) => {
+      img = await new Promise((resolve, reject) => {
         const el = new Image();
         el.onload = () => resolve(el);
         el.onerror = () => reject(new Error("decode failed"));
         el.src = url;
       });
-      source = img;
-      width = img.naturalWidth || img.width;
-      height = img.naturalHeight || img.height;
-    } finally {
-      // URL is revoked after draw below via cleanup wrapper.
-      const prev = cleanup;
-      cleanup = () => {
-        prev();
-        URL.revokeObjectURL(url);
-      };
+    } catch (err) {
+      // Decode failed — revoke now so the object URL is not stranded.
+      URL.revokeObjectURL(url);
+      throw err;
     }
+    source = img;
+    width = img.naturalWidth || img.width;
+    height = img.naturalHeight || img.height;
+    // URL is revoked after draw below via cleanup wrapper.
+    const prev = cleanup;
+    cleanup = () => {
+      prev();
+      URL.revokeObjectURL(url);
+    };
   }
 
-  const scale = Math.min(1, MAX_DIM / Math.max(width, height));
+  const scale = Math.min(1, MAX_DIM / Math.max(width || 1, height || 1));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * scale));
-  canvas.height = Math.max(1, Math.round(height * scale));
-  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
-  cleanup();
+  canvas.width = Math.max(1, Math.round((width || 1) * scale));
+  canvas.height = Math.max(1, Math.round((height || 1) * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    cleanup();
+    // Out of canvas memory on low-RAM phones — say so plainly.
+    throw new Error("encode failed");
+  }
+  try {
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  } finally {
+    cleanup();
+  }
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));
   if (!blob) throw new Error("encode failed");
   return { blob, width: canvas.width, height: canvas.height };

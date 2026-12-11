@@ -19,6 +19,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { absoluteUrl, absoluteMediaUrl, BRAND_MARK_SQUARE, getSiteOrigin } from "@/lib/site-url";
 import { PUBLIC_ONLY_VERIFIED_DEALERS } from "@/lib/feature-flags";
+import { PUBLIC_SUPPORT_WHATSAPP } from "@/lib/site-contact";
 import {
   buildCarSpecSummaryItems,
   meaningfulFeatureList,
@@ -247,18 +248,31 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
     : [];
 
   const salesmanNumbers = await getSalesmanWhatsappNumbers();
-  // Contact goes to whoever posted the car: the listing dealer's own WhatsApp
-  // (private sellers' mirror rows carry the person's number; dealership rows
-  // carry the yard's line; the in-house row carries the office line). The
-  // salesman rotation is only the fallback for rows with no usable number.
+  // Concierge routing: the buyer reaches the BIDGARI desk, and BIDGARI
+  // qualifies the buyer before handing off to the dealer. Priority: the
+  // configured support number (env) → the admin-managed salesman pool → the
+  // dealer's own row only as a last resort so the CTA is never dead.
   const sellerDigits = toWaDigits(dealer.whatsapp || dealer.phone);
-  const waDigits = sellerDigits || pickSalesmanWhatsapp(salesmanNumbers, car.id);
-  const contactName = sellerDigits ? dealer.name : "BIDGARI";
-  const whatsappHref = whatsappLink(waDigits, title, contactName);
+  const bidgariDigits = toWaDigits(PUBLIC_SUPPORT_WHATSAPP);
+  const waDigits =
+    bidgariDigits || pickSalesmanWhatsapp(salesmanNumbers, car.id) || sellerDigits;
+  const contactName = "BIDGARI";
+  const listingUrl = absoluteUrl(carListingPath(car));
+  const priceLabel = formatCarPrice(car);
+  // Prefill carries the car, the price, and the URL so the desk can answer
+  // without a "which car?" round-trip.
+  const whatsappHref = whatsappLink(waDigits, title, contactName, {
+    price: priceLabel,
+    url: listingUrl,
+  });
+  const viewingHref = whatsappLink(waDigits, title, contactName, {
+    price: priceLabel,
+    url: listingUrl,
+    bookViewing: true,
+  });
   const callHref = telHrefFromMsisdn(waDigits);
   const prettyPhone = prettyKenyanPhone(waDigits);
   const locationLabel = car.location || dealer.location || dealer.county || "Kenya";
-  const priceLabel = formatCarPrice(car);
 
   // Who is actually selling. A PRIVATE mirror dealer is a person listing their
   // own car, so their name and profile belong on the page; DEALERSHIP and
@@ -298,7 +312,6 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
 
   const seoDescription = `${car.year} ${car.make} ${car.model}${car.variant ? ` ${car.variant}` : ""} in ${car.location || car.dealer?.location || "Kenya"} at ${formatCarPrice(car)}.${car.mileage ? ` ${formatMileage(car.mileage)}.` : ""} Sold by BIDGARI with full buyer support.`;
 
-  const listingUrl = absoluteUrl(carListingPath(car));
   const absImages = (car.images?.length ? car.images : [{ url: BRAND_MARK_SQUARE }]).map((i) =>
     absoluteMediaUrl(i.url, BRAND_MARK_SQUARE)
   );
@@ -503,6 +516,8 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
             negotiable={Boolean(car.negotiable)}
             facts={summaryFacts}
             whatsappHref={whatsappHref}
+            viewingHref={viewingHref}
+            callHref={callHref}
             prettyPhone={prettyPhone}
             soldGrace={soldGrace}
           />
@@ -633,6 +648,10 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
                   </Link>
                 </>
               ) : null}
+              <span className="text-[var(--text-dim)]">·</span>
+              <Link href="/request-car" className="text-[var(--accent)] hover:underline">
+                Can&rsquo;t find it? Request a car
+              </Link>
             </nav>
 
             <div className="flex justify-end">
@@ -661,6 +680,8 @@ const hasFeatures = meaningfulFeatureList(car.features).length > 0;
         {/* Mobile bottom bar */}
         <CarDetailMobileBar
           whatsappHref={whatsappHref}
+          viewingHref={viewingHref}
+          callHref={callHref}
           priceLabel={priceLabel}
           subLabel={[car.negotiable ? "Price negotiable" : null, "Verified stock"].filter(Boolean).join(" · ")}
           carId={car.id}

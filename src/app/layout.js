@@ -46,11 +46,11 @@ const onest = Onest({
 export const metadata = {
   metadataBase: new URL(getSiteOrigin()),
     title: {
-      default: "BIDGARI | Find Your Car in Kenya",
+      default: "BIDGARI | Verified Cars in Kenya, Buying Handled End to End",
       template: "%s | BIDGARI",
     },
     description:
-      "BIDGARI is Kenya's verified car marketplace. Browse verified inventory across Nairobi, Mombasa, Kisumu and beyond. Compare specs, duties, and running costs, then buy handled end-to-end by BIDGARI.",
+      "Verified cars in Kenya. BIDGARI handles the buying process — curated inventory from dealers we trust, document checks, guided viewings, and paperwork handled by one team.",
     applicationName: "BIDGARI",
     category: "automotive",
     keywords: [
@@ -93,16 +93,16 @@ export const metadata = {
       locale: "en_KE",
       siteName: "BIDGARI",
       url: getSiteOrigin(),
-      title: "BIDGARI | Find Your Car in Kenya",
+      title: "BIDGARI | Verified Cars in Kenya, Buying Handled End to End",
       description:
-        "Browse verified cars for sale across Kenya — Toyota, Subaru, BMW and more. Transparent prices, mileage and specs on every listing, and every sale handled end-to-end by BIDGARI.",
+        "Curated, verified cars from dealers BIDGARI trusts — Toyota, Subaru, BMW and more. Transparent prices, mileage and specs on every listing, and BIDGARI handles viewing, paperwork and handover.",
       images: [{ url: BRAND_OG_IMAGE, width: 1200, height: 630, alt: "BIDGARI" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "BIDGARI | Find Your Car in Kenya",
+      title: "BIDGARI | Verified Cars in Kenya, Buying Handled End to End",
       description:
-        "Browse verified cars for sale across Kenya — Toyota, Subaru, BMW and more. Transparent prices, mileage and specs on every listing, and every sale handled end-to-end by BIDGARI.",
+        "Curated, verified cars from dealers BIDGARI trusts. Transparent prices and specs on every listing, and BIDGARI handles the buying process.",
       images: [BRAND_OG_IMAGE],
   },
   icons: {
@@ -159,7 +159,7 @@ export default async function RootLayout({ children }) {
     logo: `${origin}${BRAND_HEADER_LOGO}`,
     image: `${origin}${BRAND_OG_IMAGE}`,
     description:
-      "BIDGARI is Kenya's verified car marketplace, with one trusted team handling every sale for buyers across the country.",
+      "BIDGARI sells verified cars in Kenya — curated inventory from dealers we trust, with the buying process handled end to end for buyers across the country.",
     areaServed: { "@type": "Country", name: "Kenya" },
     address: { "@type": "PostalAddress", addressCountry: "KE", addressLocality: "Nairobi" },
     ...(sameAs.length ? { sameAs } : {}),
@@ -184,7 +184,7 @@ export default async function RootLayout({ children }) {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "BIDGARI",
-    description: "Kenya's verified car marketplace — every car verified, every sale handled.",
+    description: "Verified cars in Kenya — curated stock, document checks, and the buying process handled by BIDGARI.",
     url: origin,
     logo: `${origin}${BRAND_HEADER_LOGO}`,
     image: `${origin}${BRAND_OG_IMAGE}`,

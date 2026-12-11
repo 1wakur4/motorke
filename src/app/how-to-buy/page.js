@@ -53,7 +53,7 @@ const METHODS = [
       "BIDGARI verifies every car before it goes live",
       "Message our team on WhatsApp from any listing",
       "We guide you through inspection and paperwork",
-      "No middlemen, no commissions on your purchase",
+      "One trusted team handles the sale end to end",
     ],
     href: "/cars",
     cta: "Browse stock",
@@ -74,7 +74,7 @@ const STEPS = [
   {
     n: "03",
     title: "Contact the BIDGARI team",
-    desc: "Message us on WhatsApp or send an enquiry form — no middleman, no commission.",
+    desc: "Message us on WhatsApp or send an enquiry form — one team handles everything.",
   },
   {
     n: "04",
