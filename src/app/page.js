@@ -9,7 +9,6 @@ import { ArrowRight } from "lucide-react";
 import TrackedLink from "@/components/TrackedLink";
 import HomepageSidebarRight from "@/components/home/HomepageSidebarRight";
 import HomepageHeroCarFinder from "@/components/home/HomepageHeroCarFinder";
-import HomepageTrustBadges from "@/components/home/HomepageTrustBadges";
 import HomepageSupportWhatsApp from "@/components/home/HomepageSupportWhatsApp";
 import FeaturedCarsRail from "@/components/home/FeaturedCarsRail";
 import CarsInfiniteGrid from "@/components/CarsInfiniteGrid";
@@ -214,23 +213,6 @@ export default async function HomePage() {
                   Partner with BIDGARI
                 </TrackedLink>
               </div>
-
-              {/* Trust strip: what BIDGARI does with every car and every
-                  enquiry — the concierge promise, stated in four lines. */}
-              <HomepageTrustBadges />
-
-              <p className="mt-4 text-[12.5px] text-muted">
-                Not seeing your car?{" "}
-                <TrackedLink
-                  href="/request-car"
-                  eventName="homepage_request_car_click"
-                  eventPayload={{ area: "top" }}
-                  className="font-bold text-[var(--accent)] hover:underline"
-                >
-                  Tell us what you want to buy
-                </TrackedLink>{" "}
-                and we will source it.
-              </p>
 
               {/* Budget bands, the price-chip row, the quick-link chips and the
                   trending block all used to sit here. Each one re-asked a
