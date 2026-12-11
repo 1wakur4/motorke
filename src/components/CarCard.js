@@ -6,6 +6,7 @@ import { MapPin, ImageOff, X, Heart, Share2, Clock, Copy, Check, MoreHorizontal,
 import PictureImage from "@/components/PictureImage";
 import CardMosaic from "@/components/card/CardMosaic";
 import { formatCarPrice, formatMileage } from "@/lib/utils";
+import { formatPriceForTitle } from "@/lib/car-listing-seo";
 import { FUEL_LABELS } from "@/lib/constants";
 import { useSaveData } from "@/components/SaveDataProvider";
 import { useSavedCars } from "@/components/SavedCarsProvider";
@@ -24,10 +25,12 @@ import { useCarFlag } from "@/hooks/use-car-flag";
 /**
  * Catalog car card.
  *
- * Grid layout is the premium treatment (Cars-and-Bids style): unframed
- * image with overlay badges + heart/share, then name, price, and one
- * dense meta line (mileage · engine · fuel · location). Spotlight listings
- * get an auto-advancing slideshow; everything else a static hero image.
+ * Grid layout follows the Cars & Bids card exactly: a large rounded photo
+ * with one floating dark pill bottom-left (time on market + price), then
+ * title with the save/share icons on the same baseline, a comma-separated
+ * highlights line, and a dimmer location line — no borders, no dividers.
+ * Spotlight listings get an auto-advancing slideshow; everything else a
+ * static hero image.
  *
  * Compact and list layouts stay the dense catalog style used in
  * power-browsing views.
@@ -377,7 +380,9 @@ function PremiumGridCard({
   const shownBadges = badges.slice(0, 2);
 
   // One comma-separated spec sentence, like C&B's option list — richer than
-  // before: power, engine, drive, gearbox, fuel, mileage, colour.
+  // before: power, engine, drive, gearbox, fuel, mileage, colour. The trust
+  // words lead the line: duty status and origin used to float on the photo;
+  // they read better as selling points under the title.
   const specSentence = [
     car.horsepower ? `${car.horsepower}-hp` : null,
     car.engineCC ? `${Number(car.engineCC).toLocaleString("en-KE")} cc` : null,
@@ -386,6 +391,14 @@ function PremiumGridCard({
     fuelLabel || null,
     car.mileage != null ? formatMileage(car.mileage) : null,
     car.color ? titleCase(car.color) : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const highlights = [
+    car.dutyPaid ? "Duty paid" : null,
+    car.imported ? "Foreign import" : "Locally used",
+    specSentence || null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -523,28 +536,23 @@ function PremiumGridCard({
             </div>
           )}
 
-          {/* Time on market, anchored to the photo. The price used to live here
-              in white over a scrim, which made every card a price sticker; the
-              ledger line below is where it belongs. */}
-          <div className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-7">
-            {daysOnMarket && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
+          {/* C&B's floating bid pill, ours' inventory equivalent: time on
+              market + price in one dark translucent chip anchored
+              bottom-left of the photo. Duty status and origin moved to the
+              highlights line under the title; the full-bleed gradient strip
+              made every card a price sticker. */}
+          <div className="absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-lg bg-[rgba(24,24,27,0.85)] px-2 py-1 backdrop-blur-sm">
+            {daysOnMarket ? (
+              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-white">
                 <Clock className="h-3 w-3" aria-hidden />
                 {daysOnMarket}
               </span>
-            )}
-            {car.negotiable === true && (
-              <span className="ml-auto shrink-0 text-[9.5px] font-bold uppercase tracking-[0.12em] text-white/75">
-                Negotiable
-              </span>
-            )}
+            ) : null}
+            {daysOnMarket ? <span className="shrink-0 text-white/35" aria-hidden>·</span> : null}
+            <span className="truncate text-[11.5px] font-bold tabular-nums text-white">
+              {formatPriceForTitle(car.price) || "Price on request"}
+            </span>
           </div>
-
-          {/* Origin, bottom-left on the photo — the facet Kenyan buyers actually
-              ask about, and the one BIDGARI's copy keeps promising. */}
-          <span className="mk-flag mk-flag--muted">
-            {car.imported ? "Foreign import" : "Locally used"}
-          </span>
 
           {shownBadges.length > 0 && (
             <div className="pointer-events-none absolute left-2 top-2 z-10 flex flex-col items-start gap-1">
@@ -571,22 +579,14 @@ function PremiumGridCard({
         </div>
       </Link>
 
-      <div className="flex items-start justify-between gap-1.5 px-3 pt-2.5 pb-0.5">
+      <div className="flex items-start justify-between gap-2 px-3 pt-2.5 pb-0.5">
         <Link
           href={listingHref}
           onClick={() => onCarClick("card_text")}
           className="min-w-0 flex-1"
         >
-          {/* The ledger line: price above a hairline, in the accent, tabular.
-              Every card used to lead with the photo and shout the price in
-              white over it; a signed-document order (figure, rule, then the
-              thing it describes) is quieter and lines up down a column. */}
-          <p className="mk-price-rule mk-price mb-2 text-[17px] font-extrabold leading-none text-[var(--accent-text)]">
-            {formatCarPrice(car)}
-            {car.dutyPaid && (
-              <span className="mk-sup ml-1.5 align-middle">Duty paid</span>
-            )}
-          </p>
+          {/* C&B order: name first, bold, flush left — the price already
+              rides the photo pill. */}
           <h3
             className={clsx(
               "line-clamp-2 font-bold leading-snug tracking-tight text-text",
@@ -596,20 +596,10 @@ function PremiumGridCard({
           >
             {titleHtml || titleWithBody}
           </h3>
-
-          {specSentence && (
-            <p className={clsx("mt-1 line-clamp-2 font-medium leading-relaxed text-muted", feed ? "text-[14px]" : "text-[13px]")}>
-              {specSentence}
-            </p>
-          )}
-
-          {locationLabel && (
-            <p className={clsx("mt-1.5 font-medium text-dim", feed ? "text-[13.5px]" : "text-[12.5px]")}>{locationLabel}</p>
-          )}
         </Link>
 
-        {/* Actions beside the title, off the image (C&B star placement). */}
-        <div className="flex shrink-0 flex-col items-center">
+        {/* Save/share on the title's baseline, right side — C&B's star slot. */}
+        <div className="flex shrink-0 items-center">
           {onRemove && (
             <button
               type="button"
@@ -678,6 +668,30 @@ function PremiumGridCard({
           </div>
         </div>
       </div>
+
+      {/* C&B meta stack under the title: one highlights line in readable gray,
+          then the location dimmer still. No dividers, no borders. */}
+      {highlights ? (
+        <p
+          className={clsx(
+            "mt-1 line-clamp-2 px-3 font-medium leading-relaxed text-muted",
+            feed ? "text-[14px]" : "text-[13px]",
+          )}
+        >
+          {highlights}
+        </p>
+      ) : null}
+
+      {locationLabel ? (
+        <p
+          className={clsx(
+            "mt-1.5 px-3 font-medium text-dim",
+            feed ? "text-[13.5px]" : "text-[12.5px]",
+          )}
+        >
+          {locationLabel}
+        </p>
+      ) : null}
     </article>
   );
 }
